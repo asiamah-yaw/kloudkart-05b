@@ -15,3 +15,20 @@ Downloaded from Evalu8 as `resources Module 05.zip` (folder `resources Module 5B
 | `spark/Dockerfile` | `C0AFC829B7E210F94AF0C40045B2FE7D5BF801A5C5B8EBF1800CB83A255FF28B` |
 
 To check a file: `sha256sum <file>` (Linux, macOS, Git Bash) or `Get-FileHash -Algorithm SHA256 <file>` (PowerShell).
+
+## Runtime versions
+
+Recorded from real output by `python tools/env_check.py` on 2026-12-18 (report: `reports/env_check.txt`).
+
+| Component | Version |
+|---|---|
+| Spark (container `kloudkart-spark:4.1.3`) | 4.1.3 |
+| Java (container) | OpenJDK 17.0.19 |
+| Python (container, runs the jobs) | 3.10.12 |
+| psycopg (container) | 3.3.6 |
+| PostgreSQL JDBC driver (container) | 42.7.13 |
+| PostgreSQL (container `postgres:16`) | 16.16 |
+| Docker Engine / Docker Compose | 29.10.1 / 5.8.1 |
+| Python (host, runs the generator and `tools/`) | 3.15.2 |
+
+Spark container limits: 2 CPUs and 4 GiB (`reports/env_check.txt`).
