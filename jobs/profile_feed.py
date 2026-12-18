@@ -2,8 +2,9 @@
 
 Runs inside the Spark container with plain Python (no Spark: the raw bytes are
 what is being judged). Prints the report; tools/save_report.py saves it:
-    python tools/save_report.py --name feed_profile --run 1 profile_feed.py \
-        --cohort dev=2-61 --cohort normal=63-461 --cohort replay=462-690
+    python tools/save_report.py --name feed_profile --run 3 profile_feed.py \
+        --cohort dev=2-61 --cohort normal_rerun=63-122 --cohort normal_new=123-461 \
+        --cohort replay=462-690
 
 --cohort label=first-last (repeatable, in landing order) names a range of
 sequence numbers. The checks run once per cohort, then each later cohort is
@@ -21,6 +22,7 @@ import sys
 from pathlib import Path
 
 from kloudkart.profiling.checks_files import check_feed_rate, check_file_format, check_headers, check_sequence
+from kloudkart.profiling.checks_disposition import check_first_problem
 from kloudkart.profiling.checks_identity import check_event_ids
 from kloudkart.profiling.checks_overlap import check_overlap
 from kloudkart.profiling.checks_price import check_prices
@@ -73,7 +75,7 @@ def run_checks(files: list[FeedFile], whole_feed: bool) -> list[CheckResult]:
         check_quantity(rows), check_product_ids(rows), check_blank_customers(rows),
         check_file_format(files), check_feed_rate(files), check_markets(rows),
         check_blank_sessions(rows), check_carriage_returns(rows),
-        check_whole_hour_lateness(rows, wallclock_by_file),
+        check_whole_hour_lateness(rows, wallclock_by_file), check_first_problem(files),
     ]
 
 

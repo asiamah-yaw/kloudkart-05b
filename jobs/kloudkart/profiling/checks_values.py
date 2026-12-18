@@ -28,6 +28,28 @@ def reference_products(rows: list[Row]) -> set[str]:
     return {pid for pid, n in counts.items() if total and n / total >= REFERENCE_MIN_SHARE}
 
 
+def usual_categories(rows: list[Row]) -> dict[str, str]:
+    """Product id -> category key, for reference products whose most common category
+    holds at least DOMINANT_CATEGORY_SHARE of their rows (derived from the data)."""
+    reference = reference_products(rows)
+    per_product: dict[str, Counter] = defaultdict(Counter)
+    for r in rows:
+        if r.value("product_id") in reference and r.value("category") is not None:
+            per_product[r.value("product_id")][category_key(r.value("category"))] += 1
+    usual = {}
+    for pid, counter in per_product.items():
+        key, n = counter.most_common(1)[0]
+        if n / sum(counter.values()) >= DOMINANT_CATEGORY_SHARE:
+            usual[pid] = key
+    return usual
+
+
+def is_wrong_category(row: Row, usual: dict[str, str]) -> bool:
+    """True when the row's product has a usual category and the row names another."""
+    pid, category = row.value("product_id"), row.value("category")
+    return pid in usual and category is not None and category_key(category) != usual[pid]
+
+
 def check_column_count(rows: list[Row]) -> CheckResult:
     """L3: rows narrower or wider than the 12 documented columns."""
     width = len(EXPECTED_COLUMNS)
@@ -73,16 +95,8 @@ def check_categories(rows: list[Row]) -> CheckResult:
     canonical = {key: c.most_common(1)[0][0] for key, c in by_key.items()}
     trailing = sum(r.value("category") != r.value("category").strip() for r in present)
     variants = sum(r.value("category") != canonical[category_key(r.value("category"))] for r in present)
-    reference = reference_products(rows)
-    per_product: dict[str, Counter] = defaultdict(Counter)
-    for r in present:
-        if r.value("product_id") in reference:
-            per_product[r.value("product_id")][category_key(r.value("category"))] += 1
-    wrong = 0
-    for counter in per_product.values():
-        key, n = counter.most_common(1)[0]
-        if n / sum(counter.values()) >= DOMINANT_CATEGORY_SHARE:
-            wrong += sum(counter.values()) - n
+    usual = usual_categories(rows)
+    wrong = sum(is_wrong_category(r, usual) for r in present)
     return CheckResult(
         "L5", "categories",
         "trailing spaces and spelling variants are defects to normalise; a row is in the wrong "
