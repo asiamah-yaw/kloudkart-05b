@@ -8,13 +8,24 @@ from kloudkart.feed_contract import DOCUMENTED_MAX_ROWS, DOCUMENTED_MIN_ROWS, EX
 from kloudkart.profiling.feed_reader import FeedFile
 from kloudkart.report import CLEAN, DEFECT, PROPERTY, UNRESOLVED, CheckResult
 
+LIST_LIMIT = 20  # print a list of numbers only when it is this short
 
-def check_sequence(files: list[FeedFile]) -> CheckResult:
-    """L1: sequence numbers missing before the first file and between files."""
+
+def short_list(numbers: list[int]) -> str:
+    """The numbers themselves when few, otherwise only how many."""
+    return str(numbers) if len(numbers) <= LIST_LIMIT else f"{len(numbers)} numbers (list omitted)"
+
+
+def check_sequence(files: list[FeedFile], whole_feed: bool) -> CheckResult:
+    """L1: sequence numbers missing between files, and before the first file.
+
+    whole_feed: True when files is the whole landing folder. Numbers before the
+    first file are only judged then; a cohort that starts later is not missing them.
+    """
     seqs = [f.seq for f in files if f.seq is not None]
     present = set(seqs)
     first, last = (min(seqs), max(seqs)) if seqs else (0, 0)
-    before_first = list(range(1, first))
+    before_first = list(range(1, first)) if whole_feed else []
     inside = [s for s in range(first, last + 1) if s not in present]
     repeated = len(seqs) - len(present)
     if inside or repeated:
@@ -26,12 +37,13 @@ def check_sequence(files: list[FeedFile]) -> CheckResult:
     return CheckResult(
         "L1", "sequence numbers",
         "a number missing between files, or used twice, is a defect; numbers missing "
-        "before the first file are unresolved until the generator log is checked",
+        "before the first file (judged over the whole folder only) are unresolved until "
+        "the generator log is checked",
         {"files with a sequence number": len(seqs), "first": first, "last": last,
          "missing before first": len(before_first), "missing between first and last": len(inside),
          "numbers used more than once": repeated},
         verdict,
-        [f"missing before first: {before_first}", f"missing between: {inside}"],
+        [f"missing before first: {short_list(before_first)}", f"missing between: {short_list(inside)}"],
     )
 
 

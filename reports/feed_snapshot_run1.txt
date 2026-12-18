@@ -1,0 +1,12 @@
+# report: feed_snapshot_run1
+# started (UTC): 2026-12-18T17:56:14+00:00
+# command: python tools/snapshot_feed.py --profile reports/feed_profile_run2.txt --run 1
+# host python: 3.15.2
+
+checked against: reports/feed_profile_run2.txt (688 manifest entries)
+files matching the manifest (name, bytes, SHA-256): 688 of 688
+feed bytes: 6101221
+zip: evidence/feed_snapshot_run1.zip
+zip bytes: 1914486
+zip sha256: ca60e3b4698447463556bcbdbe61ccfa37caa435c54d771d5897a2f3cc7faed4
+to restore: unzip into the repository root; the files land in landing/
