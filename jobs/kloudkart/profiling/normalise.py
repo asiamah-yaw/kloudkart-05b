@@ -61,9 +61,13 @@ def city_key(value: str) -> str:
     return spelling_key(value.split(",")[0])
 
 
-# Event-type spellings grouped by kind, proposed from the dev profile. A
-# spelling missing here is reported as unmapped, never guessed. "checkout" is
-# deliberately absent: the brief does not say whether it is a purchase.
+# Event-type spellings grouped by kind. A spelling missing here is reported as
+# unmapped, never guessed. "checkout" was first left unmapped (the brief names
+# only three kinds); L21 then showed it behaves as a purchase in the data (it
+# follows a cart add in the same session, carries quantities above 1, and never
+# shares a session with a purchase), and the generator's source lists it among
+# the purchase spellings, so it maps to purchase from profile run 6 on.
+CHECKOUT_KEY = "checkout"
 EVENT_KIND_BY_KEY = {
     "view": "view",
     "productview": "view",
@@ -71,6 +75,7 @@ EVENT_KIND_BY_KEY = {
     "addtocart": "cart",
     "cartadd": "cart",
     "purchase": "purchase",
+    CHECKOUT_KEY: "purchase",
 }
 
 

@@ -77,12 +77,13 @@ def check_event_types(rows: list[Row]) -> CheckResult:
     counts = {f"{kind} rows": sum(c.values()) for kind, c in sorted(spellings.items())}
     counts["distinct raw spellings"] = sum(len(c) for c in spellings.values())
     notes = [f"{kind}: {dict(c.most_common())}" for kind, c in sorted(spellings.items())]
-    unmapped = sum(spellings[UNMAPPED].values())
+    unmapped_values = sum(n for value, n in spellings[UNMAPPED].items() if value is not None)
+    counts["unmapped rows with a value (missing columns excluded)"] = unmapped_values
     return CheckResult(
         "L4", "event types",
-        "spellings of view, cart add and purchase are a defect to normalise; a value the brief "
-        "does not name (for example checkout) or a blank is unresolved, never guessed",
-        counts, UNRESOLVED if unmapped else DEFECT, notes,
+        "spellings of view, cart add and purchase are a defect to normalise (checkout maps to "
+        "purchase, shown by L21); any other value is unresolved, never guessed",
+        counts, UNRESOLVED if unmapped_values else DEFECT, notes,
     )
 
 
@@ -125,16 +126,23 @@ def check_quantity(rows: list[Row]) -> CheckResult:
     table: dict[str, Counter] = defaultdict(Counter)
     for row in rows:
         table[kind_of(row)][quantity_class(row.value("quantity"))] += 1
-    bad_purchases = sum(n for cls, n in table["purchase"].items() if cls != "positive")
-    bad_other = sum(n for kind, c in table.items() if kind != "purchase"
-                    for cls, n in c.items() if cls != "positive")
-    verdict = DEFECT if bad_purchases else UNRESOLVED if bad_other else CLEAN
+    counts = {}
+    notes = []
+    for kind, c in sorted(table.items()):
+        total = sum(c.values())
+        bad = total - c["positive"]
+        counts[f"{kind} not positive"] = bad
+        notes.append(f"{kind}: {dict(c.most_common())}; not positive {bad} of {total} "
+                     f"= {bad / total:.2%}" if total else f"{kind}: none")
+    above_one = Counter(kind_of(r) for r in rows if quantity_class(r.value("quantity")) == "positive"
+                        and int(r.value("quantity")) > 1)
+    notes.append(f"quantity above 1 by kind: {dict(above_one.most_common())}")
+    any_bad = sum(counts.values())
     return CheckResult(
         "L10", "quantity",
-        "a purchase with a quantity that is not a positive integer is a defect; for views and "
-        "cart adds the brief does not define quantity, so other values are unresolved",
-        {"purchases not positive": bad_purchases, "other kinds not positive": bad_other},
-        verdict, [f"{kind}: {dict(c.most_common())}" for kind, c in sorted(table.items())],
+        "a quantity that is not a positive integer is a defect on every kind when the rates are "
+        "alike across kinds (one fault, not a meaning); how each kind is treated is decided in an ADR",
+        counts, DEFECT if any_bad else CLEAN, notes,
     )
 
 

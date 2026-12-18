@@ -15,6 +15,7 @@ from collections.abc import Callable
 
 from kloudkart.feed_contract import EXPECTED_COLUMNS
 from kloudkart.profiling.checks_identity import normalised
+from kloudkart.profiling.checks_semantics import relabel_pairs
 from kloudkart.profiling.checks_values import (
     is_wrong_category, kind_of, quantity_class, reference_products, usual_categories,
 )
@@ -35,8 +36,9 @@ UNUSABLE_PRICE_FORMS = ("blank", "other", "currency prefix", "thousands comma")
 class Context:
     """What the rules need to know about the whole group, worked out once."""
 
-    def __init__(self, files: list[FeedFile]):
+    def __init__(self, files: list[FeedFile], prior: list[FeedFile]):
         self.rows = [row for f in files for row in f.rows]
+        self.relabelled = relabel_pairs(files, prior)["relabelled"]
         self.header_width = {f.name: len(f.header) if f.header else len(EXPECTED_COLUMNS) for f in files}
         self.reference = reference_products(self.rows)
         self.usual_category = usual_categories(self.rows)
@@ -91,24 +93,21 @@ def fixes_needed(row: Row, ctx: Context) -> list[str]:
 # conflict rule compare with rows seen earlier in the same group.
 CATEGORIES: list[tuple[str, Callable[[Row, Context], bool]]] = [
     ("exact copy of an earlier row", lambda r, c: tuple(r.fields) in c.seen_raw),
+    ("relabelled copy: same-file twin under another id, this id used earlier (L22)",
+     lambda r, c: (r.file_name, r.record_number) in c.relabelled),
     ("copy after normalising (raw text differs)", lambda r, c: identity(r) in c.seen_normalised),
     ("malformed: fewer than 12 columns", lambda r, c: len(r.fields) < len(EXPECTED_COLUMNS)),
     ("malformed: more values than the header names", lambda r, c: len(r.fields) > c.header_width[r.file_name]),
     ("unusable: event_time unparseable",
      lambda r, c: parse_event_time(r.value("event_time") or "")[0] == TIME_UNPARSEABLE),
     ("unusable: event_type blank or unknown",
-     lambda r, c: event_kind(r.value("event_type") or "") is None
-     and (r.value("event_type") or "").strip().lower() != "checkout"),
+     lambda r, c: event_kind(r.value("event_type") or "") is None),
     ("unusable: product_id outside the reference", lambda r, c: r.value("product_id") not in c.reference),
     ("unusable: price blank, a written null or a placeholder",
      lambda r, c: _price_form(r) in UNUSABLE_PRICE_FORMS or _is_text_null(_price_form(r))),
-    ("unusable: purchase quantity not positive",
-     lambda r, c: kind_of(r) == "purchase" and quantity_class(r.value("quantity")) != "positive"),
+    ("defect: quantity not positive, any kind (treatment decided in an ADR)",
+     lambda r, c: quantity_class(r.value("quantity")) != "positive"),
     ("conflict: event_id reused with different content", lambda r, c: r.value("event_id") in c.seen_ids),
-    ("unresolved: event_type checkout (assumes the brief's three kinds only)",
-     lambda r, c: (r.value("event_type") or "").strip().lower() == "checkout"),
-    ("unresolved: view or cart quantity not positive (brief silent on quantity)",
-     lambda r, c: kind_of(r) in ("view", "cart") and quantity_class(r.value("quantity")) != "positive"),
     ("unresolved: dd/mm date with day and month both 12 or less (assumes day first)",
      lambda r, c: parse_event_time(r.value("event_time") or "")[0] == TIME_DAY_FIRST
      and int(r.value("event_time")[:2]) <= 12 and int(r.value("event_time")[3:5]) <= 12),
@@ -127,9 +126,13 @@ def purchase_value(row: Row) -> float:
     return int(row.value("quantity")) * float(row.value("unit_price"))
 
 
-def check_first_problem(files: list[FeedFile]) -> CheckResult:
-    """L20: rows by first problem, with purchases and purchase value per category."""
-    ctx = Context(files)
+def check_first_problem(files: list[FeedFile], prior: list[FeedFile]) -> CheckResult:
+    """L20: rows by first problem, with purchases and purchase value per category.
+
+    prior: files that landed before this group, used only to recognise an event_id
+    reused from an earlier event (relabelled copies, L22).
+    """
+    ctx = Context(files, prior)
     first, flagged, purchases, value = Counter(), Counter(), Counter(), Counter()
     fix_kinds, fix_purchases, fix_value = Counter(), Counter(), Counter()
     for row in ctx.rows:
