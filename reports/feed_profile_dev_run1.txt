@@ -1,0 +1,529 @@
+# report: feed_profile_dev_run1
+# started (UTC): 2026-12-18T16:59:04+00:00
+# command: docker compose exec -T -e PYTHONIOENCODING=utf-8 spark python3 /opt/kloudkart/jobs/profile_feed.py --cohort dev=2-61
+# exit code: 0
+# host python: 3.15.2
+# container cpu limit: 2 CPUs
+# container memory limit: 4 GiB
+# container python: 3.10.12
+# data: synthetic feed from the course's event_generator.py; ids are generated, so no real person's data is profiled or committed
+# landing: /opt/kloudkart/landing
+# files read: 60; data records: 4718
+# cohort dev: sequence 2-61, 60 files, 4718 data records
+
+========================================================================
+COHORT dev
+========================================================================
+
+[L1] sequence numbers: UNRESOLVED
+  rule: a number missing between files, or used twice, is a defect; numbers missing before the first file are unresolved until the generator log is checked
+  files with a sequence number: 60
+  first: 2
+  last: 61
+  missing before first: 1
+  missing between first and last: 0
+  numbers used more than once: 0
+  missing before first: [1]
+  missing between: []
+
+[L2] header line: DEFECT
+  rule: a file whose first record is not the documented header is a defect: a reader expecting a header would take its first event as column names and lose it
+  readable files: 60
+  with header: 58
+  without header: 2
+  header with extra columns: 0
+  data records in files without header: 224
+  no header: events_000033_20261218T162436.csv (120 data records)
+  no header: events_000034_20261218T162439.csv (104 data records)
+
+[L3] columns per row: DEFECT
+  rule: a row with fewer than 12 columns is a defect (quarantined); a wider row is allowed by the contract, unless it is a price split by an unquoted comma
+  rows: 4718
+  short: 10
+  wide: 0
+  wide from an unquoted comma in unit_price: 0
+  short: events_000009_20261218T162324.csv record 60, 9 columns
+  short: events_000013_20261218T162336.csv record 11, 9 columns
+  short: events_000013_20261218T162336.csv record 25, 11 columns
+  short: events_000015_20261218T162342.csv record 53, 7 columns
+  short: events_000017_20261218T162348.csv record 59, 5 columns
+  short: events_000020_20261218T162357.csv record 28, 5 columns
+  short: events_000026_20261218T162415.csv record 54, 8 columns
+  short: events_000031_20261218T162430.csv record 47, 7 columns
+  short: events_000040_20261218T162457.csv record 25, 6 columns
+  short: events_000057_20261218T162548.csv record 25, 4 columns
+
+[L4] event types: UNRESOLVED
+  rule: spellings of view, cart add and purchase are a defect to normalise; a value the brief does not name (for example checkout) or a blank is unresolved, never guessed
+  cart rows: 587
+  purchase rows: 107
+  unmapped rows: 25
+  view rows: 3999
+  distinct raw spellings: 12
+  cart: {'add_to_cart': 354, 'cart_add': 126, 'AddToCart': 107}
+  purchase: {'purchase': 64, 'PURCHASE': 23, 'Purchase': 20}
+  unmapped: {'checkout': 21, None: 4}
+  view: {'view': 2014, 'product_view': 685, 'View': 663, 'PAGE_VIEW': 637}
+
+[L5] categories: DEFECT
+  rule: trailing spaces and spelling variants are defects to normalise; a row is in the wrong category when its product's usual category (derived from the data) holds at least 95% of that product's rows and the row differs
+  rows with a category: 4715
+  distinct raw spellings: 9
+  categories after normalising: 4
+  rows with trailing spaces: 2
+  rows not in the most common spelling: 26
+  rows in the wrong category: 22
+  Appliances: {'Appliances': 1087}
+  Fashion: {'Fashion': 1049, 'fashion': 9}
+  Groceries: {'Groceries': 1040, 'Groceries ': 2}
+  Phones and Accessories: {'Phones and Accessories': 1513, 'phones & accessories': 8, 'PHONES AND ACCESSORIES': 4, 'Phones and accessories': 3}
+
+[L6] event_time formats: DEFECT
+  rule: more than one format is a defect to normalise; an unparseable value is quarantined; assumed: plain and dd/mm times are UTC, dd/mm is day first, 13 digits are milliseconds
+  rows plain yyyy-mm-dd hh:mm:ss: 3756
+  rows iso with offset: 618
+  rows epoch milliseconds: 253
+  rows dd/mm/yyyy hh:mm: 79
+  rows unparseable: 12
+  dd/mm values where day and month are both 12 or less: 0
+  unparseable values: {'not_a_date': 4, '2026-13-45 99:99:99': 3, '0000-00-00 00:00:00': 3, '': 2}
+
+[L7] lateness (file time minus event time): PROPERTY
+  rule: late events are a property the pipeline must handle; the threshold is sized from these percentiles in an ADR; 60 s is a reporting bucket only; negative lateness under one second is the file name dropping fractions of a second
+  rows measured: 4706
+  p50 seconds, all rows: 13
+  p90 seconds, all rows: 24
+  p99 seconds, all rows: 1260
+  p50 seconds, without whole-hour rows: 13
+  p90 seconds, without whole-hour rows: 24
+  p99 seconds, without whole-hour rows: 1080
+  max seconds: 108000
+  rows later than 60 s: 186
+  rows with negative lateness: 9
+  most negative, milliseconds: -646
+  negative lateness by format: {'epoch milliseconds': 9}
+
+[L8] event_id duplicates and conflicts: DEFECT
+  rule: the same event_id with the same content is a duplicate to drop; the same event_id with different content is a conflict, so event_id alone is not a safe key; candidate keys are tested here and chosen in an ADR (compared over the 12 documented columns)
+  rows: 4718
+  distinct event_id: 4680
+  event_ids on more than one row: 37
+  extra rows beyond the first per event_id: 38
+  blank event_id rows: 0
+  copies identical on raw values: 26
+  event_ids with different raw content: 12
+  event_ids with different content after normalising: 12
+  event_ids repeated within one file: 25
+  event_ids repeated across files: 12
+  events by event_id + customer + product + time: 4692
+  of those keys holding different content: 0
+  events by event_id + normalised content: 4692
+  examples:
+  e-f3b1603d29b9a: events_000002_20261218T162303.csv#51 | events_000014_20261218T162339.csv#36
+  e-d2a624282fcc7: events_000002_20261218T162303.csv#66 | events_000010_20261218T162327.csv#36
+  e-31b3c2c3aff53: events_000005_20261218T162312.csv#12 | events_000014_20261218T162339.csv#4
+  e-842260138d032: events_000006_20261218T162315.csv#10 | events_000006_20261218T162315.csv#57
+  e-eec9a5ac151de: events_000006_20261218T162315.csv#25 | events_000014_20261218T162339.csv#2
+
+[L9] prices and currency: DEFECT
+  rule: a GHp row priced in pesewas is a defect to convert; the marker is reliable only if GHp rows sit at 100 times the usual price and no GHS row does; a price that is not a plain number, or a cedi number far from the product's usual price, is a defect
+  rows marked GHp: 51
+  GHS rows near 100 times the usual price: 0
+  prices that are not a plain number: 34
+  GHS plain prices away from the usual price: 0
+  currency values: {'GHS': 4658, 'GHp': 51, None: 9}
+  price forms: {'number': 4677, "text 'null'": 9, 'thousands comma': 8, 'currency prefix': 6, 'blank': 6, "text 'N/A'": 5}
+  ratio to usual, GHS: {'equal to usual': 4593}
+  ratio to usual, GHp: {'100 times usual': 48}
+  ratio to usual, None: {'equal to usual': 1}
+
+[L10] quantity: DEFECT
+  rule: a purchase with a quantity that is not a positive integer is a defect; for views and cart adds the brief does not define quantity, so other values are unresolved
+  purchases not positive: 1
+  other kinds not positive: 36
+  cart: {'positive': 582, 'negative': 4, 'zero': 1}
+  purchase: {'positive': 106, 'negative': 1}
+  unmapped: {'positive': 21, 'blank or missing': 4}
+  view: {'positive': 3972, 'negative': 17, 'zero': 8, 'blank or missing': 2}
+
+[L11] product ids: DEFECT
+  rule: the reference is derived from the data (ids holding at least 1% of rows); any other value, blank or missing is a defect
+  reference products: 26
+  rows outside the reference: 36
+  of which blank or missing: 25
+  reference: ['9001', '9002', '9003', '9004', '9005', '9006', '9007', '9008', '9009', '9010', '9011', '9012', '9013', '9014', '9015', '9016', '9017', '9018', '9019', '9020', '9021', '9022', '9023', '9024', '9025', '9026']
+  outside: {'': 24, '55670': 1, '51532': 1, '53809': 1, '59660': 1, '55467': 1, '52239': 1, '59204': 1, '56574': 1, '53839': 1, '50741': 1, None: 1, '56661': 1}
+
+[L12] blank customer_id: DECOY
+  rule: the brief does not require a customer on any event and guest checkout is normal, so a blank customer_id is a decoy, including on purchases
+  rows: 4718
+  blank customer_id: 2012
+  blank by kind: {'view': 1707, 'cart': 251, 'purchase': 44, 'unmapped': 10}
+
+[L13] file format: PROPERTY
+  rule: invalid UTF-8, a byte-order mark, empty or header-only files and bad names are defects; CRLF line endings are a property the reader must handle
+  files: 60
+  not valid UTF-8: 0
+  with byte-order mark: 0
+  zero bytes: 0
+  header only, no data: 0
+  name not matching the pattern: 0
+  with CRLF line endings: 60
+  data records per file, min: 40
+  data records per file, median: 81
+  data records per file, max: 120
+  files outside the documented 40-120 rows: 0
+
+[L14] delivered feed rate: PROPERTY
+  rule: a property, measured for the load test's baseline
+  files: 60
+  data records: 4718
+  span seconds: 177
+  rate = data records / seconds between the first and last file-name times
+  rate = 4718 / 177 = 26.66 events per second
+  files per minute = 60 / 177 * 60 = 20.34
+
+[L15] cities and markets: DEFECT
+  rule: a city written two ways is a defect to normalise; a city outside Ghana (Lagos) is not judged, because the brief names no allowed markets
+  cities after normalising: 9
+  rows not in the most common spelling: 4
+  accra: {'Accra': 889, 'Accra, Greater Accra': 1}
+  capecoast: {'Cape Coast': 545}
+  ho: {'Ho': 501}
+  kumasi: {'Kumasi': 456}
+  lagos: {'Lagos': 456}
+  sunyani: {'Sunyani': 430, 'Sunyani, Greater Accra': 1}
+  takoradi: {'Takoradi': 483}
+  tamale: {'Tamale': 443}
+  tema: {'Tema': 501, 'Tema, Greater Accra': 2}
+
+[L16] blank session_id: PROPERTY
+  rule: documented by the feed's own header, so a property, not a defect
+  blank session_id: 32
+  blank by kind: {'view': 29, 'cart': 3}
+
+[L17] carriage returns in values: CLEAN
+  rule: a value ending in \r after parsing is a defect of the reader
+  values ending in \r: 0
+
+[L18] late by whole hours: UNRESOLVED
+  rule: rows late by whole hours could be genuinely late events or shifted clocks; a single repeated offset would point to a timezone shift; unresolved until tested further
+  rows: 23
+  distinct hour offsets: 13
+  rows by hours late: {3: 1, 4: 1, 5: 1, 10: 1, 11: 4, 12: 1, 14: 3, 17: 2, 19: 4, 20: 1, 28: 1, 29: 2, 30: 1}
+  by format: {'plain yyyy-mm-dd hh:mm:ss': 19, 'iso with offset': 3, 'epoch milliseconds': 1}
+
+SUMMARY
+  L1   UNRESOLVED sequence numbers
+  L2   DEFECT     header line
+  L3   DEFECT     columns per row
+  L4   UNRESOLVED event types
+  L5   DEFECT     categories
+  L6   DEFECT     event_time formats
+  L7   PROPERTY   lateness (file time minus event time)
+  L8   DEFECT     event_id duplicates and conflicts
+  L9   DEFECT     prices and currency
+  L10  DEFECT     quantity
+  L11  DEFECT     product ids
+  L12  DECOY      blank customer_id
+  L13  PROPERTY   file format
+  L14  PROPERTY   delivered feed rate
+  L15  DEFECT     cities and markets
+  L16  PROPERTY   blank session_id
+  L17  CLEAN      carriage returns in values
+  L18  UNRESOLVED late by whole hours
+  defect: 9
+  property: 4
+  decoy: 1
+  unresolved: 3
+  clean: 1
+
+========================================================================
+ALL FILES
+========================================================================
+
+[L1] sequence numbers: UNRESOLVED
+  rule: a number missing between files, or used twice, is a defect; numbers missing before the first file are unresolved until the generator log is checked
+  files with a sequence number: 60
+  first: 2
+  last: 61
+  missing before first: 1
+  missing between first and last: 0
+  numbers used more than once: 0
+  missing before first: [1]
+  missing between: []
+
+[L2] header line: DEFECT
+  rule: a file whose first record is not the documented header is a defect: a reader expecting a header would take its first event as column names and lose it
+  readable files: 60
+  with header: 58
+  without header: 2
+  header with extra columns: 0
+  data records in files without header: 224
+  no header: events_000033_20261218T162436.csv (120 data records)
+  no header: events_000034_20261218T162439.csv (104 data records)
+
+[L3] columns per row: DEFECT
+  rule: a row with fewer than 12 columns is a defect (quarantined); a wider row is allowed by the contract, unless it is a price split by an unquoted comma
+  rows: 4718
+  short: 10
+  wide: 0
+  wide from an unquoted comma in unit_price: 0
+  short: events_000009_20261218T162324.csv record 60, 9 columns
+  short: events_000013_20261218T162336.csv record 11, 9 columns
+  short: events_000013_20261218T162336.csv record 25, 11 columns
+  short: events_000015_20261218T162342.csv record 53, 7 columns
+  short: events_000017_20261218T162348.csv record 59, 5 columns
+  short: events_000020_20261218T162357.csv record 28, 5 columns
+  short: events_000026_20261218T162415.csv record 54, 8 columns
+  short: events_000031_20261218T162430.csv record 47, 7 columns
+  short: events_000040_20261218T162457.csv record 25, 6 columns
+  short: events_000057_20261218T162548.csv record 25, 4 columns
+
+[L4] event types: UNRESOLVED
+  rule: spellings of view, cart add and purchase are a defect to normalise; a value the brief does not name (for example checkout) or a blank is unresolved, never guessed
+  cart rows: 587
+  purchase rows: 107
+  unmapped rows: 25
+  view rows: 3999
+  distinct raw spellings: 12
+  cart: {'add_to_cart': 354, 'cart_add': 126, 'AddToCart': 107}
+  purchase: {'purchase': 64, 'PURCHASE': 23, 'Purchase': 20}
+  unmapped: {'checkout': 21, None: 4}
+  view: {'view': 2014, 'product_view': 685, 'View': 663, 'PAGE_VIEW': 637}
+
+[L5] categories: DEFECT
+  rule: trailing spaces and spelling variants are defects to normalise; a row is in the wrong category when its product's usual category (derived from the data) holds at least 95% of that product's rows and the row differs
+  rows with a category: 4715
+  distinct raw spellings: 9
+  categories after normalising: 4
+  rows with trailing spaces: 2
+  rows not in the most common spelling: 26
+  rows in the wrong category: 22
+  Appliances: {'Appliances': 1087}
+  Fashion: {'Fashion': 1049, 'fashion': 9}
+  Groceries: {'Groceries': 1040, 'Groceries ': 2}
+  Phones and Accessories: {'Phones and Accessories': 1513, 'phones & accessories': 8, 'PHONES AND ACCESSORIES': 4, 'Phones and accessories': 3}
+
+[L6] event_time formats: DEFECT
+  rule: more than one format is a defect to normalise; an unparseable value is quarantined; assumed: plain and dd/mm times are UTC, dd/mm is day first, 13 digits are milliseconds
+  rows plain yyyy-mm-dd hh:mm:ss: 3756
+  rows iso with offset: 618
+  rows epoch milliseconds: 253
+  rows dd/mm/yyyy hh:mm: 79
+  rows unparseable: 12
+  dd/mm values where day and month are both 12 or less: 0
+  unparseable values: {'not_a_date': 4, '2026-13-45 99:99:99': 3, '0000-00-00 00:00:00': 3, '': 2}
+
+[L7] lateness (file time minus event time): PROPERTY
+  rule: late events are a property the pipeline must handle; the threshold is sized from these percentiles in an ADR; 60 s is a reporting bucket only; negative lateness under one second is the file name dropping fractions of a second
+  rows measured: 4706
+  p50 seconds, all rows: 13
+  p90 seconds, all rows: 24
+  p99 seconds, all rows: 1260
+  p50 seconds, without whole-hour rows: 13
+  p90 seconds, without whole-hour rows: 24
+  p99 seconds, without whole-hour rows: 1080
+  max seconds: 108000
+  rows later than 60 s: 186
+  rows with negative lateness: 9
+  most negative, milliseconds: -646
+  negative lateness by format: {'epoch milliseconds': 9}
+
+[L8] event_id duplicates and conflicts: DEFECT
+  rule: the same event_id with the same content is a duplicate to drop; the same event_id with different content is a conflict, so event_id alone is not a safe key; candidate keys are tested here and chosen in an ADR (compared over the 12 documented columns)
+  rows: 4718
+  distinct event_id: 4680
+  event_ids on more than one row: 37
+  extra rows beyond the first per event_id: 38
+  blank event_id rows: 0
+  copies identical on raw values: 26
+  event_ids with different raw content: 12
+  event_ids with different content after normalising: 12
+  event_ids repeated within one file: 25
+  event_ids repeated across files: 12
+  events by event_id + customer + product + time: 4692
+  of those keys holding different content: 0
+  events by event_id + normalised content: 4692
+  examples:
+  e-f3b1603d29b9a: events_000002_20261218T162303.csv#51 | events_000014_20261218T162339.csv#36
+  e-d2a624282fcc7: events_000002_20261218T162303.csv#66 | events_000010_20261218T162327.csv#36
+  e-31b3c2c3aff53: events_000005_20261218T162312.csv#12 | events_000014_20261218T162339.csv#4
+  e-842260138d032: events_000006_20261218T162315.csv#10 | events_000006_20261218T162315.csv#57
+  e-eec9a5ac151de: events_000006_20261218T162315.csv#25 | events_000014_20261218T162339.csv#2
+
+[L9] prices and currency: DEFECT
+  rule: a GHp row priced in pesewas is a defect to convert; the marker is reliable only if GHp rows sit at 100 times the usual price and no GHS row does; a price that is not a plain number, or a cedi number far from the product's usual price, is a defect
+  rows marked GHp: 51
+  GHS rows near 100 times the usual price: 0
+  prices that are not a plain number: 34
+  GHS plain prices away from the usual price: 0
+  currency values: {'GHS': 4658, 'GHp': 51, None: 9}
+  price forms: {'number': 4677, "text 'null'": 9, 'thousands comma': 8, 'currency prefix': 6, 'blank': 6, "text 'N/A'": 5}
+  ratio to usual, GHS: {'equal to usual': 4593}
+  ratio to usual, GHp: {'100 times usual': 48}
+  ratio to usual, None: {'equal to usual': 1}
+
+[L10] quantity: DEFECT
+  rule: a purchase with a quantity that is not a positive integer is a defect; for views and cart adds the brief does not define quantity, so other values are unresolved
+  purchases not positive: 1
+  other kinds not positive: 36
+  cart: {'positive': 582, 'negative': 4, 'zero': 1}
+  purchase: {'positive': 106, 'negative': 1}
+  unmapped: {'positive': 21, 'blank or missing': 4}
+  view: {'positive': 3972, 'negative': 17, 'zero': 8, 'blank or missing': 2}
+
+[L11] product ids: DEFECT
+  rule: the reference is derived from the data (ids holding at least 1% of rows); any other value, blank or missing is a defect
+  reference products: 26
+  rows outside the reference: 36
+  of which blank or missing: 25
+  reference: ['9001', '9002', '9003', '9004', '9005', '9006', '9007', '9008', '9009', '9010', '9011', '9012', '9013', '9014', '9015', '9016', '9017', '9018', '9019', '9020', '9021', '9022', '9023', '9024', '9025', '9026']
+  outside: {'': 24, '55670': 1, '51532': 1, '53809': 1, '59660': 1, '55467': 1, '52239': 1, '59204': 1, '56574': 1, '53839': 1, '50741': 1, None: 1, '56661': 1}
+
+[L12] blank customer_id: DECOY
+  rule: the brief does not require a customer on any event and guest checkout is normal, so a blank customer_id is a decoy, including on purchases
+  rows: 4718
+  blank customer_id: 2012
+  blank by kind: {'view': 1707, 'cart': 251, 'purchase': 44, 'unmapped': 10}
+
+[L13] file format: PROPERTY
+  rule: invalid UTF-8, a byte-order mark, empty or header-only files and bad names are defects; CRLF line endings are a property the reader must handle
+  files: 60
+  not valid UTF-8: 0
+  with byte-order mark: 0
+  zero bytes: 0
+  header only, no data: 0
+  name not matching the pattern: 0
+  with CRLF line endings: 60
+  data records per file, min: 40
+  data records per file, median: 81
+  data records per file, max: 120
+  files outside the documented 40-120 rows: 0
+
+[L14] delivered feed rate: PROPERTY
+  rule: a property, measured for the load test's baseline
+  files: 60
+  data records: 4718
+  span seconds: 177
+  rate = data records / seconds between the first and last file-name times
+  rate = 4718 / 177 = 26.66 events per second
+  files per minute = 60 / 177 * 60 = 20.34
+
+[L15] cities and markets: DEFECT
+  rule: a city written two ways is a defect to normalise; a city outside Ghana (Lagos) is not judged, because the brief names no allowed markets
+  cities after normalising: 9
+  rows not in the most common spelling: 4
+  accra: {'Accra': 889, 'Accra, Greater Accra': 1}
+  capecoast: {'Cape Coast': 545}
+  ho: {'Ho': 501}
+  kumasi: {'Kumasi': 456}
+  lagos: {'Lagos': 456}
+  sunyani: {'Sunyani': 430, 'Sunyani, Greater Accra': 1}
+  takoradi: {'Takoradi': 483}
+  tamale: {'Tamale': 443}
+  tema: {'Tema': 501, 'Tema, Greater Accra': 2}
+
+[L16] blank session_id: PROPERTY
+  rule: documented by the feed's own header, so a property, not a defect
+  blank session_id: 32
+  blank by kind: {'view': 29, 'cart': 3}
+
+[L17] carriage returns in values: CLEAN
+  rule: a value ending in \r after parsing is a defect of the reader
+  values ending in \r: 0
+
+[L18] late by whole hours: UNRESOLVED
+  rule: rows late by whole hours could be genuinely late events or shifted clocks; a single repeated offset would point to a timezone shift; unresolved until tested further
+  rows: 23
+  distinct hour offsets: 13
+  rows by hours late: {3: 1, 4: 1, 5: 1, 10: 1, 11: 4, 12: 1, 14: 3, 17: 2, 19: 4, 20: 1, 28: 1, 29: 2, 30: 1}
+  by format: {'plain yyyy-mm-dd hh:mm:ss': 19, 'iso with offset': 3, 'epoch milliseconds': 1}
+
+SUMMARY
+  L1   UNRESOLVED sequence numbers
+  L2   DEFECT     header line
+  L3   DEFECT     columns per row
+  L4   UNRESOLVED event types
+  L5   DEFECT     categories
+  L6   DEFECT     event_time formats
+  L7   PROPERTY   lateness (file time minus event time)
+  L8   DEFECT     event_id duplicates and conflicts
+  L9   DEFECT     prices and currency
+  L10  DEFECT     quantity
+  L11  DEFECT     product ids
+  L12  DECOY      blank customer_id
+  L13  PROPERTY   file format
+  L14  PROPERTY   delivered feed rate
+  L15  DEFECT     cities and markets
+  L16  PROPERTY   blank session_id
+  L17  CLEAN      carriage returns in values
+  L18  UNRESOLVED late by whole hours
+  defect: 9
+  property: 4
+  decoy: 1
+  unresolved: 3
+  clean: 1
+
+MANIFEST (name, bytes, sha256, header, data records)
+  events_000002_20261218T162303.csv 12181 9e862da87828044c6455bb4db08ab6d257e4c7241e086ee39fe27215d7ab7b54 yes 106
+  events_000003_20261218T162306.csv 10592 51aa54eb37908641e82033de2c488f48077b3be3211cf607ffe1a05c7073911e yes 95
+  events_000004_20261218T162309.csv 6927 677057512371f5ff2f5ef2783bf31e51ae5438122252ba336435e0cdf844376c yes 62
+  events_000005_20261218T162312.csv 9050 60d1e4664d3fe09deb48294a07d23de35de4a5aa91309dda660cd6d6753a7591 yes 81
+  events_000006_20261218T162315.csv 7839 2ac4b9b3bd50f46806682474ea1adf0450620420b906cbb7f0cba1d52a1a0ff9 yes 70
+  events_000007_20261218T162318.csv 9668 219430ff00d018d524bc737d5b65705f89dd8cf6e4a9453c7c1f1e7179a111f6 yes 87
+  events_000008_20261218T162321.csv 6014 90ba99477faf6a663215c9f80f4f0f3a1744c2b3ff62e383127c017d6906ab5f yes 53
+  events_000009_20261218T162324.csv 9227 dfe7a6559813061f39e6371a28d6369d0cb1c761b54b8e49c1e6dd862a9892b9 yes 83
+  events_000010_20261218T162327.csv 12667 b7b70572858ae3d9911d8ad5d067061da12690f6ea38fc36626b47d1599d3e98 yes 112
+  events_000011_20261218T162330.csv 11406 749cc098825f92136ce9c53e876e9bd89f1ce59309923f321bf6e4e612d6ba26 yes 102
+  events_000012_20261218T162333.csv 4513 303c5a322d58a3c30bed1d907ca131674bb0208b19c16c6d2d3f5c37d21899d3 yes 40
+  events_000013_20261218T162336.csv 5261 8540e4024ace576089fd7d574db24066055897e6761108b17585e9f2010159e5 yes 46
+  events_000014_20261218T162339.csv 5266 42eaae79c710716fab19b9730e9be22a8dce214b28830a21f1417c37f6ebbc57 yes 47
+  events_000015_20261218T162342.csv 10619 8652b2a0dc424dd6ecc96782d9bd9278b5c1ced34e1564d93617527d67f48c22 yes 96
+  events_000016_20261218T162345.csv 12495 caeba53f3b5542f0498aa26864d9e7c03d3a67aaa04298d7a7661f789ca4b8d0 yes 112
+  events_000017_20261218T162348.csv 11794 4a2e10fcba40605fcdc4be3f059dcab6ed38781b39c6ce334e9df3df03b26e21 yes 104
+  events_000018_20261218T162351.csv 13186 e086682cba60180fe0c22b005b7849b292a0797df1d990bd5f90672effc97943 yes 118
+  events_000019_20261218T162354.csv 7438 5d464057bbb46ce6dbfa9e7bfafa8c8e97a721416bfbf7b9191c358d04b7c08d yes 66
+  events_000020_20261218T162357.csv 4578 6b12593e429c49184a32d85a1eb616eaaad9936aad9490e3cd07074c584782b5 yes 40
+  events_000021_20261218T162400.csv 11425 ff52e7e5bf84d64925f82ffa2f27e9c8d5aa4408970ae62d78538a3afd05310f yes 102
+  events_000022_20261218T162403.csv 4677 bd82e332076936e7732724cd79eafe795f9695c4184b70d177de1a4ce996acfb yes 42
+  events_000023_20261218T162406.csv 4552 c7de013330e6f0f82352eb960ab4a5d86ddbf7a0af2b11c66a7438b958a35fa7 yes 40
+  events_000024_20261218T162409.csv 12902 3b7d5f75a257e537485121915a3828b0c715e0e727005663e132e0b61cacc2b7 yes 115
+  events_000025_20261218T162412.csv 6893 9804c0c70a476e290f2922428499b78c1d522449580a401be28f45193eadfcd7 yes 60
+  events_000026_20261218T162415.csv 10200 db2d0a18c48bc515c04c12be297b2e9c2d422e26a72290e1e39a29142db917bb yes 92
+  events_000027_20261218T162418.csv 9033 0847f8e6d3c052b83358926f754b7c58f10ec597188b074d2d2281d172969860 yes 80
+  events_000028_20261218T162421.csv 9867 03fa92add26ed89eb3bf98484973663f06ada456aab5b99336782291b16cb9cf yes 88
+  events_000029_20261218T162424.csv 8525 ce794673a5a7eaae76c37a8662f86af214c3356b31fdcbe471be89eae69a66bd yes 77
+  events_000030_20261218T162427.csv 11620 e292c62f29e93a3b41ac516ef4dc09627f972594ab07e8b24deb318bb848e728 yes 103
+  events_000031_20261218T162430.csv 11938 50fcf9d1a28bfa7ef77785d50ee5ffd32548e0b048353cd2e2dc8f4d7f559afa yes 108
+  events_000032_20261218T162433.csv 9720 378a2b42b0a0336a92f9449a5b7b6d19f523c4fa2f881828f66e4218f3944a46 yes 86
+  events_000033_20261218T162436.csv 13364 df03e7af6062bb44287e5284e8b72615ddff47c6337e40a375d1e15691666b5b no 120
+  events_000034_20261218T162439.csv 11634 bdf28c98ad48cdf91b5da2218dbdfce2d98399b887fa3ee7a40410f0162586c7 no 104
+  events_000035_20261218T162442.csv 4649 22845eadaa99af2d0243b7e0c1a924039faef97695f74b30d9b6c93b57def84b yes 41
+  events_000036_20261218T162445.csv 7987 c3001c6f1f2d617b1dc40420d102065d996480b1ecb30e961749f3680b0d9e02 yes 71
+  events_000037_20261218T162448.csv 6885 70f2a5b6373879931efcc8a10450260698b0413a95f993c8a7cfd142ba588a2c yes 62
+  events_000038_20261218T162451.csv 8812 16e663db0c926d10e29d2db0398c9c2ed54f42d3ce70c00b3e264360d5d42ece yes 79
+  events_000039_20261218T162454.csv 7797 8ab3d8e508c85fa1d7fcc6cbf8221ca1d4efb3f1cb47a26ab57e4f84dcb99c11 yes 70
+  events_000040_20261218T162457.csv 12652 481cfa7624cce2b20b533be05fa10d4972dd61b1d548bee9872afbe154ab66aa yes 115
+  events_000041_20261218T162500.csv 4889 524a37874219e03f8914e8b94823ced6cb5607fe684af88e4fe6323ceaddc208 yes 44
+  events_000042_20261218T162503.csv 6961 a7931e7223758283ad65a60121aaeffbda8b969cc64f7effe4911df8a3beb55f yes 61
+  events_000043_20261218T162506.csv 12330 51832d85ece45c4bec0cfb4b82e3d583cfe21bcd5f0a6da8f7303be57628604a yes 112
+  events_000044_20261218T162509.csv 9134 c1a7da8210d606c39d047d1ca7b126cf3e1fdef4795f03736ea732930413cbdf yes 82
+  events_000045_20261218T162512.csv 4835 d42e4168c53785eb0137ef71e77f38a782e7acbd22570b2aeb23d9b3db41ba42 yes 43
+  events_000046_20261218T162515.csv 5175 617f432475d191a3441ea8b0856001714eb3f2c03e0da43425dd0940b3e102c9 yes 46
+  events_000047_20261218T162518.csv 9640 ef60e600935570a511160ace69971e077c821941299aae0718e1bf417f6ba187 yes 86
+  events_000048_20261218T162521.csv 11642 e38dc71af6c785e59e512ad57f57810edc70a55ea073564af8e768512cb53171 yes 105
+  events_000049_20261218T162524.csv 7056 2b608001999609a141c8f36609fc0557ebc8954e981cfae0fab21e19600df6b7 yes 64
+  events_000050_20261218T162527.csv 13021 cbfe366300e0d03a15c801967a87cde2982c45ec1a907ee52aa4fa65e3465e7f yes 117
+  events_000051_20261218T162530.csv 6363 84b6bc89fb566ebb4f7cfcb1d6ffd300def99867f90bd803acc23ea6c4e6bb60 yes 57
+  events_000052_20261218T162533.csv 9609 d44265ebf412bf3136fa477fe9c21a9835da1e53eac674d02fef4139716bec2a yes 86
+  events_000053_20261218T162536.csv 9642 9f25a8f690271d240c0fd4fb133bfd1d1603cdb9225adb3d99db955451475b22 yes 86
+  events_000054_20261218T162539.csv 6927 47eaeedbdc81394fae1bdae857aad8fa3648b1a79eccbeb29d6da2a80bf90c26 yes 61
+  events_000055_20261218T162542.csv 5683 3360f77e529c86df00307012af76b0043cd93fdbfdb94a3db41cf0af403dd375 yes 50
+  events_000056_20261218T162545.csv 5313 a132a66bf9df387401072feb52b283750b8ece854e0ebffbab825a2957a6b97b yes 47
+  events_000057_20261218T162548.csv 10808 f4df2fae7d699095377e6157f2f2fea703313b5d89193e182ae266f01df3fbb2 yes 98
+  events_000058_20261218T162551.csv 11670 c37ab986a7a5f278d4f23a9194f14682d5e85abe4f33ba6062f540d34fc8ffc0 yes 105
+  events_000059_20261218T162554.csv 9978 8ba41dd423e516d9579eac193a1d78874e4b199ba362d2b31469d643c9ea068a yes 87
+  events_000060_20261218T162557.csv 6307 54e7dc78db50d2a11edceab358a8ef085b630bc6383d73e411806a46aca70bfa yes 56
+  events_000061_20261218T162600.csv 5714 d22b92cbb09a47b678bda40cf83ca04e73e60494b25b63d4cde4155916169d8f yes 50
+  total data records: 4718
