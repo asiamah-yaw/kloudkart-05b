@@ -1,0 +1,13 @@
+# Secrets: real values live only in .env, never committed
+.env
+
+# Feed output and streaming state (runtime data, never committed)
+landing/
+checkpoints/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Editor settings
+.vscode/

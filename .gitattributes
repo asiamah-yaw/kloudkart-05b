@@ -1,0 +1,9 @@
+# Text files are stored with LF line endings, in the repository and on disk.
+* text=auto eol=lf
+
+# Course bundle files, kept byte for byte (two of them use CRLF).
+# Their SHA-256 values are recorded in VERSIONS.md.
+/event_generator.py -text
+/docker-compose.yml -text
+/.env.example -text
+/spark/Dockerfile -text
