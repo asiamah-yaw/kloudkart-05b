@@ -1,0 +1,2341 @@
+# report: feed_profile_run5
+# started (UTC): 2026-12-18T18:20:48+00:00
+# command: docker compose exec -T -e PYTHONIOENCODING=utf-8 spark python3 /opt/kloudkart/jobs/profile_feed.py --cohort dev=2-61 --cohort normal_rerun=63-122 --cohort normal_new=123-461 --cohort replay=462-690
+# exit code: 0
+# host python: 3.15.2
+# container cpu limit: 2 CPUs
+# container memory limit: 4 GiB
+# container python: 3.10.12
+# data: synthetic feed from the course's event_generator.py; ids are generated, so no real person's data is profiled or committed
+# landing: /opt/kloudkart/landing
+# files read: 688; data records: 54536
+# cohort dev: sequence 2-61, 60 files, 4718 data records
+# cohort normal_rerun: sequence 63-122, 60 files, 4718 data records
+# cohort normal_new: sequence 123-461, 339 files, 26820 data records
+# cohort replay: sequence 462-690, 229 files, 18280 data records
+# files in no cohort: 0
+
+========================================================================
+COHORT dev
+========================================================================
+
+[L1] sequence numbers: CLEAN
+  rule: a number missing between files, or used twice, is a defect; numbers missing before the first file (judged over the whole folder only) are unresolved until the generator log is checked
+  files with a sequence number: 60
+  first: 2
+  last: 61
+  missing before first: 0
+  missing between first and last: 0
+  numbers used more than once: 0
+  missing before first: []
+  missing between: []
+
+[L2] header line: DEFECT
+  rule: a file whose first record is not the documented header is a defect: a reader expecting a header would take its first event as column names and lose it
+  readable files: 60
+  with header: 58
+  without header: 2
+  header with extra columns: 0
+  data records in files without header: 224
+  no header: events_000033_20261218T162436.csv (120 data records)
+  no header: events_000034_20261218T162439.csv (104 data records)
+
+[L3] columns per row: DEFECT
+  rule: a row with fewer than 12 columns is a defect (quarantined); a wider row is allowed by the contract, unless it is a price split by an unquoted comma
+  rows: 4718
+  short: 10
+  wide: 0
+  wide from an unquoted comma in unit_price: 0
+  short: events_000009_20261218T162324.csv record 60, 9 columns
+  short: events_000013_20261218T162336.csv record 11, 9 columns
+  short: events_000013_20261218T162336.csv record 25, 11 columns
+  short: events_000015_20261218T162342.csv record 53, 7 columns
+  short: events_000017_20261218T162348.csv record 59, 5 columns
+  short: events_000020_20261218T162357.csv record 28, 5 columns
+  short: events_000026_20261218T162415.csv record 54, 8 columns
+  short: events_000031_20261218T162430.csv record 47, 7 columns
+  short: events_000040_20261218T162457.csv record 25, 6 columns
+  short: events_000057_20261218T162548.csv record 25, 4 columns
+
+[L4] event types: UNRESOLVED
+  rule: spellings of view, cart add and purchase are a defect to normalise; a value the brief does not name (for example checkout) or a blank is unresolved, never guessed
+  cart rows: 587
+  purchase rows: 107
+  unmapped rows: 25
+  view rows: 3999
+  distinct raw spellings: 12
+  cart: {'add_to_cart': 354, 'cart_add': 126, 'AddToCart': 107}
+  purchase: {'purchase': 64, 'PURCHASE': 23, 'Purchase': 20}
+  unmapped: {'checkout': 21, None: 4}
+  view: {'view': 2014, 'product_view': 685, 'View': 663, 'PAGE_VIEW': 637}
+
+[L5] categories: DEFECT
+  rule: trailing spaces and spelling variants are defects to normalise; a row is in the wrong category when its product's usual category (derived from the data) holds at least 95% of that product's rows and the row differs
+  rows with a category: 4715
+  distinct raw spellings: 9
+  categories after normalising: 4
+  rows with trailing spaces: 2
+  rows not in the most common spelling: 26
+  rows in the wrong category: 22
+  Appliances: {'Appliances': 1087}
+  Fashion: {'Fashion': 1049, 'fashion': 9}
+  Groceries: {'Groceries': 1040, 'Groceries ': 2}
+  Phones and Accessories: {'Phones and Accessories': 1513, 'phones & accessories': 8, 'PHONES AND ACCESSORIES': 4, 'Phones and accessories': 3}
+
+[L6] event_time formats: DEFECT
+  rule: more than one format is a defect to normalise; an unparseable value is quarantined; assumed: plain and dd/mm times are UTC, dd/mm is day first, 13 digits are milliseconds
+  rows plain yyyy-mm-dd hh:mm:ss: 3756
+  rows iso with offset: 618
+  rows epoch milliseconds: 253
+  rows dd/mm/yyyy hh:mm: 79
+  rows unparseable: 12
+  dd/mm values where day and month are both 12 or less: 0
+  unparseable values: {'not_a_date': 4, '2026-13-45 99:99:99': 3, '0000-00-00 00:00:00': 3, '': 2}
+
+[L7] lateness (file time minus event time): PROPERTY
+  rule: late events are a property the pipeline must handle; the threshold is sized from these percentiles in an ADR; 60 s is a reporting bucket only; negative lateness under one second is the file name dropping fractions of a second
+  rows measured: 4706
+  p50 seconds, all rows: 13
+  p90 seconds, all rows: 24
+  p99 seconds, all rows: 1260
+  p50 seconds, without whole-hour rows: 13
+  p90 seconds, without whole-hour rows: 24
+  p99 seconds, without whole-hour rows: 1080
+  max seconds: 108000
+  rows later than 60 s: 186
+  rows with negative lateness: 9
+  most negative, milliseconds: -646
+  negative lateness by format: {'epoch milliseconds': 9}
+
+[L8] event_id duplicates and conflicts: DEFECT
+  rule: the same event_id with the same content is a duplicate to drop; the same event_id with different content is a conflict, so event_id alone is not a safe key; candidate keys are tested here and chosen in an ADR (compared over the 12 documented columns)
+  rows: 4718
+  distinct event_id: 4680
+  event_ids on more than one row: 37
+  extra rows beyond the first per event_id: 38
+  blank event_id rows: 0
+  copies identical on raw values: 26
+  event_ids with different raw content: 12
+  event_ids with different content after normalising: 12
+  event_ids repeated within one file: 25
+  event_ids repeated across files: 12
+  events by event_id + customer + product + time: 4692
+  of those keys holding different content: 0
+  events by event_id + normalised content: 4692
+  examples:
+  e-f3b1603d29b9a: events_000002_20261218T162303.csv#51 | events_000014_20261218T162339.csv#36
+  e-d2a624282fcc7: events_000002_20261218T162303.csv#66 | events_000010_20261218T162327.csv#36
+  e-31b3c2c3aff53: events_000005_20261218T162312.csv#12 | events_000014_20261218T162339.csv#4
+  e-842260138d032: events_000006_20261218T162315.csv#10 | events_000006_20261218T162315.csv#57
+  e-eec9a5ac151de: events_000006_20261218T162315.csv#25 | events_000014_20261218T162339.csv#2
+
+[L9] prices and currency: DEFECT
+  rule: a GHp row priced in pesewas is a defect to convert; the marker is reliable only if GHp rows sit at 100 times the usual price and no GHS row does; a price that is not a plain number, or a cedi number far from the product's usual price, is a defect
+  rows marked GHp: 51
+  GHS rows near 100 times the usual price: 0
+  prices that are not a plain number: 34
+  GHS plain prices away from the usual price: 0
+  currency values: {'GHS': 4658, 'GHp': 51, None: 9}
+  price forms: {'number': 4677, "text 'null'": 9, 'thousands comma': 8, 'currency prefix': 6, 'blank': 6, "text 'N/A'": 5}
+  values written in a form other than a plain number: {'null': 9, '1,240.00': 8, 'GHS 240.00': 6, '': 6, 'N/A': 5}
+  ratio to usual, GHS: {'equal to usual': 4593}
+  ratio to usual, GHp: {'100 times usual': 48}
+  ratio to usual, None: {'equal to usual': 1}
+
+[L10] quantity: DEFECT
+  rule: a purchase with a quantity that is not a positive integer is a defect; for views and cart adds the brief does not define quantity, so other values are unresolved
+  purchases not positive: 1
+  other kinds not positive: 36
+  cart: {'positive': 582, 'negative': 4, 'zero': 1}
+  purchase: {'positive': 106, 'negative': 1}
+  unmapped: {'positive': 21, 'blank or missing': 4}
+  view: {'positive': 3972, 'negative': 17, 'zero': 8, 'blank or missing': 2}
+
+[L11] product ids: DEFECT
+  rule: the reference is derived from the data (ids holding at least 1% of rows); any other value, blank or missing is a defect
+  reference products: 26
+  rows outside the reference: 36
+  of which blank or missing: 25
+  reference: ['9001', '9002', '9003', '9004', '9005', '9006', '9007', '9008', '9009', '9010', '9011', '9012', '9013', '9014', '9015', '9016', '9017', '9018', '9019', '9020', '9021', '9022', '9023', '9024', '9025', '9026']
+  outside: {'': 24, '55670': 1, '51532': 1, '53809': 1, '59660': 1, '55467': 1, '52239': 1, '59204': 1, '56574': 1, '53839': 1, '50741': 1, None: 1, '56661': 1}
+
+[L12] blank customer_id: DECOY
+  rule: the brief does not require a customer on any event and guest checkout is normal, so a blank customer_id is a decoy, including on purchases
+  rows: 4718
+  blank customer_id: 2012
+  blank by kind: {'view': 1707, 'cart': 251, 'purchase': 44, 'unmapped': 10}
+
+[L13] file format: PROPERTY
+  rule: invalid UTF-8, a byte-order mark, empty or header-only files and bad names are defects; CRLF line endings are a property the reader must handle
+  files: 60
+  not valid UTF-8: 0
+  with byte-order mark: 0
+  zero bytes: 0
+  header only, no data: 0
+  name not matching the pattern: 0
+  with CRLF line endings: 60
+  data records per file, min: 40
+  data records per file, median: 81
+  data records per file, max: 120
+  files outside the documented 40-120 rows: 0
+
+[L14] delivered feed rate: PROPERTY
+  rule: a property, measured for the load test's baseline
+  files: 60
+  data records: 4718
+  span seconds: 177
+  rate = data records / seconds between the first and last file-name times
+  rate = 4718 / 177 = 26.66 events per second
+  files per minute = 60 / 177 * 60 = 20.34
+
+[L15] cities and markets: DEFECT
+  rule: a city written two ways is a defect to normalise; a city outside Ghana (Lagos) is not judged, because the brief names no allowed markets
+  cities after normalising: 9
+  rows not in the most common spelling: 4
+  accra: {'Accra': 889, 'Accra, Greater Accra': 1}
+  capecoast: {'Cape Coast': 545}
+  ho: {'Ho': 501}
+  kumasi: {'Kumasi': 456}
+  lagos: {'Lagos': 456}
+  sunyani: {'Sunyani': 430, 'Sunyani, Greater Accra': 1}
+  takoradi: {'Takoradi': 483}
+  tamale: {'Tamale': 443}
+  tema: {'Tema': 501, 'Tema, Greater Accra': 2}
+
+[L16] blank session_id: PROPERTY
+  rule: documented by the feed's own header, so a property, not a defect
+  blank session_id: 32
+  blank by kind: {'view': 29, 'cart': 3}
+
+[L17] carriage returns in values: CLEAN
+  rule: a value ending in \r after parsing is a defect of the reader
+  values ending in \r: 0
+
+[L18] late by whole hours: UNRESOLVED
+  rule: rows late by whole hours could be genuinely late events or shifted clocks; a single repeated offset would point to a timezone shift; unresolved until tested further
+  rows: 23
+  distinct hour offsets: 13
+  rows by hours late: {3: 1, 4: 1, 5: 1, 10: 1, 11: 4, 12: 1, 14: 3, 17: 2, 19: 4, 20: 1, 28: 1, 29: 2, 30: 1}
+  by format: {'plain yyyy-mm-dd hh:mm:ss': 19, 'iso with offset': 3, 'epoch milliseconds': 1}
+
+[L20] rows by first problem: DEFECT
+  rule: every data row in exactly one category, tried in the listed order; categories must sum to the group's rows (checked, the run stops if not); the order assigns rows, it does not rank danger
+  data rows: 4718
+  sum of categories: 4718
+  purchases: 107
+  category | rows (first problem) | purchases | purchase value, quantity x unit_price as written (pesewa rows not converted) | flagged on its own = first + taken by an earlier category
+   1. exact copy of an earlier row | 26 | 0 | 0.00 | 26 = 26 + 0
+   2. copy after normalising (raw text differs) | 0 | 0 | 0.00 | 26 = 0 + 26
+   3. malformed: fewer than 12 columns | 10 | 0 | 0.00 | 10 = 10 + 0
+   4. malformed: more values than the header names | 0 | 0 | 0.00 | 0 = 0 + 0
+   5. unusable: event_time unparseable | 12 | 1 | 2435.47 | 12 = 12 + 0
+   6. unusable: event_type blank or unknown | 0 | 0 | 0.00 | 4 = 0 + 4
+   7. unusable: product_id outside the reference | 34 | 1 | 299.11 | 36 = 34 + 2
+   8. unusable: price blank, a written null or a placeholder | 33 | 0 | 0.00 | 41 = 33 + 8
+   9. unusable: purchase quantity not positive | 1 | 1 | 0.00 | 1 = 1 + 0
+  10. conflict: event_id reused with different content | 11 | 1 | 2702.68 | 38 = 11 + 27
+  11. unresolved: event_type checkout (assumes the brief's three kinds only) | 20 | 0 | 0.00 | 21 = 20 + 1
+  12. unresolved: view or cart quantity not positive (brief silent on quantity) | 28 | 0 | 0.00 | 32 = 28 + 4
+  13. unresolved: dd/mm date with day and month both 12 or less (assumes day first) | 0 | 0 | 0.00 | 0 = 0 + 0
+  14. unresolved: wrong category (reference derived from the data) | 22 | 0 | 0.00 | 22 = 22 + 0
+  15. fixable: usable after normalising | 2670 | 54 | 175783.03 | 2803 = 2670 + 133
+  16. clean: no problem in the checked columns (late events included) | 1851 | 49 | 116758.98 | 4718 = 1851 + 2867
+  fixes needed by fixable rows (a row may need several) | rows | purchases | purchase value as written
+    event_type spelling | 2177 | 42 | 151167.65
+    event_time format | 906 | 20 | 50125.62
+    price in pesewas | 48 | 1 | 38690.00
+    category spelling | 4 | 0 | 0.00
+    city with region suffix | 4 | 0 | 0.00
+
+SUMMARY
+  L1   CLEAN      sequence numbers
+  L2   DEFECT     header line
+  L3   DEFECT     columns per row
+  L4   UNRESOLVED event types
+  L5   DEFECT     categories
+  L6   DEFECT     event_time formats
+  L7   PROPERTY   lateness (file time minus event time)
+  L8   DEFECT     event_id duplicates and conflicts
+  L9   DEFECT     prices and currency
+  L10  DEFECT     quantity
+  L11  DEFECT     product ids
+  L12  DECOY      blank customer_id
+  L13  PROPERTY   file format
+  L14  PROPERTY   delivered feed rate
+  L15  DEFECT     cities and markets
+  L16  PROPERTY   blank session_id
+  L17  CLEAN      carriage returns in values
+  L18  UNRESOLVED late by whole hours
+  L20  DEFECT     rows by first problem
+  defect: 10
+  property: 4
+  decoy: 1
+  unresolved: 2
+  clean: 2
+
+========================================================================
+COHORT normal_rerun
+========================================================================
+
+[L1] sequence numbers: CLEAN
+  rule: a number missing between files, or used twice, is a defect; numbers missing before the first file (judged over the whole folder only) are unresolved until the generator log is checked
+  files with a sequence number: 60
+  first: 63
+  last: 122
+  missing before first: 0
+  missing between first and last: 0
+  numbers used more than once: 0
+  missing before first: []
+  missing between: []
+
+[L2] header line: DEFECT
+  rule: a file whose first record is not the documented header is a defect: a reader expecting a header would take its first event as column names and lose it
+  readable files: 60
+  with header: 58
+  without header: 2
+  header with extra columns: 0
+  data records in files without header: 224
+  no header: events_000094_20261218T170322.csv (120 data records)
+  no header: events_000095_20261218T170325.csv (104 data records)
+
+[L3] columns per row: DEFECT
+  rule: a row with fewer than 12 columns is a defect (quarantined); a wider row is allowed by the contract, unless it is a price split by an unquoted comma
+  rows: 4718
+  short: 10
+  wide: 0
+  wide from an unquoted comma in unit_price: 0
+  short: events_000070_20261218T170210.csv record 60, 9 columns
+  short: events_000074_20261218T170222.csv record 11, 9 columns
+  short: events_000074_20261218T170222.csv record 25, 11 columns
+  short: events_000076_20261218T170228.csv record 53, 7 columns
+  short: events_000078_20261218T170234.csv record 59, 5 columns
+  short: events_000081_20261218T170243.csv record 28, 5 columns
+  short: events_000087_20261218T170301.csv record 54, 8 columns
+  short: events_000092_20261218T170316.csv record 47, 7 columns
+  short: events_000101_20261218T170343.csv record 25, 6 columns
+  short: events_000118_20261218T170435.csv record 25, 4 columns
+
+[L4] event types: UNRESOLVED
+  rule: spellings of view, cart add and purchase are a defect to normalise; a value the brief does not name (for example checkout) or a blank is unresolved, never guessed
+  cart rows: 587
+  purchase rows: 107
+  unmapped rows: 25
+  view rows: 3999
+  distinct raw spellings: 12
+  cart: {'add_to_cart': 354, 'cart_add': 126, 'AddToCart': 107}
+  purchase: {'purchase': 64, 'PURCHASE': 23, 'Purchase': 20}
+  unmapped: {'checkout': 21, None: 4}
+  view: {'view': 2014, 'product_view': 685, 'View': 663, 'PAGE_VIEW': 637}
+
+[L5] categories: DEFECT
+  rule: trailing spaces and spelling variants are defects to normalise; a row is in the wrong category when its product's usual category (derived from the data) holds at least 95% of that product's rows and the row differs
+  rows with a category: 4715
+  distinct raw spellings: 9
+  categories after normalising: 4
+  rows with trailing spaces: 2
+  rows not in the most common spelling: 26
+  rows in the wrong category: 22
+  Appliances: {'Appliances': 1087}
+  Fashion: {'Fashion': 1049, 'fashion': 9}
+  Groceries: {'Groceries': 1040, 'Groceries ': 2}
+  Phones and Accessories: {'Phones and Accessories': 1513, 'phones & accessories': 8, 'PHONES AND ACCESSORIES': 4, 'Phones and accessories': 3}
+
+[L6] event_time formats: DEFECT
+  rule: more than one format is a defect to normalise; an unparseable value is quarantined; assumed: plain and dd/mm times are UTC, dd/mm is day first, 13 digits are milliseconds
+  rows plain yyyy-mm-dd hh:mm:ss: 3756
+  rows iso with offset: 618
+  rows epoch milliseconds: 253
+  rows dd/mm/yyyy hh:mm: 79
+  rows unparseable: 12
+  dd/mm values where day and month are both 12 or less: 0
+  unparseable values: {'not_a_date': 4, '2026-13-45 99:99:99': 3, '0000-00-00 00:00:00': 3, '': 2}
+
+[L7] lateness (file time minus event time): PROPERTY
+  rule: late events are a property the pipeline must handle; the threshold is sized from these percentiles in an ADR; 60 s is a reporting bucket only; negative lateness under one second is the file name dropping fractions of a second
+  rows measured: 4706
+  p50 seconds, all rows: 13
+  p90 seconds, all rows: 24
+  p99 seconds, all rows: 1260
+  p50 seconds, without whole-hour rows: 13
+  p90 seconds, without whole-hour rows: 24
+  p99 seconds, without whole-hour rows: 1080
+  max seconds: 108000
+  rows later than 60 s: 188
+  rows with negative lateness: 9
+  most negative, milliseconds: -845
+  negative lateness by format: {'epoch milliseconds': 9}
+
+[L8] event_id duplicates and conflicts: DEFECT
+  rule: the same event_id with the same content is a duplicate to drop; the same event_id with different content is a conflict, so event_id alone is not a safe key; candidate keys are tested here and chosen in an ADR (compared over the 12 documented columns)
+  rows: 4718
+  distinct event_id: 4680
+  event_ids on more than one row: 37
+  extra rows beyond the first per event_id: 38
+  blank event_id rows: 0
+  copies identical on raw values: 26
+  event_ids with different raw content: 12
+  event_ids with different content after normalising: 12
+  event_ids repeated within one file: 25
+  event_ids repeated across files: 12
+  events by event_id + customer + product + time: 4692
+  of those keys holding different content: 0
+  events by event_id + normalised content: 4692
+  examples:
+  e-f3b1603d29b9a: events_000063_20261218T170149.csv#51 | events_000075_20261218T170225.csv#36
+  e-d2a624282fcc7: events_000063_20261218T170149.csv#66 | events_000071_20261218T170213.csv#36
+  e-31b3c2c3aff53: events_000066_20261218T170158.csv#12 | events_000075_20261218T170225.csv#4
+  e-842260138d032: events_000067_20261218T170201.csv#10 | events_000067_20261218T170201.csv#57
+  e-eec9a5ac151de: events_000067_20261218T170201.csv#25 | events_000075_20261218T170225.csv#2
+
+[L9] prices and currency: DEFECT
+  rule: a GHp row priced in pesewas is a defect to convert; the marker is reliable only if GHp rows sit at 100 times the usual price and no GHS row does; a price that is not a plain number, or a cedi number far from the product's usual price, is a defect
+  rows marked GHp: 51
+  GHS rows near 100 times the usual price: 0
+  prices that are not a plain number: 34
+  GHS plain prices away from the usual price: 0
+  currency values: {'GHS': 4658, 'GHp': 51, None: 9}
+  price forms: {'number': 4677, "text 'null'": 9, 'thousands comma': 8, 'currency prefix': 6, 'blank': 6, "text 'N/A'": 5}
+  values written in a form other than a plain number: {'null': 9, '1,240.00': 8, 'GHS 240.00': 6, '': 6, 'N/A': 5}
+  ratio to usual, GHS: {'equal to usual': 4593}
+  ratio to usual, GHp: {'100 times usual': 48}
+  ratio to usual, None: {'equal to usual': 1}
+
+[L10] quantity: DEFECT
+  rule: a purchase with a quantity that is not a positive integer is a defect; for views and cart adds the brief does not define quantity, so other values are unresolved
+  purchases not positive: 1
+  other kinds not positive: 36
+  cart: {'positive': 582, 'negative': 4, 'zero': 1}
+  purchase: {'positive': 106, 'negative': 1}
+  unmapped: {'positive': 21, 'blank or missing': 4}
+  view: {'positive': 3972, 'negative': 17, 'zero': 8, 'blank or missing': 2}
+
+[L11] product ids: DEFECT
+  rule: the reference is derived from the data (ids holding at least 1% of rows); any other value, blank or missing is a defect
+  reference products: 26
+  rows outside the reference: 36
+  of which blank or missing: 25
+  reference: ['9001', '9002', '9003', '9004', '9005', '9006', '9007', '9008', '9009', '9010', '9011', '9012', '9013', '9014', '9015', '9016', '9017', '9018', '9019', '9020', '9021', '9022', '9023', '9024', '9025', '9026']
+  outside: {'': 24, '55670': 1, '51532': 1, '53809': 1, '59660': 1, '55467': 1, '52239': 1, '59204': 1, '56574': 1, '53839': 1, '50741': 1, None: 1, '56661': 1}
+
+[L12] blank customer_id: DECOY
+  rule: the brief does not require a customer on any event and guest checkout is normal, so a blank customer_id is a decoy, including on purchases
+  rows: 4718
+  blank customer_id: 2012
+  blank by kind: {'view': 1707, 'cart': 251, 'purchase': 44, 'unmapped': 10}
+
+[L13] file format: PROPERTY
+  rule: invalid UTF-8, a byte-order mark, empty or header-only files and bad names are defects; CRLF line endings are a property the reader must handle
+  files: 60
+  not valid UTF-8: 0
+  with byte-order mark: 0
+  zero bytes: 0
+  header only, no data: 0
+  name not matching the pattern: 0
+  with CRLF line endings: 60
+  data records per file, min: 40
+  data records per file, median: 81
+  data records per file, max: 120
+  files outside the documented 40-120 rows: 0
+
+[L14] delivered feed rate: PROPERTY
+  rule: a property, measured for the load test's baseline
+  files: 60
+  data records: 4718
+  span seconds: 178
+  rate = data records / seconds between the first and last file-name times
+  rate = 4718 / 178 = 26.51 events per second
+  files per minute = 60 / 178 * 60 = 20.22
+
+[L15] cities and markets: DEFECT
+  rule: a city written two ways is a defect to normalise; a city outside Ghana (Lagos) is not judged, because the brief names no allowed markets
+  cities after normalising: 9
+  rows not in the most common spelling: 4
+  accra: {'Accra': 889, 'Accra, Greater Accra': 1}
+  capecoast: {'Cape Coast': 545}
+  ho: {'Ho': 501}
+  kumasi: {'Kumasi': 456}
+  lagos: {'Lagos': 456}
+  sunyani: {'Sunyani': 430, 'Sunyani, Greater Accra': 1}
+  takoradi: {'Takoradi': 483}
+  tamale: {'Tamale': 443}
+  tema: {'Tema': 501, 'Tema, Greater Accra': 2}
+
+[L16] blank session_id: PROPERTY
+  rule: documented by the feed's own header, so a property, not a defect
+  blank session_id: 32
+  blank by kind: {'view': 29, 'cart': 3}
+
+[L17] carriage returns in values: CLEAN
+  rule: a value ending in \r after parsing is a defect of the reader
+  values ending in \r: 0
+
+[L18] late by whole hours: UNRESOLVED
+  rule: rows late by whole hours could be genuinely late events or shifted clocks; a single repeated offset would point to a timezone shift; unresolved until tested further
+  rows: 23
+  distinct hour offsets: 13
+  rows by hours late: {3: 1, 4: 1, 5: 1, 10: 1, 11: 4, 12: 1, 14: 3, 17: 2, 19: 4, 20: 1, 28: 1, 29: 2, 30: 1}
+  by format: {'plain yyyy-mm-dd hh:mm:ss': 19, 'iso with offset': 3, 'epoch milliseconds': 1}
+
+[L20] rows by first problem: DEFECT
+  rule: every data row in exactly one category, tried in the listed order; categories must sum to the group's rows (checked, the run stops if not); the order assigns rows, it does not rank danger
+  data rows: 4718
+  sum of categories: 4718
+  purchases: 107
+  category | rows (first problem) | purchases | purchase value, quantity x unit_price as written (pesewa rows not converted) | flagged on its own = first + taken by an earlier category
+   1. exact copy of an earlier row | 26 | 0 | 0.00 | 26 = 26 + 0
+   2. copy after normalising (raw text differs) | 0 | 0 | 0.00 | 26 = 0 + 26
+   3. malformed: fewer than 12 columns | 10 | 0 | 0.00 | 10 = 10 + 0
+   4. malformed: more values than the header names | 0 | 0 | 0.00 | 0 = 0 + 0
+   5. unusable: event_time unparseable | 12 | 1 | 2435.47 | 12 = 12 + 0
+   6. unusable: event_type blank or unknown | 0 | 0 | 0.00 | 4 = 0 + 4
+   7. unusable: product_id outside the reference | 34 | 1 | 299.11 | 36 = 34 + 2
+   8. unusable: price blank, a written null or a placeholder | 33 | 0 | 0.00 | 41 = 33 + 8
+   9. unusable: purchase quantity not positive | 1 | 1 | 0.00 | 1 = 1 + 0
+  10. conflict: event_id reused with different content | 11 | 1 | 2702.68 | 38 = 11 + 27
+  11. unresolved: event_type checkout (assumes the brief's three kinds only) | 20 | 0 | 0.00 | 21 = 20 + 1
+  12. unresolved: view or cart quantity not positive (brief silent on quantity) | 28 | 0 | 0.00 | 32 = 28 + 4
+  13. unresolved: dd/mm date with day and month both 12 or less (assumes day first) | 0 | 0 | 0.00 | 0 = 0 + 0
+  14. unresolved: wrong category (reference derived from the data) | 22 | 0 | 0.00 | 22 = 22 + 0
+  15. fixable: usable after normalising | 2670 | 54 | 175783.03 | 2803 = 2670 + 133
+  16. clean: no problem in the checked columns (late events included) | 1851 | 49 | 116758.98 | 4718 = 1851 + 2867
+  fixes needed by fixable rows (a row may need several) | rows | purchases | purchase value as written
+    event_type spelling | 2177 | 42 | 151167.65
+    event_time format | 906 | 20 | 50125.62
+    price in pesewas | 48 | 1 | 38690.00
+    category spelling | 4 | 0 | 0.00
+    city with region suffix | 4 | 0 | 0.00
+
+SUMMARY
+  L1   CLEAN      sequence numbers
+  L2   DEFECT     header line
+  L3   DEFECT     columns per row
+  L4   UNRESOLVED event types
+  L5   DEFECT     categories
+  L6   DEFECT     event_time formats
+  L7   PROPERTY   lateness (file time minus event time)
+  L8   DEFECT     event_id duplicates and conflicts
+  L9   DEFECT     prices and currency
+  L10  DEFECT     quantity
+  L11  DEFECT     product ids
+  L12  DECOY      blank customer_id
+  L13  PROPERTY   file format
+  L14  PROPERTY   delivered feed rate
+  L15  DEFECT     cities and markets
+  L16  PROPERTY   blank session_id
+  L17  CLEAN      carriage returns in values
+  L18  UNRESOLVED late by whole hours
+  L20  DEFECT     rows by first problem
+  defect: 10
+  property: 4
+  decoy: 1
+  unresolved: 2
+  clean: 2
+
+========================================================================
+COHORT normal_new
+========================================================================
+
+[L1] sequence numbers: CLEAN
+  rule: a number missing between files, or used twice, is a defect; numbers missing before the first file (judged over the whole folder only) are unresolved until the generator log is checked
+  files with a sequence number: 339
+  first: 123
+  last: 461
+  missing before first: 0
+  missing between first and last: 0
+  numbers used more than once: 0
+  missing before first: []
+  missing between: []
+
+[L2] header line: DEFECT
+  rule: a file whose first record is not the documented header is a defect: a reader expecting a header would take its first event as column names and lose it
+  readable files: 339
+  with header: 332
+  without header: 7
+  header with extra columns: 6
+  data records in files without header: 593
+  no header: events_000123_20261218T170450.csv (119 data records)
+  no header: events_000152_20261218T170617.csv (46 data records)
+  no header: events_000176_20261218T170729.csv (90 data records)
+  no header: events_000239_20261218T171039.csv (42 data records)
+  no header: events_000250_20261218T171112.csv (106 data records)
+  no header: events_000397_20261218T171835.csv (85 data records)
+  no header: events_000438_20261218T172038.csv (105 data records)
+  wider header: events_000159_20261218T170638.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000227_20261218T171003.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000400_20261218T171844.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000414_20261218T171926.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000423_20261218T171953.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000460_20261218T172144.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+
+[L3] columns per row: DEFECT
+  rule: a row with fewer than 12 columns is a defect (quarantined); a wider row is allowed by the contract, unless it is a price split by an unquoted comma
+  rows: 26820
+  short: 68
+  wide: 477
+  wide from an unquoted comma in unit_price: 0
+  short: events_000129_20261218T170508.csv record 72, 5 columns
+  short: events_000130_20261218T170511.csv record 58, 5 columns
+  short: events_000132_20261218T170517.csv record 43, 6 columns
+  short: events_000138_20261218T170535.csv record 49, 6 columns
+  short: events_000139_20261218T170538.csv record 73, 5 columns
+  short: events_000139_20261218T170538.csv record 77, 8 columns
+  short: events_000140_20261218T170541.csv record 26, 9 columns
+  short: events_000151_20261218T170614.csv record 29, 5 columns
+  short: events_000156_20261218T170629.csv record 33, 7 columns
+  short: events_000161_20261218T170644.csv record 66, 4 columns
+  short: events_000162_20261218T170647.csv record 53, 11 columns
+  short: events_000163_20261218T170650.csv record 45, 7 columns
+  short: events_000167_20261218T170702.csv record 86, 10 columns
+  short: events_000169_20261218T170708.csv record 51, 11 columns
+  short: events_000188_20261218T170805.csv record 18, 9 columns
+  short: events_000189_20261218T170808.csv record 57, 8 columns
+  short: events_000193_20261218T170820.csv record 7, 8 columns
+  short: events_000203_20261218T170851.csv record 71, 11 columns
+  short: events_000211_20261218T170915.csv record 48, 5 columns
+  short: events_000214_20261218T170924.csv record 69, 6 columns
+  short: events_000224_20261218T170954.csv record 53, 7 columns
+  short: events_000237_20261218T171033.csv record 89, 7 columns
+  short: events_000246_20261218T171100.csv record 39, 9 columns
+  short: events_000248_20261218T171106.csv record 45, 9 columns
+  short: events_000253_20261218T171121.csv record 34, 10 columns
+  short: events_000253_20261218T171121.csv record 78, 5 columns
+  short: events_000254_20261218T171124.csv record 67, 4 columns
+  short: events_000255_20261218T171127.csv record 66, 10 columns
+  short: events_000258_20261218T171136.csv record 5, 5 columns
+  short: events_000258_20261218T171136.csv record 93, 8 columns
+  short: events_000263_20261218T171151.csv record 70, 5 columns
+  short: events_000264_20261218T171154.csv record 52, 8 columns
+  short: events_000279_20261218T171239.csv record 43, 6 columns
+  short: events_000280_20261218T171242.csv record 4, 8 columns
+  short: events_000289_20261218T171309.csv record 48, 4 columns
+  short: events_000292_20261218T171318.csv record 77, 9 columns
+  short: events_000296_20261218T171330.csv record 73, 7 columns
+  short: events_000299_20261218T171339.csv record 53, 5 columns
+  short: events_000300_20261218T171342.csv record 27, 10 columns
+  short: events_000314_20261218T171425.csv record 85, 10 columns
+  short: events_000321_20261218T171446.csv record 19, 11 columns
+  short: events_000322_20261218T171449.csv record 33, 6 columns
+  short: events_000327_20261218T171504.csv record 2, 8 columns
+  short: events_000333_20261218T171522.csv record 60, 9 columns
+  short: events_000339_20261218T171540.csv record 27, 10 columns
+  short: events_000341_20261218T171546.csv record 38, 8 columns
+  short: events_000351_20261218T171616.csv record 33, 4 columns
+  short: events_000355_20261218T171628.csv record 43, 8 columns
+  short: events_000357_20261218T171634.csv record 28, 10 columns
+  short: events_000358_20261218T171637.csv record 16, 4 columns
+  short: events_000358_20261218T171637.csv record 87, 10 columns
+  short: events_000364_20261218T171655.csv record 100, 4 columns
+  short: events_000370_20261218T171713.csv record 42, 11 columns
+  short: events_000371_20261218T171716.csv record 86, 10 columns
+  short: events_000380_20261218T171743.csv record 19, 4 columns
+  short: events_000385_20261218T171758.csv record 24, 7 columns
+  short: events_000387_20261218T171804.csv record 2, 9 columns
+  short: events_000393_20261218T171822.csv record 56, 4 columns
+  short: events_000394_20261218T171825.csv record 47, 7 columns
+  short: events_000402_20261218T171850.csv record 48, 6 columns
+  short: events_000405_20261218T171859.csv record 56, 4 columns
+  short: events_000408_20261218T171908.csv record 43, 6 columns
+  short: events_000423_20261218T171953.csv record 31, 5 columns
+  short: events_000423_20261218T171953.csv record 74, 8 columns
+  short: events_000429_20261218T172011.csv record 8, 7 columns
+  short: events_000431_20261218T172017.csv record 25, 7 columns
+  short: events_000431_20261218T172017.csv record 92, 8 columns
+  short: events_000432_20261218T172020.csv record 55, 4 columns
+
+[L4] event types: UNRESOLVED
+  rule: spellings of view, cart add and purchase are a defect to normalise; a value the brief does not name (for example checkout) or a blank is unresolved, never guessed
+  cart rows: 3520
+  purchase rows: 655
+  unmapped rows: 137
+  view rows: 22508
+  distinct raw spellings: 12
+  cart: {'add_to_cart': 2072, 'cart_add': 750, 'AddToCart': 698}
+  purchase: {'purchase': 404, 'PURCHASE': 130, 'Purchase': 121}
+  unmapped: {'checkout': 110, None: 27}
+  view: {'view': 11097, 'View': 3808, 'product_view': 3802, 'PAGE_VIEW': 3801}
+
+[L5] categories: DEFECT
+  rule: trailing spaces and spelling variants are defects to normalise; a row is in the wrong category when its product's usual category (derived from the data) holds at least 95% of that product's rows and the row differs
+  rows with a category: 26800
+  distinct raw spellings: 9
+  categories after normalising: 4
+  rows with trailing spaces: 27
+  rows not in the most common spelling: 131
+  rows in the wrong category: 89
+  Appliances: {'Appliances': 6231}
+  Fashion: {'Fashion': 6106, 'fashion': 23}
+  Groceries: {'Groceries': 6310, 'Groceries ': 27}
+  Phones and Accessories: {'Phones and Accessories': 8022, 'Phones and accessories': 30, 'phones & accessories': 29, 'PHONES AND ACCESSORIES': 22}
+
+[L6] event_time formats: DEFECT
+  rule: more than one format is a defect to normalise; an unparseable value is quarantined; assumed: plain and dd/mm times are UTC, dd/mm is day first, 13 digits are milliseconds
+  rows plain yyyy-mm-dd hh:mm:ss: 21370
+  rows iso with offset: 3467
+  rows epoch milliseconds: 1469
+  rows dd/mm/yyyy hh:mm: 437
+  rows unparseable: 77
+  dd/mm values where day and month are both 12 or less: 0
+  unparseable values: {'0000-00-00 00:00:00': 27, '2026-13-45 99:99:99': 18, '': 17, 'not_a_date': 15}
+
+[L7] lateness (file time minus event time): PROPERTY
+  rule: late events are a property the pipeline must handle; the threshold is sized from these percentiles in an ADR; 60 s is a reporting bucket only; negative lateness under one second is the file name dropping fractions of a second
+  rows measured: 26743
+  p50 seconds, all rows: 13
+  p90 seconds, all rows: 24
+  p99 seconds, all rows: 1140
+  p50 seconds, without whole-hour rows: 13
+  p90 seconds, without whole-hour rows: 24
+  p99 seconds, without whole-hour rows: 960
+  max seconds: 108000
+  rows later than 60 s: 1020
+  rows with negative lateness: 51
+  most negative, milliseconds: -928
+  negative lateness by format: {'epoch milliseconds': 51}
+
+[L8] event_id duplicates and conflicts: DEFECT
+  rule: the same event_id with the same content is a duplicate to drop; the same event_id with different content is a conflict, so event_id alone is not a safe key; candidate keys are tested here and chosen in an ADR (compared over the 12 documented columns)
+  rows: 26820
+  distinct event_id: 26554
+  event_ids on more than one row: 262
+  extra rows beyond the first per event_id: 266
+  blank event_id rows: 0
+  copies identical on raw values: 200
+  event_ids with different raw content: 66
+  event_ids with different content after normalising: 62
+  event_ids repeated within one file: 201
+  event_ids repeated across files: 61
+  events by event_id + customer + product + time: 26615
+  of those keys holding different content: 1
+  events by event_id + normalised content: 26616
+  examples:
+  e-47d76e8dd4cb5: events_000123_20261218T170450.csv#30 | events_000203_20261218T170851.csv#46
+  e-c7cc46a3f6a18: events_000124_20261218T170453.csv#12 | events_000128_20261218T170505.csv#61
+  e-1c476cfd09c31: events_000125_20261218T170456.csv#7 | events_000149_20261218T170608.csv#32
+  e-c79efa6009649: events_000125_20261218T170456.csv#22 | events_000154_20261218T170623.csv#40
+  e-7738f90d5c031: events_000125_20261218T170456.csv#38 | events_000407_20261218T171905.csv#107
+
+[L9] prices and currency: DEFECT
+  rule: a GHp row priced in pesewas is a defect to convert; the marker is reliable only if GHp rows sit at 100 times the usual price and no GHS row does; a price that is not a plain number, or a cedi number far from the product's usual price, is a defect
+  rows marked GHp: 313
+  GHS rows near 100 times the usual price: 0
+  prices that are not a plain number: 166
+  GHS plain prices away from the usual price: 0
+  currency values: {'GHS': 26453, 'GHp': 313, None: 54}
+  price forms: {'number': 26607, 'currency prefix': 43, 'blank': 35, 'thousands comma': 33, "text 'N/A'": 29, "text 'null'": 26}
+  values written in a form other than a plain number: {'GHS 240.00': 43, '': 35, '1,240.00': 33, 'N/A': 29, 'null': 26}
+  ratio to usual, GHS: {'equal to usual': 26108}
+  ratio to usual, GHp: {'100 times usual': 308}
+  ratio to usual, None: {'equal to usual': 6}
+
+[L10] quantity: DEFECT
+  rule: a purchase with a quantity that is not a positive integer is a defect; for views and cart adds the brief does not define quantity, so other values are unresolved
+  purchases not positive: 5
+  other kinds not positive: 175
+  cart: {'positive': 3503, 'negative': 10, 'zero': 7}
+  purchase: {'positive': 650, 'negative': 5}
+  unmapped: {'positive': 108, 'blank or missing': 27, 'negative': 1, 'zero': 1}
+  view: {'positive': 22379, 'negative': 86, 'zero': 34, 'blank or missing': 9}
+
+[L11] product ids: DEFECT
+  rule: the reference is derived from the data (ids holding at least 1% of rows); any other value, blank or missing is a defect
+  reference products: 26
+  rows outside the reference: 198
+  of which blank or missing: 112
+  reference: ['9001', '9002', '9003', '9004', '9005', '9006', '9007', '9008', '9009', '9010', '9011', '9012', '9013', '9014', '9015', '9016', '9017', '9018', '9019', '9020', '9021', '9022', '9023', '9024', '9025', '9026']
+  outside: {'': 102, None: 10, '51501': 2, '58548': 2, '53687': 1, '56441': 1, '59505': 1, '56563': 1, '55561': 1, '55088': 1, '57593': 1, '57780': 1, '50282': 1, '56927': 1, '53256': 1, '53918': 1, '53408': 1, '51316': 1, '52474': 1, '52610': 1, '50726': 1, '51519': 1, '55660': 1, '53993': 1, '55178': 1, '59235': 1, '53706': 1, '59673': 1, '56764': 1, '52545': 1, '50016': 1, '55063': 1, '53270': 1, '57676': 1, '54681': 1, '58256': 1, '51461': 1, '55882': 1, '56870': 1, '54513': 1, '59739': 1, '50631': 1, '53633': 1, '52141': 1, '53540': 1, '59384': 1, '59542': 1, '57495': 1, '59891': 1, '51246': 1, '55729': 1, '57068': 1, '57571': 1, '51530': 1, '57301': 1, '55689': 1, '50889': 1, '54230': 1, '50345': 1, '51907': 1, '57846': 1, '59518': 1, '51441': 1, '55553': 1, '50866': 1, '53026': 1, '57119': 1, '58468': 1, '56805': 1, '58780': 1, '50507': 1, '52114': 1, '58609': 1, '59475': 1, '59332': 1, '51670': 1, '51249': 1, '56825': 1, '55234': 1, '54741': 1, '52668': 1, '57547': 1, '50812': 1, '56856': 1, '56798': 1, '50023': 1}
+
+[L12] blank customer_id: DECOY
+  rule: the brief does not require a customer on any event and guest checkout is normal, so a blank customer_id is a decoy, including on purchases
+  rows: 26820
+  blank customer_id: 11318
+  blank by kind: {'view': 9482, 'cart': 1504, 'purchase': 282, 'unmapped': 50}
+
+[L13] file format: PROPERTY
+  rule: invalid UTF-8, a byte-order mark, empty or header-only files and bad names are defects; CRLF line endings are a property the reader must handle
+  files: 339
+  not valid UTF-8: 0
+  with byte-order mark: 0
+  zero bytes: 0
+  header only, no data: 0
+  name not matching the pattern: 0
+  with CRLF line endings: 339
+  data records per file, min: 40
+  data records per file, median: 78
+  data records per file, max: 127
+  files outside the documented 40-120 rows: 4
+
+[L14] delivered feed rate: PROPERTY
+  rule: a property, measured for the load test's baseline
+  files: 339
+  data records: 26820
+  span seconds: 1017
+  rate = data records / seconds between the first and last file-name times
+  rate = 26820 / 1017 = 26.37 events per second
+  files per minute = 339 / 1017 * 60 = 20.00
+
+[L15] cities and markets: DEFECT
+  rule: a city written two ways is a defect to normalise; a city outside Ghana (Lagos) is not judged, because the brief names no allowed markets
+  cities after normalising: 9
+  rows not in the most common spelling: 68
+  accra: {'Accra': 5356, 'Accra, Greater Accra': 12}
+  capecoast: {'Cape Coast': 2725, 'Cape Coast, Greater Accra': 7}
+  ho: {'Ho': 2700, 'Ho, Greater Accra': 7}
+  kumasi: {'Kumasi': 2710, 'Kumasi, Greater Accra': 5}
+  lagos: {'Lagos': 2725, 'Lagos, Greater Accra': 8}
+  sunyani: {'Sunyani': 2640, 'Sunyani, Greater Accra': 4}
+  takoradi: {'Takoradi': 2570, 'Takoradi, Greater Accra': 10}
+  tamale: {'Tamale': 2588, 'Tamale, Greater Accra': 5}
+  tema: {'Tema': 2670, 'Tema, Greater Accra': 10}
+
+[L16] blank session_id: PROPERTY
+  rule: documented by the feed's own header, so a property, not a defect
+  blank session_id: 95
+  blank by kind: {'view': 77, 'cart': 17, 'purchase': 1}
+
+[L17] carriage returns in values: CLEAN
+  rule: a value ending in \r after parsing is a defect of the reader
+  values ending in \r: 0
+
+[L18] late by whole hours: UNRESOLVED
+  rule: rows late by whole hours could be genuinely late events or shifted clocks; a single repeated offset would point to a timezone shift; unresolved until tested further
+  rows: 108
+  distinct hour offsets: 28
+  rows by hours late: {2: 4, 3: 3, 4: 2, 5: 7, 7: 4, 8: 5, 9: 5, 10: 8, 11: 2, 12: 4, 13: 1, 14: 2, 15: 5, 16: 6, 17: 1, 18: 4, 19: 4, 20: 3, 21: 5, 22: 4, 23: 5, 24: 2, 25: 5, 26: 4, 27: 4, 28: 3, 29: 4, 30: 2}
+  by format: {'plain yyyy-mm-dd hh:mm:ss': 83, 'epoch milliseconds': 12, 'iso with offset': 13}
+
+[L20] rows by first problem: DEFECT
+  rule: every data row in exactly one category, tried in the listed order; categories must sum to the group's rows (checked, the run stops if not); the order assigns rows, it does not rank danger
+  data rows: 26820
+  sum of categories: 26820
+  purchases: 655
+  category | rows (first problem) | purchases | purchase value, quantity x unit_price as written (pesewa rows not converted) | flagged on its own = first + taken by an earlier category
+   1. exact copy of an earlier row | 200 | 9 | 6957.79 | 200 = 200 + 0
+   2. copy after normalising (raw text differs) | 4 | 0 | 0.00 | 204 = 4 + 200
+   3. malformed: fewer than 12 columns | 68 | 0 | 0.00 | 68 = 68 + 0
+   4. malformed: more values than the header names | 0 | 0 | 0.00 | 0 = 0 + 0
+   5. unusable: event_time unparseable | 77 | 0 | 0.00 | 77 = 77 + 0
+   6. unusable: event_type blank or unknown | 0 | 0 | 0.00 | 27 = 0 + 27
+   7. unusable: product_id outside the reference | 185 | 3 | 2878.56 | 198 = 185 + 13
+   8. unusable: price blank, a written null or a placeholder | 162 | 5 | 0.00 | 213 = 162 + 51
+   9. unusable: purchase quantity not positive | 3 | 3 | 0.00 | 5 = 3 + 2
+  10. conflict: event_id reused with different content | 59 | 0 | 0.00 | 266 = 59 + 207
+  11. unresolved: event_type checkout (assumes the brief's three kinds only) | 105 | 0 | 0.00 | 110 = 105 + 5
+  12. unresolved: view or cart quantity not positive (brief silent on quantity) | 137 | 0 | 0.00 | 146 = 137 + 9
+  13. unresolved: dd/mm date with day and month both 12 or less (assumes day first) | 0 | 0 | 0.00 | 0 = 0 + 0
+  14. unresolved: wrong category (reference derived from the data) | 82 | 2 | 2319.76 | 89 = 82 + 7
+  15. fixable: usable after normalising | 15422 | 314 | 3852887.59 | 16098 = 15422 + 676
+  16. clean: no problem in the checked columns (late events included) | 10316 | 319 | 728934.60 | 26820 = 10316 + 16504
+  fixes needed by fixable rows (a row may need several) | rows | purchases | purchase value as written
+    event_type spelling | 12641 | 244 | 3212322.99
+    event_time format | 5177 | 117 | 2328739.08
+    price in pesewas | 301 | 8 | 3193689.00
+    city with region suffix | 62 | 0 | 0.00
+    category spelling | 38 | 0 | 0.00
+
+SUMMARY
+  L1   CLEAN      sequence numbers
+  L2   DEFECT     header line
+  L3   DEFECT     columns per row
+  L4   UNRESOLVED event types
+  L5   DEFECT     categories
+  L6   DEFECT     event_time formats
+  L7   PROPERTY   lateness (file time minus event time)
+  L8   DEFECT     event_id duplicates and conflicts
+  L9   DEFECT     prices and currency
+  L10  DEFECT     quantity
+  L11  DEFECT     product ids
+  L12  DECOY      blank customer_id
+  L13  PROPERTY   file format
+  L14  PROPERTY   delivered feed rate
+  L15  DEFECT     cities and markets
+  L16  PROPERTY   blank session_id
+  L17  CLEAN      carriage returns in values
+  L18  UNRESOLVED late by whole hours
+  L20  DEFECT     rows by first problem
+  defect: 10
+  property: 4
+  decoy: 1
+  unresolved: 2
+  clean: 2
+
+========================================================================
+COHORT replay
+========================================================================
+
+[L1] sequence numbers: CLEAN
+  rule: a number missing between files, or used twice, is a defect; numbers missing before the first file (judged over the whole folder only) are unresolved until the generator log is checked
+  files with a sequence number: 229
+  first: 462
+  last: 690
+  missing before first: 0
+  missing between first and last: 0
+  numbers used more than once: 0
+  missing before first: []
+  missing between: []
+
+[L2] header line: DEFECT
+  rule: a file whose first record is not the documented header is a defect: a reader expecting a header would take its first event as column names and lose it
+  readable files: 229
+  with header: 225
+  without header: 4
+  header with extra columns: 4
+  data records in files without header: 338
+  no header: events_000468_20261218T172859.csv (42 data records)
+  no header: events_000479_20261218T172904.csv (106 data records)
+  no header: events_000626_20261218T173007.csv (85 data records)
+  no header: events_000667_20261218T173025.csv (105 data records)
+  wider header: events_000629_20261218T173009.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000643_20261218T173015.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000652_20261218T173019.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000689_20261218T173035.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+
+[L3] columns per row: DEFECT
+  rule: a row with fewer than 12 columns is a defect (quarantined); a wider row is allowed by the contract, unless it is a price split by an unquoted comma
+  rows: 18280
+  short: 47
+  wide: 329
+  wide from an unquoted comma in unit_price: 0
+  short: events_000466_20261218T172858.csv record 89, 7 columns
+  short: events_000475_20261218T172902.csv record 39, 9 columns
+  short: events_000477_20261218T172903.csv record 45, 9 columns
+  short: events_000482_20261218T172905.csv record 34, 10 columns
+  short: events_000482_20261218T172905.csv record 78, 5 columns
+  short: events_000483_20261218T172906.csv record 67, 4 columns
+  short: events_000484_20261218T172906.csv record 66, 10 columns
+  short: events_000487_20261218T172907.csv record 5, 5 columns
+  short: events_000487_20261218T172907.csv record 93, 8 columns
+  short: events_000492_20261218T172909.csv record 70, 5 columns
+  short: events_000493_20261218T172910.csv record 52, 8 columns
+  short: events_000508_20261218T172916.csv record 43, 6 columns
+  short: events_000509_20261218T172917.csv record 4, 8 columns
+  short: events_000518_20261218T172921.csv record 48, 4 columns
+  short: events_000521_20261218T172922.csv record 77, 9 columns
+  short: events_000525_20261218T172924.csv record 73, 7 columns
+  short: events_000528_20261218T172925.csv record 53, 5 columns
+  short: events_000529_20261218T172925.csv record 27, 10 columns
+  short: events_000543_20261218T172931.csv record 85, 10 columns
+  short: events_000550_20261218T172934.csv record 19, 11 columns
+  short: events_000551_20261218T172935.csv record 33, 6 columns
+  short: events_000556_20261218T172937.csv record 2, 8 columns
+  short: events_000562_20261218T172940.csv record 60, 9 columns
+  short: events_000568_20261218T172942.csv record 27, 10 columns
+  short: events_000570_20261218T172943.csv record 38, 8 columns
+  short: events_000580_20261218T172947.csv record 33, 4 columns
+  short: events_000584_20261218T172949.csv record 43, 8 columns
+  short: events_000586_20261218T172950.csv record 28, 10 columns
+  short: events_000587_20261218T172950.csv record 16, 4 columns
+  short: events_000587_20261218T172950.csv record 87, 10 columns
+  short: events_000593_20261218T172953.csv record 100, 4 columns
+  short: events_000599_20261218T172956.csv record 42, 11 columns
+  short: events_000600_20261218T172956.csv record 86, 10 columns
+  short: events_000609_20261218T173000.csv record 19, 4 columns
+  short: events_000614_20261218T173002.csv record 24, 7 columns
+  short: events_000616_20261218T173003.csv record 2, 9 columns
+  short: events_000622_20261218T173006.csv record 56, 4 columns
+  short: events_000623_20261218T173006.csv record 47, 7 columns
+  short: events_000631_20261218T173010.csv record 48, 6 columns
+  short: events_000634_20261218T173011.csv record 56, 4 columns
+  short: events_000637_20261218T173012.csv record 43, 6 columns
+  short: events_000652_20261218T173019.csv record 31, 5 columns
+  short: events_000652_20261218T173019.csv record 74, 8 columns
+  short: events_000658_20261218T173021.csv record 8, 7 columns
+  short: events_000660_20261218T173022.csv record 25, 7 columns
+  short: events_000660_20261218T173022.csv record 92, 8 columns
+  short: events_000661_20261218T173023.csv record 55, 4 columns
+
+[L4] event types: UNRESOLVED
+  rule: spellings of view, cart add and purchase are a defect to normalise; a value the brief does not name (for example checkout) or a blank is unresolved, never guessed
+  cart rows: 2405
+  purchase rows: 429
+  unmapped rows: 93
+  view rows: 15353
+  distinct raw spellings: 12
+  cart: {'add_to_cart': 1413, 'cart_add': 506, 'AddToCart': 486}
+  purchase: {'purchase': 278, 'Purchase': 77, 'PURCHASE': 74}
+  unmapped: {'checkout': 75, None: 18}
+  view: {'view': 7606, 'product_view': 2592, 'View': 2580, 'PAGE_VIEW': 2575}
+
+[L5] categories: DEFECT
+  rule: trailing spaces and spelling variants are defects to normalise; a row is in the wrong category when its product's usual category (derived from the data) holds at least 95% of that product's rows and the row differs
+  rows with a category: 18266
+  distinct raw spellings: 9
+  categories after normalising: 4
+  rows with trailing spaces: 21
+  rows not in the most common spelling: 92
+  rows in the wrong category: 60
+  Appliances: {'Appliances': 4294}
+  Fashion: {'Fashion': 4133, 'fashion': 13}
+  Groceries: {'Groceries': 4319, 'Groceries ': 21}
+  Phones and Accessories: {'Phones and Accessories': 5428, 'Phones and accessories': 23, 'phones & accessories': 21, 'PHONES AND ACCESSORIES': 14}
+
+[L6] event_time formats: DEFECT
+  rule: more than one format is a defect to normalise; an unparseable value is quarantined; assumed: plain and dd/mm times are UTC, dd/mm is day first, 13 digits are milliseconds
+  rows plain yyyy-mm-dd hh:mm:ss: 14572
+  rows iso with offset: 2357
+  rows epoch milliseconds: 1003
+  rows dd/mm/yyyy hh:mm: 298
+  rows unparseable: 50
+  dd/mm values where day and month are both 12 or less: 0
+  unparseable values: {'0000-00-00 00:00:00': 18, '': 12, '2026-13-45 99:99:99': 10, 'not_a_date': 10}
+
+[L7] lateness (file time minus event time): PROPERTY
+  rule: late events are a property the pipeline must handle; the threshold is sized from these percentiles in an ADR; 60 s is a reporting bucket only; negative lateness under one second is the file name dropping fractions of a second
+  rows measured: 18230
+  p50 seconds, all rows: 844
+  p90 seconds, all rows: 1085
+  p99 seconds, all rows: 2058
+  p50 seconds, without whole-hour rows: 844
+  p90 seconds, without whole-hour rows: 1085
+  p99 seconds, without whole-hour rows: 2058
+  max seconds: 109051
+  rows later than 60 s: 18230
+  rows with negative lateness: 0
+  most negative, milliseconds: 0
+  negative lateness by format: {}
+
+[L8] event_id duplicates and conflicts: DEFECT
+  rule: the same event_id with the same content is a duplicate to drop; the same event_id with different content is a conflict, so event_id alone is not a safe key; candidate keys are tested here and chosen in an ADR (compared over the 12 documented columns)
+  rows: 18280
+  distinct event_id: 18128
+  event_ids on more than one row: 150
+  extra rows beyond the first per event_id: 152
+  blank event_id rows: 0
+  copies identical on raw values: 132
+  event_ids with different raw content: 20
+  event_ids with different content after normalising: 19
+  event_ids repeated within one file: 132
+  event_ids repeated across files: 18
+  events by event_id + customer + product + time: 18146
+  of those keys holding different content: 1
+  events by event_id + normalised content: 18147
+  examples:
+  e-2bb9f941cfa25: events_000462_20261218T172857.csv#14 | events_000600_20261218T172956.csv#31
+  e-5ed3c40fd1b2d: events_000462_20261218T172857.csv#21 | events_000462_20261218T172857.csv#40
+  e-1a0c90de05ff1: events_000462_20261218T172857.csv#39 | events_000462_20261218T172857.csv#79
+  e-c8b9287899438: events_000462_20261218T172857.csv#55 | events_000462_20261218T172857.csv#66
+  e-41a6738a5b4c2: events_000463_20261218T172857.csv#11 | events_000463_20261218T172857.csv#16 | events_000463_20261218T172857.csv#46
+
+[L9] prices and currency: DEFECT
+  rule: a GHp row priced in pesewas is a defect to convert; the marker is reliable only if GHp rows sit at 100 times the usual price and no GHS row does; a price that is not a plain number, or a cedi number far from the product's usual price, is a defect
+  rows marked GHp: 210
+  GHS rows near 100 times the usual price: 0
+  prices that are not a plain number: 99
+  GHS plain prices away from the usual price: 0
+  currency values: {'GHS': 18033, 'GHp': 210, None: 37}
+  price forms: {'number': 18149, 'currency prefix': 27, 'blank': 24, 'thousands comma': 16, "text 'N/A'": 16, "text 'null'": 16}
+  values written in a form other than a plain number: {'GHS 240.00': 27, '': 24, '1,240.00': 16, 'N/A': 16, 'null': 16}
+  ratio to usual, GHS: {'equal to usual': 17805}
+  ratio to usual, GHp: {'100 times usual': 209}
+  ratio to usual, None: {'equal to usual': 4}
+
+[L10] quantity: DEFECT
+  rule: a purchase with a quantity that is not a positive integer is a defect; for views and cart adds the brief does not define quantity, so other values are unresolved
+  purchases not positive: 5
+  other kinds not positive: 122
+  cart: {'positive': 2393, 'negative': 9, 'zero': 3}
+  purchase: {'positive': 424, 'negative': 5}
+  unmapped: {'positive': 74, 'blank or missing': 18, 'zero': 1}
+  view: {'positive': 15262, 'negative': 64, 'zero': 21, 'blank or missing': 6}
+
+[L11] product ids: DEFECT
+  rule: the reference is derived from the data (ids holding at least 1% of rows); any other value, blank or missing is a defect
+  reference products: 26
+  rows outside the reference: 142
+  of which blank or missing: 83
+  reference: ['9001', '9002', '9003', '9004', '9005', '9006', '9007', '9008', '9009', '9010', '9011', '9012', '9013', '9014', '9015', '9016', '9017', '9018', '9019', '9020', '9021', '9022', '9023', '9024', '9025', '9026']
+  outside: {'': 74, None: 9, '58548': 2, '52545': 1, '50016': 1, '55063': 1, '53270': 1, '57676': 1, '54681': 1, '58256': 1, '51461': 1, '55882': 1, '56870': 1, '54513': 1, '59739': 1, '50631': 1, '53633': 1, '52141': 1, '53540': 1, '59384': 1, '59542': 1, '57495': 1, '59891': 1, '51246': 1, '55729': 1, '57068': 1, '57571': 1, '51530': 1, '57301': 1, '55689': 1, '50889': 1, '54230': 1, '50345': 1, '51907': 1, '57846': 1, '59518': 1, '51441': 1, '55553': 1, '50866': 1, '53026': 1, '57119': 1, '58468': 1, '56805': 1, '58780': 1, '50507': 1, '52114': 1, '58609': 1, '59475': 1, '59332': 1, '51670': 1, '51249': 1, '56825': 1, '55234': 1, '54741': 1, '52668': 1, '57547': 1, '50812': 1, '56856': 1, '56798': 1, '50023': 1}
+
+[L12] blank customer_id: DECOY
+  rule: the brief does not require a customer on any event and guest checkout is normal, so a blank customer_id is a decoy, including on purchases
+  rows: 18280
+  blank customer_id: 7699
+  blank by kind: {'view': 6445, 'cart': 1044, 'purchase': 176, 'unmapped': 34}
+
+[L13] file format: PROPERTY
+  rule: invalid UTF-8, a byte-order mark, empty or header-only files and bad names are defects; CRLF line endings are a property the reader must handle
+  files: 229
+  not valid UTF-8: 0
+  with byte-order mark: 0
+  zero bytes: 0
+  header only, no data: 0
+  name not matching the pattern: 0
+  with CRLF line endings: 229
+  data records per file, min: 40
+  data records per file, median: 79
+  data records per file, max: 122
+  files outside the documented 40-120 rows: 1
+
+[L14] delivered feed rate: PROPERTY
+  rule: a property, measured for the load test's baseline
+  files: 229
+  data records: 18280
+  span seconds: 98
+  rate = data records / seconds between the first and last file-name times
+  rate = 18280 / 98 = 186.53 events per second
+  files per minute = 229 / 98 * 60 = 140.20
+
+[L15] cities and markets: DEFECT
+  rule: a city written two ways is a defect to normalise; a city outside Ghana (Lagos) is not judged, because the brief names no allowed markets
+  cities after normalising: 9
+  rows not in the most common spelling: 45
+  accra: {'Accra': 3758, 'Accra, Greater Accra': 10}
+  capecoast: {'Cape Coast': 1832, 'Cape Coast, Greater Accra': 5}
+  ho: {'Ho': 1874, 'Ho, Greater Accra': 3}
+  kumasi: {'Kumasi': 1888, 'Kumasi, Greater Accra': 2}
+  lagos: {'Lagos': 1820, 'Lagos, Greater Accra': 5}
+  sunyani: {'Sunyani': 1804, 'Sunyani, Greater Accra': 2}
+  takoradi: {'Takoradi': 1716, 'Takoradi, Greater Accra': 6}
+  tamale: {'Tamale': 1754, 'Tamale, Greater Accra': 5}
+  tema: {'Tema': 1742, 'Tema, Greater Accra': 7}
+
+[L16] blank session_id: PROPERTY
+  rule: documented by the feed's own header, so a property, not a defect
+  blank session_id: 67
+  blank by kind: {'view': 55, 'cart': 11, 'purchase': 1}
+
+[L17] carriage returns in values: CLEAN
+  rule: a value ending in \r after parsing is a defect of the reader
+  values ending in \r: 0
+
+[L18] late by whole hours: PROPERTY
+  rule: rows late by whole hours could be genuinely late events or shifted clocks; a single repeated offset would point to a timezone shift; unresolved until tested further
+  rows: 0
+  distinct hour offsets: 0
+  rows by hours late: {}
+  by format: {}
+
+[L20] rows by first problem: DEFECT
+  rule: every data row in exactly one category, tried in the listed order; categories must sum to the group's rows (checked, the run stops if not); the order assigns rows, it does not rank danger
+  data rows: 18280
+  sum of categories: 18280
+  purchases: 429
+  category | rows (first problem) | purchases | purchase value, quantity x unit_price as written (pesewa rows not converted) | flagged on its own = first + taken by an earlier category
+   1. exact copy of an earlier row | 132 | 6 | 762.93 | 132 = 132 + 0
+   2. copy after normalising (raw text differs) | 1 | 0 | 0.00 | 133 = 1 + 132
+   3. malformed: fewer than 12 columns | 47 | 0 | 0.00 | 47 = 47 + 0
+   4. malformed: more values than the header names | 0 | 0 | 0.00 | 0 = 0 + 0
+   5. unusable: event_time unparseable | 50 | 0 | 0.00 | 50 = 50 + 0
+   6. unusable: event_type blank or unknown | 0 | 0 | 0.00 | 18 = 0 + 18
+   7. unusable: product_id outside the reference | 131 | 2 | 2752.29 | 142 = 131 + 11
+   8. unusable: price blank, a written null or a placeholder | 97 | 2 | 0.00 | 131 = 97 + 34
+   9. unusable: purchase quantity not positive | 3 | 3 | 0.00 | 5 = 3 + 2
+  10. conflict: event_id reused with different content | 17 | 0 | 0.00 | 152 = 17 + 135
+  11. unresolved: event_type checkout (assumes the brief's three kinds only) | 70 | 0 | 0.00 | 75 = 70 + 5
+  12. unresolved: view or cart quantity not positive (brief silent on quantity) | 97 | 0 | 0.00 | 103 = 97 + 6
+  13. unresolved: dd/mm date with day and month both 12 or less (assumes day first) | 0 | 0 | 0.00 | 0 = 0 + 0
+  14. unresolved: wrong category (reference derived from the data) | 54 | 1 | 1987.63 | 60 = 54 + 6
+  15. fixable: usable after normalising | 10479 | 193 | 3299326.77 | 10915 = 10479 + 436
+  16. clean: no problem in the checked columns (late events included) | 7102 | 222 | 506953.87 | 18280 = 7102 + 11178
+  fixes needed by fixable rows (a row may need several) | rows | purchases | purchase value as written
+    event_type spelling | 8597 | 146 | 2764797.67
+    event_time format | 3529 | 76 | 2226622.85
+    price in pesewas | 204 | 6 | 2911964.00
+    city with region suffix | 40 | 0 | 0.00
+    category spelling | 30 | 0 | 0.00
+
+SUMMARY
+  L1   CLEAN      sequence numbers
+  L2   DEFECT     header line
+  L3   DEFECT     columns per row
+  L4   UNRESOLVED event types
+  L5   DEFECT     categories
+  L6   DEFECT     event_time formats
+  L7   PROPERTY   lateness (file time minus event time)
+  L8   DEFECT     event_id duplicates and conflicts
+  L9   DEFECT     prices and currency
+  L10  DEFECT     quantity
+  L11  DEFECT     product ids
+  L12  DECOY      blank customer_id
+  L13  PROPERTY   file format
+  L14  PROPERTY   delivered feed rate
+  L15  DEFECT     cities and markets
+  L16  PROPERTY   blank session_id
+  L17  CLEAN      carriage returns in values
+  L18  PROPERTY   late by whole hours
+  L20  DEFECT     rows by first problem
+  defect: 10
+  property: 5
+  decoy: 1
+  unresolved: 1
+  clean: 2
+
+========================================================================
+ACROSS COHORTS (each later cohort against each earlier one)
+========================================================================
+
+[L19] normal_rerun repeating dev: PROPERTY
+  rule: a repeat identical on every column is a re-sent copy; a repeat identical except event_time is a re-run of the generator on a new clock (a test-setup effect, not a feed defect); anything else differs in content and is reported apart
+  rows in normal_rerun: 4718
+  rows of normal_rerun whose event_id is in dev: 4718
+  identical on every raw column: 12
+  identical except event_time: 4706
+  different in another column: 0
+  after normalising: identical: 12
+  after normalising: identical except event_time: 4706
+  files of normal_rerun holding a repeat: 60
+  files of normal_rerun holding no repeat: 0
+  event_ids in conflict within dev that repeat in normal_rerun: 12
+  event_time shift seconds: min 2280, median 2326, max 2340, distinct values 37
+  shift seconds by rows (formats without seconds or with milliseconds round differently): {2326.0: 3961, 2327.0: 413, 2340.0: 64, 2326.185: 28, 2326.184: 21, 2326.183: 19, 2326.181: 18, 2326.199: 17}
+
+[L19] normal_new repeating dev: PROPERTY
+  rule: a repeat identical on every column is a re-sent copy; a repeat identical except event_time is a re-run of the generator on a new clock (a test-setup effect, not a feed defect); anything else differs in content and is reported apart
+  rows in normal_new: 26820
+  rows of normal_new whose event_id is in dev: 29
+  identical on every raw column: 0
+  identical except event_time: 0
+  different in another column: 29
+  after normalising: identical: 0
+  after normalising: identical except event_time: 0
+  files of normal_new holding a repeat: 25
+  files of normal_new holding no repeat: 314
+  event_ids in conflict within dev that repeat in normal_new: 0
+
+[L19] replay repeating dev: PROPERTY
+  rule: a repeat identical on every column is a re-sent copy; a repeat identical except event_time is a re-run of the generator on a new clock (a test-setup effect, not a feed defect); anything else differs in content and is reported apart
+  rows in replay: 18280
+  rows of replay whose event_id is in dev: 14
+  identical on every raw column: 0
+  identical except event_time: 0
+  different in another column: 14
+  after normalising: identical: 0
+  after normalising: identical except event_time: 0
+  files of replay holding a repeat: 12
+  files of replay holding no repeat: 217
+  event_ids in conflict within dev that repeat in replay: 0
+
+[L19] normal_new repeating normal_rerun: PROPERTY
+  rule: a repeat identical on every column is a re-sent copy; a repeat identical except event_time is a re-run of the generator on a new clock (a test-setup effect, not a feed defect); anything else differs in content and is reported apart
+  rows in normal_new: 26820
+  rows of normal_new whose event_id is in normal_rerun: 29
+  identical on every raw column: 0
+  identical except event_time: 0
+  different in another column: 29
+  after normalising: identical: 0
+  after normalising: identical except event_time: 0
+  files of normal_new holding a repeat: 25
+  files of normal_new holding no repeat: 314
+  event_ids in conflict within normal_rerun that repeat in normal_new: 0
+
+[L19] replay repeating normal_rerun: PROPERTY
+  rule: a repeat identical on every column is a re-sent copy; a repeat identical except event_time is a re-run of the generator on a new clock (a test-setup effect, not a feed defect); anything else differs in content and is reported apart
+  rows in replay: 18280
+  rows of replay whose event_id is in normal_rerun: 14
+  identical on every raw column: 0
+  identical except event_time: 0
+  different in another column: 14
+  after normalising: identical: 0
+  after normalising: identical except event_time: 0
+  files of replay holding a repeat: 12
+  files of replay holding no repeat: 217
+  event_ids in conflict within normal_rerun that repeat in replay: 0
+
+[L19] replay repeating normal_new: PROPERTY
+  rule: a repeat identical on every column is a re-sent copy; a repeat identical except event_time is a re-run of the generator on a new clock (a test-setup effect, not a feed defect); anything else differs in content and is reported apart
+  rows in replay: 18280
+  rows of replay whose event_id is in normal_new: 18280
+  identical on every raw column: 18280
+  identical except event_time: 0
+  different in another column: 0
+  after normalising: identical: 18280
+  after normalising: identical except event_time: 0
+  files of replay holding a repeat: 229
+  files of replay holding no repeat: 0
+  event_ids in conflict within normal_new that repeat in replay: 42
+
+========================================================================
+ALL FILES (includes repeats across cohorts; do not quote rates from here)
+========================================================================
+
+[L1] sequence numbers: DEFECT
+  rule: a number missing between files, or used twice, is a defect; numbers missing before the first file (judged over the whole folder only) are unresolved until the generator log is checked
+  files with a sequence number: 688
+  first: 2
+  last: 690
+  missing before first: 1
+  missing between first and last: 1
+  numbers used more than once: 0
+  missing before first: [1]
+  missing between: [62]
+
+[L2] header line: DEFECT
+  rule: a file whose first record is not the documented header is a defect: a reader expecting a header would take its first event as column names and lose it
+  readable files: 688
+  with header: 673
+  without header: 15
+  header with extra columns: 10
+  data records in files without header: 1379
+  no header: events_000033_20261218T162436.csv (120 data records)
+  no header: events_000034_20261218T162439.csv (104 data records)
+  no header: events_000094_20261218T170322.csv (120 data records)
+  no header: events_000095_20261218T170325.csv (104 data records)
+  no header: events_000123_20261218T170450.csv (119 data records)
+  no header: events_000152_20261218T170617.csv (46 data records)
+  no header: events_000176_20261218T170729.csv (90 data records)
+  no header: events_000239_20261218T171039.csv (42 data records)
+  no header: events_000250_20261218T171112.csv (106 data records)
+  no header: events_000397_20261218T171835.csv (85 data records)
+  no header: events_000438_20261218T172038.csv (105 data records)
+  no header: events_000468_20261218T172859.csv (42 data records)
+  no header: events_000479_20261218T172904.csv (106 data records)
+  no header: events_000626_20261218T173007.csv (85 data records)
+  no header: events_000667_20261218T173025.csv (105 data records)
+  wider header: events_000159_20261218T170638.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000227_20261218T171003.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000400_20261218T171844.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000414_20261218T171926.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000423_20261218T171953.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000460_20261218T172144.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000629_20261218T173009.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000643_20261218T173015.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000652_20261218T173019.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+  wider header: events_000689_20261218T173035.csv columns ['event_id', 'event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'currency', 'device', 'city', 'ab_variant']
+
+[L3] columns per row: DEFECT
+  rule: a row with fewer than 12 columns is a defect (quarantined); a wider row is allowed by the contract, unless it is a price split by an unquoted comma
+  rows: 54536
+  short: 135
+  wide: 806
+  wide from an unquoted comma in unit_price: 0
+  short: events_000009_20261218T162324.csv record 60, 9 columns
+  short: events_000013_20261218T162336.csv record 11, 9 columns
+  short: events_000013_20261218T162336.csv record 25, 11 columns
+  short: events_000015_20261218T162342.csv record 53, 7 columns
+  short: events_000017_20261218T162348.csv record 59, 5 columns
+  short: events_000020_20261218T162357.csv record 28, 5 columns
+  short: events_000026_20261218T162415.csv record 54, 8 columns
+  short: events_000031_20261218T162430.csv record 47, 7 columns
+  short: events_000040_20261218T162457.csv record 25, 6 columns
+  short: events_000057_20261218T162548.csv record 25, 4 columns
+  short: events_000070_20261218T170210.csv record 60, 9 columns
+  short: events_000074_20261218T170222.csv record 11, 9 columns
+  short: events_000074_20261218T170222.csv record 25, 11 columns
+  short: events_000076_20261218T170228.csv record 53, 7 columns
+  short: events_000078_20261218T170234.csv record 59, 5 columns
+  short: events_000081_20261218T170243.csv record 28, 5 columns
+  short: events_000087_20261218T170301.csv record 54, 8 columns
+  short: events_000092_20261218T170316.csv record 47, 7 columns
+  short: events_000101_20261218T170343.csv record 25, 6 columns
+  short: events_000118_20261218T170435.csv record 25, 4 columns
+  short: events_000129_20261218T170508.csv record 72, 5 columns
+  short: events_000130_20261218T170511.csv record 58, 5 columns
+  short: events_000132_20261218T170517.csv record 43, 6 columns
+  short: events_000138_20261218T170535.csv record 49, 6 columns
+  short: events_000139_20261218T170538.csv record 73, 5 columns
+  short: events_000139_20261218T170538.csv record 77, 8 columns
+  short: events_000140_20261218T170541.csv record 26, 9 columns
+  short: events_000151_20261218T170614.csv record 29, 5 columns
+  short: events_000156_20261218T170629.csv record 33, 7 columns
+  short: events_000161_20261218T170644.csv record 66, 4 columns
+  short: events_000162_20261218T170647.csv record 53, 11 columns
+  short: events_000163_20261218T170650.csv record 45, 7 columns
+  short: events_000167_20261218T170702.csv record 86, 10 columns
+  short: events_000169_20261218T170708.csv record 51, 11 columns
+  short: events_000188_20261218T170805.csv record 18, 9 columns
+  short: events_000189_20261218T170808.csv record 57, 8 columns
+  short: events_000193_20261218T170820.csv record 7, 8 columns
+  short: events_000203_20261218T170851.csv record 71, 11 columns
+  short: events_000211_20261218T170915.csv record 48, 5 columns
+  short: events_000214_20261218T170924.csv record 69, 6 columns
+  short: events_000224_20261218T170954.csv record 53, 7 columns
+  short: events_000237_20261218T171033.csv record 89, 7 columns
+  short: events_000246_20261218T171100.csv record 39, 9 columns
+  short: events_000248_20261218T171106.csv record 45, 9 columns
+  short: events_000253_20261218T171121.csv record 34, 10 columns
+  short: events_000253_20261218T171121.csv record 78, 5 columns
+  short: events_000254_20261218T171124.csv record 67, 4 columns
+  short: events_000255_20261218T171127.csv record 66, 10 columns
+  short: events_000258_20261218T171136.csv record 5, 5 columns
+  short: events_000258_20261218T171136.csv record 93, 8 columns
+  short: events_000263_20261218T171151.csv record 70, 5 columns
+  short: events_000264_20261218T171154.csv record 52, 8 columns
+  short: events_000279_20261218T171239.csv record 43, 6 columns
+  short: events_000280_20261218T171242.csv record 4, 8 columns
+  short: events_000289_20261218T171309.csv record 48, 4 columns
+  short: events_000292_20261218T171318.csv record 77, 9 columns
+  short: events_000296_20261218T171330.csv record 73, 7 columns
+  short: events_000299_20261218T171339.csv record 53, 5 columns
+  short: events_000300_20261218T171342.csv record 27, 10 columns
+  short: events_000314_20261218T171425.csv record 85, 10 columns
+  short: events_000321_20261218T171446.csv record 19, 11 columns
+  short: events_000322_20261218T171449.csv record 33, 6 columns
+  short: events_000327_20261218T171504.csv record 2, 8 columns
+  short: events_000333_20261218T171522.csv record 60, 9 columns
+  short: events_000339_20261218T171540.csv record 27, 10 columns
+  short: events_000341_20261218T171546.csv record 38, 8 columns
+  short: events_000351_20261218T171616.csv record 33, 4 columns
+  short: events_000355_20261218T171628.csv record 43, 8 columns
+  short: events_000357_20261218T171634.csv record 28, 10 columns
+  short: events_000358_20261218T171637.csv record 16, 4 columns
+  short: events_000358_20261218T171637.csv record 87, 10 columns
+  short: events_000364_20261218T171655.csv record 100, 4 columns
+  short: events_000370_20261218T171713.csv record 42, 11 columns
+  short: events_000371_20261218T171716.csv record 86, 10 columns
+  short: events_000380_20261218T171743.csv record 19, 4 columns
+  short: events_000385_20261218T171758.csv record 24, 7 columns
+  short: events_000387_20261218T171804.csv record 2, 9 columns
+  short: events_000393_20261218T171822.csv record 56, 4 columns
+  short: events_000394_20261218T171825.csv record 47, 7 columns
+  short: events_000402_20261218T171850.csv record 48, 6 columns
+  short: events_000405_20261218T171859.csv record 56, 4 columns
+  short: events_000408_20261218T171908.csv record 43, 6 columns
+  short: events_000423_20261218T171953.csv record 31, 5 columns
+  short: events_000423_20261218T171953.csv record 74, 8 columns
+  short: events_000429_20261218T172011.csv record 8, 7 columns
+  short: events_000431_20261218T172017.csv record 25, 7 columns
+  short: events_000431_20261218T172017.csv record 92, 8 columns
+  short: events_000432_20261218T172020.csv record 55, 4 columns
+  short: events_000466_20261218T172858.csv record 89, 7 columns
+  short: events_000475_20261218T172902.csv record 39, 9 columns
+  short: events_000477_20261218T172903.csv record 45, 9 columns
+  short: events_000482_20261218T172905.csv record 34, 10 columns
+  short: events_000482_20261218T172905.csv record 78, 5 columns
+  short: events_000483_20261218T172906.csv record 67, 4 columns
+  short: events_000484_20261218T172906.csv record 66, 10 columns
+  short: events_000487_20261218T172907.csv record 5, 5 columns
+  short: events_000487_20261218T172907.csv record 93, 8 columns
+  short: events_000492_20261218T172909.csv record 70, 5 columns
+  short: events_000493_20261218T172910.csv record 52, 8 columns
+  short: events_000508_20261218T172916.csv record 43, 6 columns
+  short: events_000509_20261218T172917.csv record 4, 8 columns
+  short: events_000518_20261218T172921.csv record 48, 4 columns
+  short: events_000521_20261218T172922.csv record 77, 9 columns
+  short: events_000525_20261218T172924.csv record 73, 7 columns
+  short: events_000528_20261218T172925.csv record 53, 5 columns
+  short: events_000529_20261218T172925.csv record 27, 10 columns
+  short: events_000543_20261218T172931.csv record 85, 10 columns
+  short: events_000550_20261218T172934.csv record 19, 11 columns
+  short: events_000551_20261218T172935.csv record 33, 6 columns
+  short: events_000556_20261218T172937.csv record 2, 8 columns
+  short: events_000562_20261218T172940.csv record 60, 9 columns
+  short: events_000568_20261218T172942.csv record 27, 10 columns
+  short: events_000570_20261218T172943.csv record 38, 8 columns
+  short: events_000580_20261218T172947.csv record 33, 4 columns
+  short: events_000584_20261218T172949.csv record 43, 8 columns
+  short: events_000586_20261218T172950.csv record 28, 10 columns
+  short: events_000587_20261218T172950.csv record 16, 4 columns
+  short: events_000587_20261218T172950.csv record 87, 10 columns
+  short: events_000593_20261218T172953.csv record 100, 4 columns
+  short: events_000599_20261218T172956.csv record 42, 11 columns
+  short: events_000600_20261218T172956.csv record 86, 10 columns
+  short: events_000609_20261218T173000.csv record 19, 4 columns
+  short: events_000614_20261218T173002.csv record 24, 7 columns
+  short: events_000616_20261218T173003.csv record 2, 9 columns
+  short: events_000622_20261218T173006.csv record 56, 4 columns
+  short: events_000623_20261218T173006.csv record 47, 7 columns
+  short: events_000631_20261218T173010.csv record 48, 6 columns
+  short: events_000634_20261218T173011.csv record 56, 4 columns
+  short: events_000637_20261218T173012.csv record 43, 6 columns
+  short: events_000652_20261218T173019.csv record 31, 5 columns
+  short: events_000652_20261218T173019.csv record 74, 8 columns
+  short: events_000658_20261218T173021.csv record 8, 7 columns
+  short: events_000660_20261218T173022.csv record 25, 7 columns
+  short: events_000660_20261218T173022.csv record 92, 8 columns
+  short: events_000661_20261218T173023.csv record 55, 4 columns
+
+[L4] event types: UNRESOLVED
+  rule: spellings of view, cart add and purchase are a defect to normalise; a value the brief does not name (for example checkout) or a blank is unresolved, never guessed
+  cart rows: 7099
+  purchase rows: 1298
+  unmapped rows: 280
+  view rows: 45859
+  distinct raw spellings: 12
+  cart: {'add_to_cart': 4193, 'cart_add': 1508, 'AddToCart': 1398}
+  purchase: {'purchase': 810, 'PURCHASE': 250, 'Purchase': 238}
+  unmapped: {'checkout': 227, None: 53}
+  view: {'view': 22731, 'product_view': 7764, 'View': 7714, 'PAGE_VIEW': 7650}
+
+[L5] categories: DEFECT
+  rule: trailing spaces and spelling variants are defects to normalise; a row is in the wrong category when its product's usual category (derived from the data) holds at least 95% of that product's rows and the row differs
+  rows with a category: 54496
+  distinct raw spellings: 9
+  categories after normalising: 4
+  rows with trailing spaces: 52
+  rows not in the most common spelling: 275
+  rows in the wrong category: 193
+  Appliances: {'Appliances': 12699}
+  Fashion: {'Fashion': 12337, 'fashion': 54}
+  Groceries: {'Groceries': 12709, 'Groceries ': 52}
+  Phones and Accessories: {'Phones and Accessories': 16476, 'phones & accessories': 66, 'Phones and accessories': 59, 'PHONES AND ACCESSORIES': 44}
+
+[L6] event_time formats: DEFECT
+  rule: more than one format is a defect to normalise; an unparseable value is quarantined; assumed: plain and dd/mm times are UTC, dd/mm is day first, 13 digits are milliseconds
+  rows plain yyyy-mm-dd hh:mm:ss: 43454
+  rows iso with offset: 7060
+  rows epoch milliseconds: 2978
+  rows dd/mm/yyyy hh:mm: 893
+  rows unparseable: 151
+  dd/mm values where day and month are both 12 or less: 0
+  unparseable values: {'0000-00-00 00:00:00': 51, '2026-13-45 99:99:99': 34, '': 33, 'not_a_date': 33}
+
+[L7] lateness (file time minus event time): PROPERTY
+  rule: late events are a property the pipeline must handle; the threshold is sized from these percentiles in an ADR; 60 s is a reporting bucket only; negative lateness under one second is the file name dropping fractions of a second
+  rows measured: 54385
+  p50 seconds, all rows: 20
+  p90 seconds, all rows: 982
+  p99 seconds, all rows: 1494
+  p50 seconds, without whole-hour rows: 20
+  p90 seconds, without whole-hour rows: 978
+  p99 seconds, without whole-hour rows: 1353
+  max seconds: 109051
+  rows later than 60 s: 19624
+  rows with negative lateness: 69
+  most negative, milliseconds: -928
+  negative lateness by format: {'epoch milliseconds': 69}
+
+[L8] event_id duplicates and conflicts: DEFECT
+  rule: the same event_id with the same content is a duplicate to drop; the same event_id with different content is a conflict, so event_id alone is not a safe key; candidate keys are tested here and chosen in an ADR (compared over the 12 documented columns)
+  rows: 54536
+  distinct event_id: 31205
+  event_ids on more than one row: 22884
+  extra rows beyond the first per event_id: 23331
+  blank event_id rows: 0
+  copies identical on raw values: 18544
+  event_ids with different raw content: 4735
+  event_ids with different content after normalising: 4731
+  event_ids repeated within one file: 226
+  event_ids repeated across files: 22815
+  events by event_id + customer + product + time: 35987
+  of those keys holding different content: 1
+  events by event_id + normalised content: 35988
+  examples:
+  e-18d8173b6f6f3: events_000002_20261218T162303.csv#2 | events_000063_20261218T170149.csv#2
+  e-6c8c9ba038faf: events_000002_20261218T162303.csv#3 | events_000063_20261218T170149.csv#3
+  e-998c080bdcec0: events_000002_20261218T162303.csv#4 | events_000063_20261218T170149.csv#4
+  e-49403d0d20e1f: events_000002_20261218T162303.csv#5 | events_000063_20261218T170149.csv#5
+  e-ed9e52b49af0d: events_000002_20261218T162303.csv#6 | events_000063_20261218T170149.csv#6
+
+[L9] prices and currency: DEFECT
+  rule: a GHp row priced in pesewas is a defect to convert; the marker is reliable only if GHp rows sit at 100 times the usual price and no GHS row does; a price that is not a plain number, or a cedi number far from the product's usual price, is a defect
+  rows marked GHp: 625
+  GHS rows near 100 times the usual price: 0
+  prices that are not a plain number: 333
+  GHS plain prices away from the usual price: 0
+  currency values: {'GHS': 53802, 'GHp': 625, None: 109}
+  price forms: {'number': 54110, 'currency prefix': 82, 'blank': 71, 'thousands comma': 65, "text 'null'": 60, "text 'N/A'": 55}
+  values written in a form other than a plain number: {'GHS 240.00': 82, '': 71, '1,240.00': 65, 'null': 60, 'N/A': 55}
+  ratio to usual, GHS: {'equal to usual': 53099}
+  ratio to usual, GHp: {'100 times usual': 613}
+  ratio to usual, None: {'equal to usual': 12}
+
+[L10] quantity: DEFECT
+  rule: a purchase with a quantity that is not a positive integer is a defect; for views and cart adds the brief does not define quantity, so other values are unresolved
+  purchases not positive: 12
+  other kinds not positive: 369
+  cart: {'positive': 7060, 'negative': 27, 'zero': 12}
+  purchase: {'positive': 1286, 'negative': 12}
+  unmapped: {'positive': 224, 'blank or missing': 53, 'zero': 2, 'negative': 1}
+  view: {'positive': 45585, 'negative': 184, 'zero': 71, 'blank or missing': 19}
+
+[L11] product ids: DEFECT
+  rule: the reference is derived from the data (ids holding at least 1% of rows); any other value, blank or missing is a defect
+  reference products: 26
+  rows outside the reference: 412
+  of which blank or missing: 245
+  reference: ['9001', '9002', '9003', '9004', '9005', '9006', '9007', '9008', '9009', '9010', '9011', '9012', '9013', '9014', '9015', '9016', '9017', '9018', '9019', '9020', '9021', '9022', '9023', '9024', '9025', '9026']
+  outside: {'': 224, None: 21, '58548': 4, '55670': 2, '51532': 2, '53809': 2, '59660': 2, '55467': 2, '52239': 2, '59204': 2, '56574': 2, '53839': 2, '50741': 2, '56661': 2, '51501': 2, '52545': 2, '50016': 2, '55063': 2, '53270': 2, '57676': 2, '54681': 2, '58256': 2, '51461': 2, '55882': 2, '56870': 2, '54513': 2, '59739': 2, '50631': 2, '53633': 2, '52141': 2, '53540': 2, '59384': 2, '59542': 2, '57495': 2, '59891': 2, '51246': 2, '55729': 2, '57068': 2, '57571': 2, '51530': 2, '57301': 2, '55689': 2, '50889': 2, '54230': 2, '50345': 2, '51907': 2, '57846': 2, '59518': 2, '51441': 2, '55553': 2, '50866': 2, '53026': 2, '57119': 2, '58468': 2, '56805': 2, '58780': 2, '50507': 2, '52114': 2, '58609': 2, '59475': 2, '59332': 2, '51670': 2, '51249': 2, '56825': 2, '55234': 2, '54741': 2, '52668': 2, '57547': 2, '50812': 2, '56856': 2, '56798': 2, '50023': 2, '53687': 1, '56441': 1, '59505': 1, '56563': 1, '55561': 1, '55088': 1, '57593': 1, '57780': 1, '50282': 1, '56927': 1, '53256': 1, '53918': 1, '53408': 1, '51316': 1, '52474': 1, '52610': 1, '50726': 1, '51519': 1, '55660': 1, '53993': 1, '55178': 1, '59235': 1, '53706': 1, '59673': 1, '56764': 1}
+
+[L12] blank customer_id: DECOY
+  rule: the brief does not require a customer on any event and guest checkout is normal, so a blank customer_id is a decoy, including on purchases
+  rows: 54536
+  blank customer_id: 23041
+  blank by kind: {'view': 19341, 'cart': 3050, 'purchase': 546, 'unmapped': 104}
+
+[L13] file format: PROPERTY
+  rule: invalid UTF-8, a byte-order mark, empty or header-only files and bad names are defects; CRLF line endings are a property the reader must handle
+  files: 688
+  not valid UTF-8: 0
+  with byte-order mark: 0
+  zero bytes: 0
+  header only, no data: 0
+  name not matching the pattern: 0
+  with CRLF line endings: 688
+  data records per file, min: 40
+  data records per file, median: 79
+  data records per file, max: 127
+  files outside the documented 40-120 rows: 5
+
+[L14] delivered feed rate: PROPERTY
+  rule: a property, measured for the load test's baseline
+  files: 688
+  data records: 54536
+  span seconds: 4052
+  rate = data records / seconds between the first and last file-name times
+  rate = 54536 / 4052 = 13.46 events per second
+  files per minute = 688 / 4052 * 60 = 10.19
+
+[L15] cities and markets: DEFECT
+  rule: a city written two ways is a defect to normalise; a city outside Ghana (Lagos) is not judged, because the brief names no allowed markets
+  cities after normalising: 9
+  rows not in the most common spelling: 121
+  accra: {'Accra': 10892, 'Accra, Greater Accra': 24}
+  capecoast: {'Cape Coast': 5647, 'Cape Coast, Greater Accra': 12}
+  ho: {'Ho': 5576, 'Ho, Greater Accra': 10}
+  kumasi: {'Kumasi': 5510, 'Kumasi, Greater Accra': 7}
+  lagos: {'Lagos': 5457, 'Lagos, Greater Accra': 13}
+  sunyani: {'Sunyani': 5304, 'Sunyani, Greater Accra': 8}
+  takoradi: {'Takoradi': 5252, 'Takoradi, Greater Accra': 16}
+  tamale: {'Tamale': 5228, 'Tamale, Greater Accra': 10}
+  tema: {'Tema': 5414, 'Tema, Greater Accra': 21}
+
+[L16] blank session_id: PROPERTY
+  rule: documented by the feed's own header, so a property, not a defect
+  blank session_id: 226
+  blank by kind: {'view': 190, 'cart': 34, 'purchase': 2}
+
+[L17] carriage returns in values: CLEAN
+  rule: a value ending in \r after parsing is a defect of the reader
+  values ending in \r: 0
+
+[L18] late by whole hours: UNRESOLVED
+  rule: rows late by whole hours could be genuinely late events or shifted clocks; a single repeated offset would point to a timezone shift; unresolved until tested further
+  rows: 154
+  distinct hour offsets: 28
+  rows by hours late: {2: 4, 3: 5, 4: 4, 5: 9, 7: 4, 8: 5, 9: 5, 10: 10, 11: 10, 12: 6, 13: 1, 14: 8, 15: 5, 16: 6, 17: 5, 18: 4, 19: 12, 20: 5, 21: 5, 22: 4, 23: 5, 24: 2, 25: 5, 26: 4, 27: 4, 28: 5, 29: 8, 30: 4}
+  by format: {'plain yyyy-mm-dd hh:mm:ss': 121, 'iso with offset': 19, 'epoch milliseconds': 14}
+
+[L20] rows by first problem: DEFECT
+  rule: every data row in exactly one category, tried in the listed order; categories must sum to the group's rows (checked, the run stops if not); the order assigns rows, it does not rank danger
+  data rows: 54536
+  sum of categories: 54536
+  purchases: 1298
+  category | rows (first problem) | purchases | purchase value, quantity x unit_price as written (pesewa rows not converted) | flagged on its own = first + taken by an earlier category
+   1. exact copy of an earlier row | 18544 | 439 | 3821176.75 | 18544 = 18544 + 0
+   2. copy after normalising (raw text differs) | 4 | 0 | 0.00 | 18548 = 4 + 18544
+   3. malformed: fewer than 12 columns | 88 | 0 | 0.00 | 135 = 88 + 47
+   4. malformed: more values than the header names | 0 | 0 | 0.00 | 0 = 0 + 0
+   5. unusable: event_time unparseable | 89 | 1 | 2435.47 | 151 = 89 + 62
+   6. unusable: event_type blank or unknown | 0 | 0 | 0.00 | 53 = 0 + 53
+   7. unusable: product_id outside the reference | 253 | 5 | 3476.78 | 412 = 253 + 159
+   8. unusable: price blank, a written null or a placeholder | 228 | 5 | 0.00 | 426 = 228 + 198
+   9. unusable: purchase quantity not positive | 5 | 5 | 0.00 | 12 = 5 + 7
+  10. conflict: event_id reused with different content | 4701 | 105 | 297947.37 | 23331 = 4701 + 18630
+  11. unresolved: event_type checkout (assumes the brief's three kinds only) | 125 | 0 | 0.00 | 227 = 125 + 102
+  12. unresolved: view or cart quantity not positive (brief silent on quantity) | 165 | 0 | 0.00 | 313 = 165 + 148
+  13. unresolved: dd/mm date with day and month both 12 or less (assumes day first) | 0 | 0 | 0.00 | 0 = 0 + 0
+  14. unresolved: wrong category (reference derived from the data) | 104 | 2 | 2319.76 | 193 = 104 + 89
+  15. fixable: usable after normalising | 18079 | 368 | 4028670.62 | 32619 = 18079 + 14540
+  16. clean: no problem in the checked columns (late events included) | 12151 | 368 | 845693.58 | 54536 = 12151 + 42385
+  fixes needed by fixable rows (a row may need several) | rows | purchases | purchase value as written
+    event_type spelling | 14810 | 286 | 3363490.64
+    event_time format | 6075 | 137 | 2378864.70
+    price in pesewas | 349 | 9 | 3232379.00
+    city with region suffix | 66 | 0 | 0.00
+    category spelling | 42 | 0 | 0.00
+
+SUMMARY
+  L1   DEFECT     sequence numbers
+  L2   DEFECT     header line
+  L3   DEFECT     columns per row
+  L4   UNRESOLVED event types
+  L5   DEFECT     categories
+  L6   DEFECT     event_time formats
+  L7   PROPERTY   lateness (file time minus event time)
+  L8   DEFECT     event_id duplicates and conflicts
+  L9   DEFECT     prices and currency
+  L10  DEFECT     quantity
+  L11  DEFECT     product ids
+  L12  DECOY      blank customer_id
+  L13  PROPERTY   file format
+  L14  PROPERTY   delivered feed rate
+  L15  DEFECT     cities and markets
+  L16  PROPERTY   blank session_id
+  L17  CLEAN      carriage returns in values
+  L18  UNRESOLVED late by whole hours
+  L20  DEFECT     rows by first problem
+  defect: 11
+  property: 4
+  decoy: 1
+  unresolved: 2
+  clean: 1
+
+MANIFEST (name, cohort, bytes, sha256, header, data records)
+  events_000002_20261218T162303.csv dev 12181 9e862da87828044c6455bb4db08ab6d257e4c7241e086ee39fe27215d7ab7b54 yes 106
+  events_000003_20261218T162306.csv dev 10592 51aa54eb37908641e82033de2c488f48077b3be3211cf607ffe1a05c7073911e yes 95
+  events_000004_20261218T162309.csv dev 6927 677057512371f5ff2f5ef2783bf31e51ae5438122252ba336435e0cdf844376c yes 62
+  events_000005_20261218T162312.csv dev 9050 60d1e4664d3fe09deb48294a07d23de35de4a5aa91309dda660cd6d6753a7591 yes 81
+  events_000006_20261218T162315.csv dev 7839 2ac4b9b3bd50f46806682474ea1adf0450620420b906cbb7f0cba1d52a1a0ff9 yes 70
+  events_000007_20261218T162318.csv dev 9668 219430ff00d018d524bc737d5b65705f89dd8cf6e4a9453c7c1f1e7179a111f6 yes 87
+  events_000008_20261218T162321.csv dev 6014 90ba99477faf6a663215c9f80f4f0f3a1744c2b3ff62e383127c017d6906ab5f yes 53
+  events_000009_20261218T162324.csv dev 9227 dfe7a6559813061f39e6371a28d6369d0cb1c761b54b8e49c1e6dd862a9892b9 yes 83
+  events_000010_20261218T162327.csv dev 12667 b7b70572858ae3d9911d8ad5d067061da12690f6ea38fc36626b47d1599d3e98 yes 112
+  events_000011_20261218T162330.csv dev 11406 749cc098825f92136ce9c53e876e9bd89f1ce59309923f321bf6e4e612d6ba26 yes 102
+  events_000012_20261218T162333.csv dev 4513 303c5a322d58a3c30bed1d907ca131674bb0208b19c16c6d2d3f5c37d21899d3 yes 40
+  events_000013_20261218T162336.csv dev 5261 8540e4024ace576089fd7d574db24066055897e6761108b17585e9f2010159e5 yes 46
+  events_000014_20261218T162339.csv dev 5266 42eaae79c710716fab19b9730e9be22a8dce214b28830a21f1417c37f6ebbc57 yes 47
+  events_000015_20261218T162342.csv dev 10619 8652b2a0dc424dd6ecc96782d9bd9278b5c1ced34e1564d93617527d67f48c22 yes 96
+  events_000016_20261218T162345.csv dev 12495 caeba53f3b5542f0498aa26864d9e7c03d3a67aaa04298d7a7661f789ca4b8d0 yes 112
+  events_000017_20261218T162348.csv dev 11794 4a2e10fcba40605fcdc4be3f059dcab6ed38781b39c6ce334e9df3df03b26e21 yes 104
+  events_000018_20261218T162351.csv dev 13186 e086682cba60180fe0c22b005b7849b292a0797df1d990bd5f90672effc97943 yes 118
+  events_000019_20261218T162354.csv dev 7438 5d464057bbb46ce6dbfa9e7bfafa8c8e97a721416bfbf7b9191c358d04b7c08d yes 66
+  events_000020_20261218T162357.csv dev 4578 6b12593e429c49184a32d85a1eb616eaaad9936aad9490e3cd07074c584782b5 yes 40
+  events_000021_20261218T162400.csv dev 11425 ff52e7e5bf84d64925f82ffa2f27e9c8d5aa4408970ae62d78538a3afd05310f yes 102
+  events_000022_20261218T162403.csv dev 4677 bd82e332076936e7732724cd79eafe795f9695c4184b70d177de1a4ce996acfb yes 42
+  events_000023_20261218T162406.csv dev 4552 c7de013330e6f0f82352eb960ab4a5d86ddbf7a0af2b11c66a7438b958a35fa7 yes 40
+  events_000024_20261218T162409.csv dev 12902 3b7d5f75a257e537485121915a3828b0c715e0e727005663e132e0b61cacc2b7 yes 115
+  events_000025_20261218T162412.csv dev 6893 9804c0c70a476e290f2922428499b78c1d522449580a401be28f45193eadfcd7 yes 60
+  events_000026_20261218T162415.csv dev 10200 db2d0a18c48bc515c04c12be297b2e9c2d422e26a72290e1e39a29142db917bb yes 92
+  events_000027_20261218T162418.csv dev 9033 0847f8e6d3c052b83358926f754b7c58f10ec597188b074d2d2281d172969860 yes 80
+  events_000028_20261218T162421.csv dev 9867 03fa92add26ed89eb3bf98484973663f06ada456aab5b99336782291b16cb9cf yes 88
+  events_000029_20261218T162424.csv dev 8525 ce794673a5a7eaae76c37a8662f86af214c3356b31fdcbe471be89eae69a66bd yes 77
+  events_000030_20261218T162427.csv dev 11620 e292c62f29e93a3b41ac516ef4dc09627f972594ab07e8b24deb318bb848e728 yes 103
+  events_000031_20261218T162430.csv dev 11938 50fcf9d1a28bfa7ef77785d50ee5ffd32548e0b048353cd2e2dc8f4d7f559afa yes 108
+  events_000032_20261218T162433.csv dev 9720 378a2b42b0a0336a92f9449a5b7b6d19f523c4fa2f881828f66e4218f3944a46 yes 86
+  events_000033_20261218T162436.csv dev 13364 df03e7af6062bb44287e5284e8b72615ddff47c6337e40a375d1e15691666b5b no 120
+  events_000034_20261218T162439.csv dev 11634 bdf28c98ad48cdf91b5da2218dbdfce2d98399b887fa3ee7a40410f0162586c7 no 104
+  events_000035_20261218T162442.csv dev 4649 22845eadaa99af2d0243b7e0c1a924039faef97695f74b30d9b6c93b57def84b yes 41
+  events_000036_20261218T162445.csv dev 7987 c3001c6f1f2d617b1dc40420d102065d996480b1ecb30e961749f3680b0d9e02 yes 71
+  events_000037_20261218T162448.csv dev 6885 70f2a5b6373879931efcc8a10450260698b0413a95f993c8a7cfd142ba588a2c yes 62
+  events_000038_20261218T162451.csv dev 8812 16e663db0c926d10e29d2db0398c9c2ed54f42d3ce70c00b3e264360d5d42ece yes 79
+  events_000039_20261218T162454.csv dev 7797 8ab3d8e508c85fa1d7fcc6cbf8221ca1d4efb3f1cb47a26ab57e4f84dcb99c11 yes 70
+  events_000040_20261218T162457.csv dev 12652 481cfa7624cce2b20b533be05fa10d4972dd61b1d548bee9872afbe154ab66aa yes 115
+  events_000041_20261218T162500.csv dev 4889 524a37874219e03f8914e8b94823ced6cb5607fe684af88e4fe6323ceaddc208 yes 44
+  events_000042_20261218T162503.csv dev 6961 a7931e7223758283ad65a60121aaeffbda8b969cc64f7effe4911df8a3beb55f yes 61
+  events_000043_20261218T162506.csv dev 12330 51832d85ece45c4bec0cfb4b82e3d583cfe21bcd5f0a6da8f7303be57628604a yes 112
+  events_000044_20261218T162509.csv dev 9134 c1a7da8210d606c39d047d1ca7b126cf3e1fdef4795f03736ea732930413cbdf yes 82
+  events_000045_20261218T162512.csv dev 4835 d42e4168c53785eb0137ef71e77f38a782e7acbd22570b2aeb23d9b3db41ba42 yes 43
+  events_000046_20261218T162515.csv dev 5175 617f432475d191a3441ea8b0856001714eb3f2c03e0da43425dd0940b3e102c9 yes 46
+  events_000047_20261218T162518.csv dev 9640 ef60e600935570a511160ace69971e077c821941299aae0718e1bf417f6ba187 yes 86
+  events_000048_20261218T162521.csv dev 11642 e38dc71af6c785e59e512ad57f57810edc70a55ea073564af8e768512cb53171 yes 105
+  events_000049_20261218T162524.csv dev 7056 2b608001999609a141c8f36609fc0557ebc8954e981cfae0fab21e19600df6b7 yes 64
+  events_000050_20261218T162527.csv dev 13021 cbfe366300e0d03a15c801967a87cde2982c45ec1a907ee52aa4fa65e3465e7f yes 117
+  events_000051_20261218T162530.csv dev 6363 84b6bc89fb566ebb4f7cfcb1d6ffd300def99867f90bd803acc23ea6c4e6bb60 yes 57
+  events_000052_20261218T162533.csv dev 9609 d44265ebf412bf3136fa477fe9c21a9835da1e53eac674d02fef4139716bec2a yes 86
+  events_000053_20261218T162536.csv dev 9642 9f25a8f690271d240c0fd4fb133bfd1d1603cdb9225adb3d99db955451475b22 yes 86
+  events_000054_20261218T162539.csv dev 6927 47eaeedbdc81394fae1bdae857aad8fa3648b1a79eccbeb29d6da2a80bf90c26 yes 61
+  events_000055_20261218T162542.csv dev 5683 3360f77e529c86df00307012af76b0043cd93fdbfdb94a3db41cf0af403dd375 yes 50
+  events_000056_20261218T162545.csv dev 5313 a132a66bf9df387401072feb52b283750b8ece854e0ebffbab825a2957a6b97b yes 47
+  events_000057_20261218T162548.csv dev 10808 f4df2fae7d699095377e6157f2f2fea703313b5d89193e182ae266f01df3fbb2 yes 98
+  events_000058_20261218T162551.csv dev 11670 c37ab986a7a5f278d4f23a9194f14682d5e85abe4f33ba6062f540d34fc8ffc0 yes 105
+  events_000059_20261218T162554.csv dev 9978 8ba41dd423e516d9579eac193a1d78874e4b199ba362d2b31469d643c9ea068a yes 87
+  events_000060_20261218T162557.csv dev 6307 54e7dc78db50d2a11edceab358a8ef085b630bc6383d73e411806a46aca70bfa yes 56
+  events_000061_20261218T162600.csv dev 5714 d22b92cbb09a47b678bda40cf83ca04e73e60494b25b63d4cde4155916169d8f yes 50
+  events_000063_20261218T170149.csv normal_rerun 12181 77764ace9ad9f542247e6a8f67c201b4461b3d692fce6f192a408c6cff037300 yes 106
+  events_000064_20261218T170152.csv normal_rerun 10592 2f401d13a6316ade1b927a197289bb0247052621e158f8be9d2c3cb31c73369d yes 95
+  events_000065_20261218T170155.csv normal_rerun 6927 6cbcca13323d010a3df842d7c4126d7b2b191d61c4f51ab2e2029fc85d031a1a yes 62
+  events_000066_20261218T170158.csv normal_rerun 9050 463e2be1e679fbabc839da7d9b9e3b20bf60ebba52abd677062cecbc8f420c9c yes 81
+  events_000067_20261218T170201.csv normal_rerun 7839 250725a8ade6bfa605d60f942104d9dce6cd16c16a389a1495a3420a39b6873f yes 70
+  events_000068_20261218T170204.csv normal_rerun 9668 974526141acb4afa0e9040a3aa28a90baee26d77da08c31218188b5ab3f3c769 yes 87
+  events_000069_20261218T170207.csv normal_rerun 6014 76abf972e547d440bf5bfcb90a25f36360eb590e70d2db88446caa32b2dc5f55 yes 53
+  events_000070_20261218T170210.csv normal_rerun 9227 b42bfde32f24b41a9972acdd06ab8be9b02a471562c95fb34cc7211b1a80c197 yes 83
+  events_000071_20261218T170213.csv normal_rerun 12667 1a04b781277760d6af62d8de1406f262d3cd79a5988707d35fad6aea9ddeee20 yes 112
+  events_000072_20261218T170216.csv normal_rerun 11406 bf1db9ec7a569fa6ee480599b7fdaee08fd6e44fd404e9266f54e7f0a062734e yes 102
+  events_000073_20261218T170219.csv normal_rerun 4513 da3f0f173e682bd6fe111b62aa94beabb7da8322afcadcca91417d6cd96fc424 yes 40
+  events_000074_20261218T170222.csv normal_rerun 5261 d4a6bca623654bfea286ea14ec85ec6585c6efc1603fe46ed51426b0d6f1649a yes 46
+  events_000075_20261218T170225.csv normal_rerun 5266 cb409d85304abaf148dc3101a2efb956d124441dd3988ce2e9c6558c60d9bb29 yes 47
+  events_000076_20261218T170228.csv normal_rerun 10619 3cdd55a248bd48421683a8656b87dec3634b20d08b539ca55c6dd682aca94648 yes 96
+  events_000077_20261218T170231.csv normal_rerun 12495 2bf9a09f4382337038e72ec0fcba793de5e979e6b3b043ae322cac8be9284b1d yes 112
+  events_000078_20261218T170234.csv normal_rerun 11794 4e28493186cd059e82be23fd379030cfd1d5afe020024cf884e6a8be4fe30bde yes 104
+  events_000079_20261218T170237.csv normal_rerun 13186 bce5bfab87359e2946f3abb2825da52b2a92570b6f48c9e0f7e0158c0a9a3452 yes 118
+  events_000080_20261218T170240.csv normal_rerun 7438 03041462505360d62441fbe5d1477a1fc50aba610241a0290c4533913900d9ec yes 66
+  events_000081_20261218T170243.csv normal_rerun 4578 2cc8fb555356e090bdbe6c4ef8cae74c769b79f7d62d1dfa1dccf2449618a9e5 yes 40
+  events_000082_20261218T170246.csv normal_rerun 11425 e4866b1c80dbb611f054d93b8d7775b4f23c24a3b36b2c4afa7b6ec8b4d7de01 yes 102
+  events_000083_20261218T170249.csv normal_rerun 4677 d9bf542bffc4bb13e47b43f7efab3a79e848c95441167f8e513f0c18ee5a73d7 yes 42
+  events_000084_20261218T170252.csv normal_rerun 4552 00ed8135b51027c77541ae8de9505dbe4c722d68cd990f9986f8f139ec8b71b9 yes 40
+  events_000085_20261218T170255.csv normal_rerun 12902 d558d28671752afb9f61880787db6b67460dc462daca4ac73f46bf3fb0afdfab yes 115
+  events_000086_20261218T170258.csv normal_rerun 6893 77eac252b8724bd7e026ef7234324dcfe19b56cb8860118462afffd348ebbafb yes 60
+  events_000087_20261218T170301.csv normal_rerun 10200 23f637ae4e3fb919ea1e32e65c110de6e14df921d4aba1730e174cacfe8ee449 yes 92
+  events_000088_20261218T170304.csv normal_rerun 9033 9826e4e4a30e5c3f19b9c512ab9b78a919c4e85f54acb9eb9c54969e7d22f68d yes 80
+  events_000089_20261218T170307.csv normal_rerun 9867 79ceed04688a9ea95e1c24862aaaf7d98c88fc505b3ef02c956bb4b987a9d714 yes 88
+  events_000090_20261218T170310.csv normal_rerun 8525 4173595ac925b1446c5b33c3ce7017d6e64e4c0e0bd6e683d45b4bf2d9c06d41 yes 77
+  events_000091_20261218T170313.csv normal_rerun 11620 5563424c88d0f5ff958c64790f8e26267009ab02facfa260d7992f59fb6e6858 yes 103
+  events_000092_20261218T170316.csv normal_rerun 11938 5ed83f162917ade9d60e36834e40c8d69a08a937f75560fb99efe105b3ab773b yes 108
+  events_000093_20261218T170319.csv normal_rerun 9720 dd1b7b5320bba4290318649e133e77c37c868f835a65f47cf05d2f110b9ce779 yes 86
+  events_000094_20261218T170322.csv normal_rerun 13364 64d1b92b793223c4a2c8206ea84d13372f31ef2c266ddf9c40634e8f0bae8bc4 no 120
+  events_000095_20261218T170325.csv normal_rerun 11634 8942090b6734664dcefa7be9b84d29c1c704348c1008926367ce2d3c1c7c55f5 no 104
+  events_000096_20261218T170328.csv normal_rerun 4649 1edb4d9bffbdc2b522a31a060b7452453858d267038a09bd84d1802a730035ee yes 41
+  events_000097_20261218T170331.csv normal_rerun 7987 f772f545ba5835028a3d607c81a1aa7515f81c875052373e4b58917758c0d5fb yes 71
+  events_000098_20261218T170334.csv normal_rerun 6885 e1072d135a8fcdffb61c56962515a3c166a4f9b10ee1bb3c9e9a195426cd2a40 yes 62
+  events_000099_20261218T170337.csv normal_rerun 8812 dea8e9fec9dfb415432f77e45716d1ce87eaa4035dcff3b1b54928929b0bd036 yes 79
+  events_000100_20261218T170340.csv normal_rerun 7797 7d1e57ef1fd3893724e81b2e436c6aaaf89266e5f3547540e3340a34b94e1a90 yes 70
+  events_000101_20261218T170343.csv normal_rerun 12652 d477852660443f16e83805eb3285fa06cab1c865c861e75839a9a9d35ee3753f yes 115
+  events_000102_20261218T170346.csv normal_rerun 4889 9ad275cca24c081debc3c7554c7670b65b1fe29de5e4023e6764e187ce572db5 yes 44
+  events_000103_20261218T170349.csv normal_rerun 6961 274fc6e5598043d810b12e4a943d6aad7c1b06fa989f28a3d7808e1c2e5e0fc5 yes 61
+  events_000104_20261218T170352.csv normal_rerun 12330 8173bb94ec76f6fe73cc9c80c95b4bdef2ed6f1c3b949c40ed1c5d6c64909c90 yes 112
+  events_000105_20261218T170355.csv normal_rerun 9134 fa80f39cbf1b34436c6e2eec2583b8dd362311bd1edb43dc533f56a58b281fbe yes 82
+  events_000106_20261218T170358.csv normal_rerun 4835 e0eac3ef6ab1a140601d9edd85b70f41409cee2d8776873130fe4efdfc846ef7 yes 43
+  events_000107_20261218T170401.csv normal_rerun 5175 3218beb03fba18680f6420c3220bed1c044d4213d18e9aa099fa9798f08b398a yes 46
+  events_000108_20261218T170404.csv normal_rerun 9640 deae5473c45ab87f81acda10691a3819caa55e15a75f87fd69f5e9ea23669da0 yes 86
+  events_000109_20261218T170407.csv normal_rerun 11642 188010c21818248bbddee24b3aaddd1c25fd9549af9f312a6516321a14da67c4 yes 105
+  events_000110_20261218T170410.csv normal_rerun 7056 bb3ebbcbeef689fd9351f7da679cc66157a3ef8b4b48d1fe9d8288deab095f31 yes 64
+  events_000111_20261218T170413.csv normal_rerun 13021 646867c5dbe0df72709537458c12c7aaf4ddce7fa21bdbc66637615aba45706a yes 117
+  events_000112_20261218T170416.csv normal_rerun 6363 d51f27aab081b46c08bddaaadffc6d79ec1c87503534ccbacd135a457cae25bd yes 57
+  events_000113_20261218T170419.csv normal_rerun 9609 7a038ac35520a5aca5af00709cfadd6ba8f3d73c74c6092ee00d2836f7b815f6 yes 86
+  events_000114_20261218T170422.csv normal_rerun 9642 1f6b060f80a6ed23533fe9d735ea421dc747c647438c8c592daf141fdde3f5b7 yes 86
+  events_000115_20261218T170425.csv normal_rerun 6927 1149b4f4ff21dabd9441fd185fa9dd556394935753c253f47bbd455c61c00a8e yes 61
+  events_000116_20261218T170428.csv normal_rerun 5683 09209b3ebc466730e3c8c70c5e6685f1c98601659a3b10c20f4aeff75a841a91 yes 50
+  events_000117_20261218T170432.csv normal_rerun 5313 8ed0ee7dd91ce15fa91aafd632b4115aa337f85c5671f753013353ad4ccbca26 yes 47
+  events_000118_20261218T170435.csv normal_rerun 10808 de192e3cb8650ee92d2da6666fdff360ef6a5604091bd7f0989797f997b67f67 yes 98
+  events_000119_20261218T170438.csv normal_rerun 11670 90eb593a724663047967422cd20d4768991f84049164cfa5d814c2ee28b0f213 yes 105
+  events_000120_20261218T170441.csv normal_rerun 9978 0dee9f1d15204a78954e28c44ffffa3a4497611e3c95d1956931884b5c463b39 yes 87
+  events_000121_20261218T170444.csv normal_rerun 6307 1300c90bf36586f1286ea59541efc678e8d2774b0db616dd8621325b345d6534 yes 56
+  events_000122_20261218T170447.csv normal_rerun 5714 933611fee0be12d7530efdd1b236db04edb2e1b0cbe4268a4b0d1643e2474d1a yes 50
+  events_000123_20261218T170450.csv normal_new 13350 a04b300bed9b7284343f17d3a9a90c29cf7ab57364cd1ba006717ecc949cd712 no 119
+  events_000124_20261218T170453.csv normal_new 7455 68e560416e8717733ad8a1d353efb18ebb76281102cb68c3fac4b307e6e3d888 yes 67
+  events_000125_20261218T170456.csv normal_new 10917 d9f16cc408f402c5c5ffd1cbc554e3584e39ce7ec917fcdecb481667ae850447 yes 98
+  events_000126_20261218T170459.csv normal_new 13912 23b4ed03570c1d8c2913efe40ba1ae74c83ae5cab614ed1dc52d46857e0e743d yes 125
+  events_000127_20261218T170502.csv normal_new 11770 0f6701106a62404bc1f2f8a2bae66a9557bdc8e46f807c745bd5646803968abd yes 106
+  events_000128_20261218T170505.csv normal_new 10101 a920bfc540ccf1fe563c1127b1c69458f0861caf8a36deccb12087bd5f38c950 yes 91
+  events_000129_20261218T170508.csv normal_new 7998 438d71580da29e7cf664253bd608a21f5a31cf171483b26144a40060e97bdfef yes 72
+  events_000130_20261218T170511.csv normal_new 9230 18e49c6e321b7113a659e3dea4dbbb9b40ba89ce0e1197683a13aa3407297398 yes 83
+  events_000131_20261218T170514.csv normal_new 6683 dc95a87ff18d452d4208169ca22e637091922e43d6cdd3bf8440a22507d0e7ab yes 60
+  events_000132_20261218T170517.csv normal_new 7079 9dd8af5e52954bdcaf3b65b0923f62c33a71300795fc9ed5bd262600cfa08117 yes 64
+  events_000133_20261218T170520.csv normal_new 7173 f5193c94288ae7747b033a9da42a0a55a227b5746cb24c697d91fc4c729bf2b6 yes 65
+  events_000134_20261218T170523.csv normal_new 6603 866af785146ff91bcab2d2f100a3390f369ca608a59ece358b3c8ff7065dfe85 yes 59
+  events_000135_20261218T170526.csv normal_new 4596 11b4ed4e474f4652b3e49d46c90946724c9159b5c65a38647931d638d7e2f4d1 yes 40
+  events_000136_20261218T170529.csv normal_new 9096 8d6f901f7d3dca9f73a6fbcd3b7d6b1b21dddcd8674d58e5a14610bff0692b0a yes 81
+  events_000137_20261218T170532.csv normal_new 4724 af1fe6cab79cf0889ed2c10e4ba6d06e8e7654ffe35590d5b90dfb355d31aa01 yes 43
+  events_000138_20261218T170535.csv normal_new 12877 1159e7e26276299d9bf63e99b34176f794ebe9261ae67320033964a567dddf58 yes 116
+  events_000139_20261218T170538.csv normal_new 10792 25434199f2461b7b4c78ff59810b822905dec537b8a80f22b325ea19cb40d715 yes 97
+  events_000140_20261218T170541.csv normal_new 5542 260ea86c3c2be775598f08cff364d9ca8fc3c014f88ef3b22acaab50ee22e5d9 yes 49
+  events_000141_20261218T170544.csv normal_new 12685 a78b5d9e7f3170c2b4b9cdef4a4cbdb061cbc99c758537457262ae5bbce7a31f yes 112
+  events_000142_20261218T170547.csv normal_new 9524 b3462fc872cd968d150cd9115e3d68e39b5313243db173644cb85aa1b84f077e yes 84
+  events_000143_20261218T170550.csv normal_new 9856 d2e7b47b08dc1da5ecba4617e4aae266163b06355609cd61d3e83229ca43e979 yes 88
+  events_000144_20261218T170553.csv normal_new 8238 a6e31a24b683a63979a95f937c70a7c1929a3cf2e0c58f98c9fc7317dd61747f yes 74
+  events_000145_20261218T170556.csv normal_new 13991 53e71cb974eb0aaad15754ebc2a14797ed89fc6d49353aa782085b69979a1620 yes 123
+  events_000146_20261218T170559.csv normal_new 5341 e75db9b4378e830712862d1198e396baea131f1d33937c9bbe13187d8b93320f yes 47
+  events_000147_20261218T170602.csv normal_new 7721 b10770d3bbfa7a3e352911f1a5438336721f4ed50bcb82444602f0c733d532fa yes 68
+  events_000148_20261218T170605.csv normal_new 7050 31d11f51f6a58847f6eea31d1ff946e4b61f53a5e2c598b88cac944fb518a14b yes 62
+  events_000149_20261218T170608.csv normal_new 9832 b84badcd83354c42254ab06d821d2ec19e0c9774126cd830a571ed8be909b8f8 yes 88
+  events_000150_20261218T170611.csv normal_new 11686 dcbf4da2a7c664f4b5553a3317d7d09a30edf1a0d188d6c57d664216f871f1e9 yes 106
+  events_000151_20261218T170614.csv normal_new 7415 0333bbe47f0646cb378a96d534ce82e4a71fb9cc5414579c87a41eacf31060eb yes 66
+  events_000152_20261218T170617.csv normal_new 5160 3986a60a8aaf4df73b20144f5e31f47b274e39525e8379003fd142a04e74e173 no 46
+  events_000153_20261218T170620.csv normal_new 5638 043982a3049896b4e1456c626c808557fb9c04e3d2f3eebb8c167e604a4c89e2 yes 50
+  events_000154_20261218T170623.csv normal_new 6311 a78eb709fe1f6bb5787ccd03523e08aa38c667cec2d2e71b06af667651ce163c yes 56
+  events_000155_20261218T170626.csv normal_new 6894 6c466c9dcb0ef90fc5205a648a24a392efdc72e1edde5f1004a3cdf3e78d6792 yes 61
+  events_000156_20261218T170629.csv normal_new 7758 f4aa28b33e02d619064091f944a8af13cb5f2b3fef566301de651d6f14f7d496 yes 69
+  events_000157_20261218T170632.csv normal_new 11755 cd84e7f111e548b59a9fe04fc36a262327622db8ce9d158ee276ef77bc21b3b7 yes 104
+  events_000158_20261218T170635.csv normal_new 9268 26857895e892e15d7e7857543acb5ddb725b05b53cb978811e9def63472cdd36 yes 82
+  events_000159_20261218T170638.csv normal_new 11054 da93f18ca10d896bc2e3d32d26179c9422322117746ff2bd2f85a0a448508af3 yes 97
+  events_000160_20261218T170641.csv normal_new 7366 d37b4a15f38da39267041a3ede457e60b3e271e860b95332e66364b451920fe5 yes 65
+  events_000161_20261218T170644.csv normal_new 11649 1412e08c16d82f119a143f54d4ef6080c024367af81ef38d544859a03a075939 yes 104
+  events_000162_20261218T170647.csv normal_new 10030 700ef6c54fe628ea3cd6bf1d13804a225fe0ca7f08256e302f514da098878a16 yes 91
+  events_000163_20261218T170650.csv normal_new 7054 ff8da9cfe537eb14a1ee9a91d13948d170e447b1d652180bb8048e2e8997e15a yes 64
+  events_000164_20261218T170653.csv normal_new 12214 1d4d56395efa9fc388a15df0bcefe788565ca7f44f8d6414d60925f1521fc78d yes 109
+  events_000165_20261218T170656.csv normal_new 12030 18698801ea11963c39e7d37d91bea0467c03909dc0b969756c1fe3ef6eb4b810 yes 107
+  events_000166_20261218T170659.csv normal_new 7772 fdb846959e57587d3d2d143fd6ae8661445957f8120b6694ab8c549d71d150b2 yes 69
+  events_000167_20261218T170702.csv normal_new 13368 8c6c3370d2f4bdc465b8a487f5bdb91ea9dd89f6e217465df340dfe560c4b069 yes 119
+  events_000168_20261218T170705.csv normal_new 7463 a56b2a6e15be4467f9f116512289a40036087662c8577d2cc4efe3f4d59b9f75 yes 67
+  events_000169_20261218T170708.csv normal_new 6451 5928e87ffea755a08f8fb5b1ddce3750545a389479ea4b585e115b8d42a77a0c yes 58
+  events_000170_20261218T170711.csv normal_new 4964 300fd7adaebe1349f5ebb4f876c70cdc25ff79fae0067e85261179b874d52bc7 yes 43
+  events_000171_20261218T170714.csv normal_new 7025 cdc251ccba2e907727be00a520a1abb1be8e560f159225b3fa6c0d4c92d6a755 yes 64
+  events_000172_20261218T170717.csv normal_new 9302 648a3601386b908bf7477aa4f7668652bb00d549a0d666da338949045890f55e yes 83
+  events_000173_20261218T170720.csv normal_new 11482 6bc5af16dde0bf9cb26aa34cfa54c0110165b79a2cc4713207585fa9b163be11 yes 103
+  events_000174_20261218T170723.csv normal_new 8196 8a4e7ff5cdb7e610f62700d39ebf508ed2075b1494d97918ceef08f7cbcca84d yes 74
+  events_000175_20261218T170726.csv normal_new 11171 ff873dba96ea585a962a2b8f210cb183897300770efd67262d517a64cc5ffc35 yes 100
+  events_000176_20261218T170729.csv normal_new 10032 771b1f40b3da0028c3f93867ffc47e95784d9a794dff3e6bfe096587fa4ccb87 no 90
+  events_000177_20261218T170732.csv normal_new 5893 90a3c81f3c435f69541f47e0d901296064ce83c0b44fa05ab1a2dfb45c1f4725 yes 53
+  events_000178_20261218T170735.csv normal_new 13312 6aa365ed055e7bb30fd08f7ade82b473f22de2b19a4495ddcc959a0cc2e4434d yes 120
+  events_000179_20261218T170738.csv normal_new 11593 3d0fb5016b88079494bce4f5dac84e21057e32833f2f7b20beb139eb14ae52c4 yes 104
+  events_000180_20261218T170741.csv normal_new 5535 d9b2b0e52eb56b5f8b4f915bf12e9cf4b552a4448a0e32f2427a562bdc2511a7 yes 49
+  events_000181_20261218T170744.csv normal_new 5581 8a62f5b311918b504e64914e1119962af1ba5da215b091487c71431d26bb9321 yes 50
+  events_000182_20261218T170747.csv normal_new 8919 b6bdd5f3c56fadd1942c6fba831b48b486b7abe5b4e5eda314c628d71a3d1f2b yes 79
+  events_000183_20261218T170750.csv normal_new 7027 ec0d2c5ad29ba2db8786b77d26cc8a8b60b4d20ee8c53f9b9f1b00d031118596 yes 62
+  events_000184_20261218T170753.csv normal_new 13695 1df096f62c3ffd937d9c99ee6994449d3d3fb48e8c795d02c6b3fc14acbd3a40 yes 120
+  events_000185_20261218T170756.csv normal_new 4985 2cc02e4a4e1ff2f535f4783f595f96d2415f1565e0fdf0f885dc1fdf64b5559f yes 43
+  events_000186_20261218T170759.csv normal_new 5469 1d11620d6e3f279bb9b0e6ad7fed5232d7678a486a1439f5a9e4aefcdd275b4c yes 49
+  events_000187_20261218T170802.csv normal_new 10894 18cfeffcf819dc898a03e44e1ac1d9ce1910e405f339b0d67a443284c91f883e yes 97
+  events_000188_20261218T170805.csv normal_new 12740 23f7b5b623bb8558d0db6d8e9efec5ced41576209e591b6d4e85914ad0b9e711 yes 115
+  events_000189_20261218T170808.csv normal_new 9586 eeaacfb07582a02d7ba20b15f6c7b71514111c362bf86fd343f076a3e2ff3620 yes 85
+  events_000190_20261218T170811.csv normal_new 6703 d8bacae0f84d58d48891c04c36e81c48b8f4bb2bac0278eed05b56b175eab207 yes 60
+  events_000191_20261218T170814.csv normal_new 9069 0db3eae0270c32a9d4df270350e87c04512e62ad072cc54b3af2d83986451976 yes 82
+  events_000192_20261218T170817.csv normal_new 9183 2244311c9c75bf84942afccaa938aaff55582ec54ee6ce2fc58db0a323a26089 yes 83
+  events_000193_20261218T170820.csv normal_new 6762 7a2628d68ecddef0a6c5a2f527c85d702754e5ea23e0ad82cbf9bc3d29bdc494 yes 60
+  events_000194_20261218T170823.csv normal_new 11114 8383a0b94461d7e031306d620a279e145c3f518f0daa54dc4865372b16f967e4 yes 100
+  events_000195_20261218T170826.csv normal_new 10531 ebfdc1f37963882943be39b2fa3185a651e0d470482d86bfd69ba7467314c57b yes 96
+  events_000196_20261218T170829.csv normal_new 7879 cd9b26ab07f78ab8f3c9c5d85e6ea74c53fb2c87bac055de9963b17994009c00 yes 71
+  events_000197_20261218T170832.csv normal_new 11229 5de37e75696b1eb8df1e9ac891d252fbf549299395690e1f181ae90d66105a1c yes 100
+  events_000198_20261218T170835.csv normal_new 6284 eca52acb598f7393b440a7653059a5f1af5a9619cc5b546723e0b77705ba16b7 yes 56
+  events_000199_20261218T170838.csv normal_new 8784 60c68ffb04537c7f6edc38133ef6ec4c724ef1d348cba74192da392becd9bbc7 yes 78
+  events_000200_20261218T170842.csv normal_new 10555 f3fb2797c360b1b79fe7e455675c1775dffadfec4684d950cda1589428f54a75 yes 94
+  events_000201_20261218T170845.csv normal_new 6926 74d40065fcf8c5dab36a9d79e491f1f6a1af63052ea023840ea5b9b3a370d6e1 yes 62
+  events_000202_20261218T170848.csv normal_new 11528 6c346b1d9bd7c709c00c5bfc973b76f0e60c41a88048ad5e4a594ae8f9208fa9 yes 103
+  events_000203_20261218T170851.csv normal_new 9207 3c2c8cf10208486a0c0ad1503f02ee6711da6db323c78686bba3be0053726ced yes 82
+  events_000204_20261218T170854.csv normal_new 12036 b755da66e2b757ca6b2124c704d94b158f8bc9373398809ac228583dbebe807c yes 109
+  events_000205_20261218T170857.csv normal_new 7517 5fcec1a3928738adcc7820d8c56f3d8a2e25b4e3a945df82e5b7b8c5f7bd500b yes 66
+  events_000206_20261218T170900.csv normal_new 10842 5bc38cea1ccd0b3f9bb942ba96260983330d7f6f81797b972270460374d68ddc yes 97
+  events_000207_20261218T170903.csv normal_new 4851 fae2fe1a5e4ffcbf5425f604c3d1454f3d4d6883a926ebf805466d30736a250e yes 42
+  events_000208_20261218T170906.csv normal_new 11962 d0ccdb2ccabbbab85293bac242104f0126536311d616463ecc80ce2f1097d95f yes 106
+  events_000209_20261218T170909.csv normal_new 4679 458de70d4f7f1aa024482447dce4ff503aa4983804f26b50a3e20d256ddd5db9 yes 41
+  events_000210_20261218T170912.csv normal_new 9415 df319aec18f90c17b0fe49e10ee80135272accc3c3c4790e778c83116d3235de yes 85
+  events_000211_20261218T170915.csv normal_new 7264 e99ce30db7b1a0e53bd3cfb38f77b4151607591854290b2e934f86399d8b9007 yes 65
+  events_000212_20261218T170918.csv normal_new 5485 cc0ce9ec6164c4e79955a7542eed50859a1a8ac50536b5766c676e095d617251 yes 48
+  events_000213_20261218T170921.csv normal_new 6103 82355a7fe5066443d08026df66b278c663e92eb7e30d7093eb5981eac0702fd5 yes 54
+  events_000214_20261218T170924.csv normal_new 8510 10927da7d7e0b4e30396458e64744cf17cfd5931e1fbc0fb46b51294f6bec328 yes 76
+  events_000215_20261218T170927.csv normal_new 7242 2f65cb4db4cb6b8089f176f1958ff0294baa7f02bf72fbf2694052b3cacabf25 yes 64
+  events_000216_20261218T170930.csv normal_new 12693 e176023ee24ec18fb920c5a9a0f06055e0179443cf2008d08ffb3de9da7d7b10 yes 114
+  events_000217_20261218T170933.csv normal_new 10606 02e6d6c192454a072d20729bf93da36fea3bb5e38e2d852228b21c76e271c269 yes 94
+  events_000218_20261218T170936.csv normal_new 9043 4831b004f048bab9cac8e1a7973f16472e7d8168d0844f15a3d91747219e1a5b yes 81
+  events_000219_20261218T170939.csv normal_new 7468 9f7231cf91e0db4fc519304668256aed6cdae704bd23c90b3986265afe77f1b0 yes 67
+  events_000220_20261218T170942.csv normal_new 9665 dabade245feae54b345ae3f0cd0ccc6836cbc99d093e531078434fc789195afc yes 87
+  events_000221_20261218T170945.csv normal_new 4493 7948cf9154fa889e4c77f343d828544c386883683311f3073f0e4673eca14603 yes 40
+  events_000222_20261218T170948.csv normal_new 8149 5c2e356307a16d0f71ac8ba4925fd043d05e9ba4a4bf194312ab2b711bbffa81 yes 72
+  events_000223_20261218T170951.csv normal_new 9004 44dc4fd3620b0597e93fdb850455e2bc6ca0ce048f1dde99311a54d904c0a3cd yes 81
+  events_000224_20261218T170954.csv normal_new 6263 b588182632e8cefbc37bb120eeaa402676943e5aab9a5cb9b74cd089e88a5383 yes 57
+  events_000225_20261218T170957.csv normal_new 5720 595b92bc0c2e88c992486d22612192b258124a3f52f52a5158174313d34ff1cd yes 50
+  events_000226_20261218T171000.csv normal_new 6741 172902e87fce5e787f3a2d774171c1a5e251964a6e70591c8a889765d07c1d8e yes 59
+  events_000227_20261218T171003.csv normal_new 5832 8c610368f9d6e6eb6b40b75ba978abac35fe27dcfab2be875963449e82fb548f yes 51
+  events_000228_20261218T171006.csv normal_new 14163 60baae14fa0aca3bd8917d2ee9e240a747d8092162d7bdcf73d962ce1a3ed54c yes 127
+  events_000229_20261218T171009.csv normal_new 7590 1542a2e57a9b7bb3382082e07de6b29855e9fa375350021f09b3f9f1fcb91f18 yes 68
+  events_000230_20261218T171012.csv normal_new 4808 93e687b2ff33a68daadfba696080b6d2104b40bbfa85055ae88976315525e538 yes 43
+  events_000231_20261218T171015.csv normal_new 6452 4dd6ed004603e9a863592e2343e6379ddfe01539f9c9ac81035c8bf62bfe4920 yes 56
+  events_000232_20261218T171018.csv normal_new 6786 9da82204984d0819990451fa872ea6ca24e82e644c66c86cbd5123fd95f0f557 yes 59
+  events_000233_20261218T171021.csv normal_new 9637 c2c28ffb4483a214712edb4d185417f64c465223a9eb1e557b83c43a126f05da yes 86
+  events_000234_20261218T171024.csv normal_new 8350 852d8ea761adc680aff277b74fba696a78606134b263c0ed4604e278154ca7fb yes 75
+  events_000235_20261218T171027.csv normal_new 5051 826ffe1c21a3d959d2fa1530ca463039b406798913657ece9d89e31438c401b3 yes 44
+  events_000236_20261218T171030.csv normal_new 5045 c6fdd8969ef1c42ffa6526d01126b4c7b57c2aa090a247f19036c7c3ded49858 yes 45
+  events_000237_20261218T171033.csv normal_new 12136 1809debbaa4276436118b912d12a045d27bfb9b8a78383cc3662fcd4782c3dfc yes 109
+  events_000238_20261218T171036.csv normal_new 9182 fec8831291b4bcd956781415901533fd537feaf7f157274b624e976892c52020 yes 81
+  events_000239_20261218T171039.csv normal_new 4693 e2118ca14344f9c0ab4032b33ca8df433ed01990d7322d7695c65ac53bba0e5d no 42
+  events_000240_20261218T171042.csv normal_new 8787 6022c8ff17fe46f184a5b13028165627cad084c2e5c89991c1158edda27a87d9 yes 79
+  events_000241_20261218T171045.csv normal_new 6494 1106387e7cbf7292cb2e29bdc2c2e0f977375df4a9e00a4df30049154b592b0c yes 58
+  events_000242_20261218T171048.csv normal_new 10175 7944d6302b7bcda32752bdc02231d2c7d52c25fb5d7726e4ded0d2c15acb378c yes 93
+  events_000243_20261218T171051.csv normal_new 11793 79865664e67067031f3e7fc547af77e79c23a5c9c24b676e19d3b927e9fee0da yes 107
+  events_000244_20261218T171054.csv normal_new 6937 5ae0e691a7c18669c36b32fd01efd3ac3a8d098a12e0b28d52deba0a19b526c5 yes 62
+  events_000245_20261218T171057.csv normal_new 12443 79641d26b3307be290d1cbdf1b8d6e137c940b67fec0a6e7ffafed81be381635 yes 112
+  events_000246_20261218T171100.csv normal_new 5993 5500f5a7c51c21672f48a2905fad97f79b8c17d5a03a870bc5a05e2c3a80d5e6 yes 54
+  events_000247_20261218T171103.csv normal_new 9820 a17f1dd8d23bf28dcaa2c10453ab3b9fc059e175f6395e15fb4ffa92eb44ef63 yes 88
+  events_000248_20261218T171106.csv normal_new 6163 6a3857d09fb53e9396c63af4c92a3325371021761f79631286cc6c3f9c067c34 yes 55
+  events_000249_20261218T171109.csv normal_new 5848 b942663e9ebdf1e59ecd65fe5dbfd8652cfdb66a6649f6705d3491f5c439ceba yes 51
+  events_000250_20261218T171112.csv normal_new 11702 86eb599de601175f8c4c0095fe504b77f00b53f30b4085a7ac3540af0fdb41a2 no 106
+  events_000251_20261218T171115.csv normal_new 6971 d0dc32da7fe493c7500a1735b98a72a08dbea6b371163c8e803f041b22b27176 yes 63
+  events_000252_20261218T171118.csv normal_new 6690 6b8f4e2bef39148cc37962669a707999eddcfc64525951f491c5583c3b6bdde5 yes 60
+  events_000253_20261218T171121.csv normal_new 10845 33623b4a0e6a47f768eb516aeeff7330cc1b939b7f783180b4de579a25f301fe yes 98
+  events_000254_20261218T171124.csv normal_new 11107 4fdd81af6c39d16bf32d54c037783a23191b98330eaef027813565fda5b22d98 yes 101
+  events_000255_20261218T171127.csv normal_new 11764 de988183c7a6da74d60544f1b7e1876e6c62ba6eff2547b667816968eda39e3c yes 107
+  events_000256_20261218T171130.csv normal_new 5523 0a4257a7d7fa09a0213ec82eea78dc8fec77d2c42eddca496f83d968f8427451 yes 49
+  events_000257_20261218T171133.csv normal_new 10993 f25976d80e5852d59f5ebdddcb47b279c1fa2d8fb5703efd499910df3504413c yes 99
+  events_000258_20261218T171136.csv normal_new 12872 c61786bbc03a5bb5cd43618904c9cb5e6304ef4f8cb2dea57c29d0bb1dfbf597 yes 116
+  events_000259_20261218T171139.csv normal_new 11943 f270ec54674f9a44ebfb466e38190e48dff16f9a787d8c6946f699a19dba674e yes 109
+  events_000260_20261218T171142.csv normal_new 8240 e31e9ca156038d9ac262dfdf7b2630575005a83978be34367ce670ebbc134131 yes 74
+  events_000261_20261218T171145.csv normal_new 8396 93678bd21f7dc9162d7dbf9633712210e4b2844d6ad9b9d9674b6525dcf4ebb6 yes 76
+  events_000262_20261218T171148.csv normal_new 9236 597b87e22d5fcd5f7b42da5ec3145f62a54ef44f19ee943fe17f0d4591304219 yes 82
+  events_000263_20261218T171151.csv normal_new 8781 eb84fd354cc8bbcec6717a115492ab69705dfe399e8fc8b691c5a8cef991b00f yes 79
+  events_000264_20261218T171154.csv normal_new 12353 3c1231b731a31b26f6d0701fdcb4fba70ca56a97a865c54c7cc8c37c6947dae9 yes 111
+  events_000265_20261218T171157.csv normal_new 12396 6bd4afb0b261e97f4d11f80d857b16f09182676ac7cca2754505275ed1c7a9d0 yes 111
+  events_000266_20261218T171200.csv normal_new 6738 e61761812249a206c307785c7f027b2f2228f59b5f37e20bb9720ba7f5c1ae29 yes 61
+  events_000267_20261218T171203.csv normal_new 10814 78051cfbe81e23d7acc1626d810d894373dbaf10aef263969957b76353842dec yes 97
+  events_000268_20261218T171206.csv normal_new 5853 df3d79eea05d298c181f2be49b4005472eeb43eec49e081747d89929de94dc0d yes 52
+  events_000269_20261218T171209.csv normal_new 10838 47d128edad0db9fd625e95eaa3e2ec623acd6d816bd2118c1790794bd71c76bd yes 98
+  events_000270_20261218T171212.csv normal_new 12389 7dc56aeb087b36fc0783f598aa5a8c5e75f4d54da5c914660a12c2bfaf0c74b7 yes 110
+  events_000271_20261218T171215.csv normal_new 7364 b8702c0600e3ad6dd588088cc2f97cb44c0efe04c5882c187c915fa2390f4fbf yes 66
+  events_000272_20261218T171218.csv normal_new 8422 d42f14dcf11ad31731c2c5cef72317bf64d541a5ca1f478cc39ea2c3d64195e5 yes 76
+  events_000273_20261218T171221.csv normal_new 7841 cd092dc97eeaa6a6b45661b247acf4d29a4e336975233c3820ec85a5dbf417fa yes 71
+  events_000274_20261218T171224.csv normal_new 6802 a27111fd0029aee29d2f5e6c3eaf82dcdf5aec863bb27d5c32bf3610b525a99d yes 61
+  events_000275_20261218T171227.csv normal_new 13151 8efdd6bfe7d659c7df5f319104916b7a700142e6609dda59154f92f05e69a366 yes 118
+  events_000276_20261218T171230.csv normal_new 8142 13ae40bf5f103313383da29bce16b8035513975c611fe1f837b439dcecf64ad8 yes 73
+  events_000277_20261218T171233.csv normal_new 9957 b2dc0c51cad01efdaa540c4ef1da259dcb6e681ed9967802b14d89ecc1178b16 yes 89
+  events_000278_20261218T171236.csv normal_new 6040 dc4fb2d1c8626f9010795aeecfcdefed4103624222f3f0999989e99533785537 yes 54
+  events_000279_20261218T171239.csv normal_new 6805 428d6ef9c86f01a8448a0392e68e68f028c40cd2ffbf31092c10f8eb36cd9904 yes 60
+  events_000280_20261218T171242.csv normal_new 6597 6f5579015c3f89fe7622a66e0aedcc824608e4c668add664797b6fe26c68b7ae yes 58
+  events_000281_20261218T171245.csv normal_new 5844 4ea9a67cd38f176af0942e01f7459d66afbd5f6ba0d6e632789de4e0f59c5d2d yes 52
+  events_000282_20261218T171248.csv normal_new 7688 93049ee61aeb74a64bc66d2a9a8138fab4aaff968ab840e199afa52daac02a2d yes 69
+  events_000283_20261218T171251.csv normal_new 7125 38393c3bd329fd61092ed87a372b599e9bce8ccaab4a6f5060c37ea4b0f3ef2c yes 63
+  events_000284_20261218T171254.csv normal_new 8001 01726e4cfd236cb56feb6686e176fe15a6926beaf790d9b5afcf70ef0570dbd0 yes 72
+  events_000285_20261218T171257.csv normal_new 8085 9497fb7bf075c8a82f66f1a8c0265be4a2927cfbbe7c31a87e2ff806376b80fc yes 73
+  events_000286_20261218T171300.csv normal_new 8768 7eb1d6eef97122d912ddf1a06b3b2a506dc0fb9e0d7feca59b8a804bc4b9939f yes 79
+  events_000287_20261218T171303.csv normal_new 8957 7afc312066fdc81503dbc170787e1be73c8a1166652a0e2cc9842dc730871298 yes 79
+  events_000288_20261218T171306.csv normal_new 8163 8d705c32daf89ba0788baead43be84e731ef4470217e1b2a7a3f1304451e0bd6 yes 74
+  events_000289_20261218T171309.csv normal_new 7609 3c2d7daf5f2546bba3300a05b63eb94b935a4db8c5ff2eea4a54bc845a641658 yes 68
+  events_000290_20261218T171312.csv normal_new 4723 e28ecc91ef04d5157c470bec07173c44a5905e27f9289793f5d7ad1b2efc155f yes 41
+  events_000291_20261218T171315.csv normal_new 12021 b60d1a4955b11de7240f26a0fa77d205317edfa0b416cab418ddf3afb6b195a4 yes 108
+  events_000292_20261218T171318.csv normal_new 13043 3e30c844e96d113c38f2dc466435d76c91cbbacc762de1a4355f39dbb98eefa0 yes 118
+  events_000293_20261218T171321.csv normal_new 5387 8cd3d2112a06b6e12407a3d7bebcdbe54181285b65e6b209bb12616e03a6ec0f yes 48
+  events_000294_20261218T171324.csv normal_new 9395 b64eee3d048b3c8558a5c6cfc76427b4f2047534187508f8018ea6f5e5f57e51 yes 84
+  events_000295_20261218T171327.csv normal_new 11268 eebb5a5436a5f769019e5f25b9e3140af9e1edf462108dd1b0788ceb03c31628 yes 102
+  events_000296_20261218T171330.csv normal_new 10873 18270ec8e7ab33ac5f3da747287494a4bbe5960ae45968782ced5ba2648942da yes 98
+  events_000297_20261218T171333.csv normal_new 5387 0d336721f042c2cdf9f327e55e3a59fc425fac700d29cd536b9f036dc655470d yes 48
+  events_000298_20261218T171336.csv normal_new 8971 f179d32a7d32c7c7b9e4c3797f2b554dd3609d1cd653b70428ff2f8566801cdd yes 79
+  events_000299_20261218T171339.csv normal_new 6566 f1340dc224860c791014baec09f971ecd263f011e598ab7320b220d4117def85 yes 59
+  events_000300_20261218T171342.csv normal_new 12430 4c5e52c78994e14c0d84ae4d1fd26632fcf63cc6b56b24ba2cb9c3784004e6ad yes 112
+  events_000301_20261218T171345.csv normal_new 6721 02fe352b3d867f99ece706a42206ee455150632d94a85492b69e7fa84c58dc1f yes 60
+  events_000302_20261218T171348.csv normal_new 10651 1d970f5409122df610a54e6ba25a2560b31aa0a394c8da7c36bc4d3526adea47 yes 97
+  events_000303_20261218T171351.csv normal_new 11269 865859ecc88cd77242a344c9e7e75896fe3defde7eda99ac86735ec8ba974bfa yes 99
+  events_000304_20261218T171354.csv normal_new 8299 c7e649fb98ee4b0ab72541957d3c3869754ee2c0e65b5b5a83d87e9e80495a9d yes 74
+  events_000305_20261218T171357.csv normal_new 12964 cf551d07d242c3c1648a5251c004f10dd600cd6cc921241645067e90e2f47ee1 yes 117
+  events_000306_20261218T171400.csv normal_new 8314 8feac633a24911a3354912cc68ea8c4586955e54228d5b6e6f21425423e3c5ab yes 74
+  events_000307_20261218T171403.csv normal_new 12600 35509abbde28c125abebdb253f315460ad33f419d0d4f26c0acb9af1c074b048 yes 113
+  events_000308_20261218T171406.csv normal_new 7000 9bf79dff6920a5b311f456a4831ac524747e538642b852e9cf23d7f2837ce7ec yes 62
+  events_000309_20261218T171409.csv normal_new 5786 7aebc10f01dae390ab0442e13ada9c5ca8729ef487fe81f7099e95cfc6aa9c44 yes 51
+  events_000310_20261218T171412.csv normal_new 5510 b9be6ed969905945faacb149411898d22f93fe562f08a4972a213cfb7c8fb3bf yes 49
+  events_000311_20261218T171415.csv normal_new 5335 a9f046841f74542587c9025228a9f4f8a0120c0a4e3059881199988ebf5f4478 yes 46
+  events_000312_20261218T171418.csv normal_new 5192 0405e6cde4ee0b1e5873d7f1e1fed555561ef4ad3a2a55baaede77b2b1ef90e8 yes 46
+  events_000313_20261218T171422.csv normal_new 10752 098289608c4ba01b508a99f6405e3d13cd4c07f5d7ac2d071b7bc1e4f1401c75 yes 96
+  events_000314_20261218T171425.csv normal_new 9606 6991b598579c54a60de8ddd60bc63ddb0551bf0c83fe2baa495c23f3a33189f0 yes 87
+  events_000315_20261218T171428.csv normal_new 12825 1e5470a274750c70471e6acfcb2497a3c6de63e87c0a3441b6af861d28fb69d9 yes 115
+  events_000316_20261218T171431.csv normal_new 6123 d398dd10f11bce8fbe7538ba896409e19b89ebf09ae2abaa36b7e550c4a9fd24 yes 53
+  events_000317_20261218T171434.csv normal_new 5072 47813e0a5a7861affea4422da62638db96c1ad42307f36cb8d94f2a821953637 yes 45
+  events_000318_20261218T171437.csv normal_new 5298 447b68d95ef75796496d13a401e2b0bca59472252486ed68b6ba0b80131151de yes 46
+  events_000319_20261218T171440.csv normal_new 13652 59766aa041636dfc12480c2bd9fe8ac2e9dc727315f48d461320637e97a78413 yes 122
+  events_000320_20261218T171443.csv normal_new 10929 4ced4e13993df10ce1a0a33775a10f83b15daa955aa8627a50703cbc4905b1c1 yes 98
+  events_000321_20261218T171446.csv normal_new 11273 80ce11d90dfc6aee6fd0f1f1cf8d50e465aea5c58daf848994480167ad52a55b yes 103
+  events_000322_20261218T171449.csv normal_new 5915 f4493e9ec55e8d98a8abc75382e5d0210fc4eedb4a9be7ceb61128a41e15ac8a yes 53
+  events_000323_20261218T171452.csv normal_new 11426 c16a7b309e6ed19abd4c408eb817012917ba200a8704f5a2cf2a8456ea0d4640 yes 102
+  events_000324_20261218T171455.csv normal_new 8247 bb7b27aa37793ccd25b4d0c6689690e671cf9b90a6c901ac2a5f639fba3197dd yes 73
+  events_000325_20261218T171458.csv normal_new 11881 8c3b5bfe08f5888b7b049860334ef742609a94c1921a96a53bc4735fd7248a59 yes 107
+  events_000326_20261218T171501.csv normal_new 7136 c20a3177d1a458941aeb5ebb5fc5e3ada3a5865aa35eeb8f9ba3f9c391ba49c5 yes 63
+  events_000327_20261218T171504.csv normal_new 12780 1d0fcbd9563bc1ce8c69329dc55f0491603b680dfc37ad30659f397225ea1999 yes 115
+  events_000328_20261218T171507.csv normal_new 11574 a6d8e8eacabc0cef6a8d54502a62990826a77988cf0cb0f9fb8c000273228b90 yes 103
+  events_000329_20261218T171510.csv normal_new 10303 57b4d8627548694f7902d7312c12ea5a2a029127da9fe5f3ad23be57f9e9c90b yes 92
+  events_000330_20261218T171513.csv normal_new 11704 0aeafe441f1cefd19717b31c3013e144bac706c747b42b4a2e952edf676ceb76 yes 107
+  events_000331_20261218T171516.csv normal_new 5751 cf9806abf34b22a8c343e4fde7d3c68e87f798134a1b3ef266abf09694edbd0f yes 51
+  events_000332_20261218T171519.csv normal_new 9979 d32809e5deacbec66594568bbd9408e9e5bb2cd72d830807a289ff909958e508 yes 89
+  events_000333_20261218T171522.csv normal_new 12934 7ec6d466431311be338dfa32eb08430b2482962658135817f9b5b9acd0975abf yes 117
+  events_000334_20261218T171525.csv normal_new 13441 ed8f6d236f12b8ff2fb3a85d33671d54208b94bf6a1bb2df227342bfa34dc9a0 yes 120
+  events_000335_20261218T171528.csv normal_new 8519 5c8054df177a6a9deb353ea94b2bcce452a7d26cee5ee9617dd86cec9e5e80e2 yes 76
+  events_000336_20261218T171531.csv normal_new 6200 d51a08dabe765a7a7b1dc0e6268c8bdf86b1bc95f8d30490eb00f5bbc49a3db8 yes 55
+  events_000337_20261218T171534.csv normal_new 7712 71c6f1aaeda79f078ee94dfc4062c8de7179267ee9b997de6043edb1c0bf6bfa yes 70
+  events_000338_20261218T171537.csv normal_new 9371 f235f865271bd5bd4085ccf01e3946bbd87a1d5cab41fdd19644be0a067f9433 yes 84
+  events_000339_20261218T171540.csv normal_new 6554 cda15f72ec2e22ea38944c47e27e90a15fa026134b064a60eaf33b4681327f60 yes 58
+  events_000340_20261218T171543.csv normal_new 9423 044d2b6906c97e0ca7c2b7643b0d1b6c3fc17bf57843e05845a9b0cb9b0d9486 yes 84
+  events_000341_20261218T171546.csv normal_new 7725 80381ef5863af5ca7f50b9fb48c0322c84d48f3a5f81ce26945c0025777c294f yes 69
+  events_000342_20261218T171549.csv normal_new 4935 92fc5da5e4e0b47a66462e497f9cde6b3d5dbae890643d68fc273220ae71d647 yes 43
+  events_000343_20261218T171552.csv normal_new 7677 46f9badd1fa796e0568179b451c7fe09f167bbe4fc7cfeb68252a9b6bc66ee0d yes 69
+  events_000344_20261218T171555.csv normal_new 11873 77a93b49fa29737896799d06d87176f744517cd8e3ba27f050b86f98548017cb yes 105
+  events_000345_20261218T171558.csv normal_new 10052 be4c7927556189538afcc433b7e2fcdcfe483344d97302018a080751d2096143 yes 88
+  events_000346_20261218T171601.csv normal_new 13203 f54a2b2351ac17753340006e650902f0b9e310a90e216a2575d6ae12207ca93d yes 119
+  events_000347_20261218T171604.csv normal_new 11100 ea2be33976ca6de8bb653699e1db73b2b8002f56d295114d0f46aa9f36bfb1b4 yes 100
+  events_000348_20261218T171607.csv normal_new 12389 8d051867447f88b0e56093c849807fb0c48db32d1bdbaeba0014bcce9d5bd31c yes 110
+  events_000349_20261218T171610.csv normal_new 11273 979072468d892e5a631190a4aff29350c1e935b9a0aadd95bed6e4205a1a08f0 yes 101
+  events_000350_20261218T171613.csv normal_new 7181 307186a5ca5d775c5b122df95073ee5a06a534b83d4eb9c059eda28e49a74d4e yes 65
+  events_000351_20261218T171616.csv normal_new 9890 385d6587877496fac77721be484c8c44c206728d09c91c4ff92fa81277a0b044 yes 88
+  events_000352_20261218T171619.csv normal_new 11946 846c7c494f4e27536a29a78878413b57f18b696facf133a49e829452396c3d17 yes 107
+  events_000353_20261218T171622.csv normal_new 4906 90482d9be093bd861b2fd641d32310dc9492cc72ccaa3f948ed97598be4431be yes 43
+  events_000354_20261218T171625.csv normal_new 6405 44d68d37c3b19defd5aba98d15dc42c18665c408af73b8df03c589380a12f802 yes 58
+  events_000355_20261218T171628.csv normal_new 10067 478078b38c7142b6ca0dbeed2e302a40d1c505dd275cace23373ac9576555a9d yes 90
+  events_000356_20261218T171631.csv normal_new 9040 02937cc01912dddf2296019a0ede5b3b56a0e0712aa3ca2bc064d16cd6f1d5c8 yes 81
+  events_000357_20261218T171634.csv normal_new 7551 fdd468ae9884ddf02c924dfbc4336483fec589d84225d92339f239f4641a79f7 yes 67
+  events_000358_20261218T171637.csv normal_new 12525 649e51e99664a7c4779b1709f696904a947a4a0568b60e016080d0a053c22e52 yes 114
+  events_000359_20261218T171640.csv normal_new 12561 b2333a76de34480d61d865631af33c4b6d20c37abdec7040efe7b3e5d70e8371 yes 112
+  events_000360_20261218T171643.csv normal_new 5561 a12decfbcec02afbf25497bbbe989377bb64eccdae1d6d0cfd04fbdca8f28e1e yes 50
+  events_000361_20261218T171646.csv normal_new 11457 7a33f4a4a7b9c3120dd8c3942350ff8a70795130bad056e8811995650fab4db3 yes 103
+  events_000362_20261218T171649.csv normal_new 11533 d760058ec4e0558404f8a7c3dd39227c85c8ac4c533d29bc9a065f865f81bc91 yes 102
+  events_000363_20261218T171652.csv normal_new 6142 4b43e3f9226521a818103abec63bbcb2615ac0e85ecf9a01eaaf980b44f67425 yes 54
+  events_000364_20261218T171655.csv normal_new 11305 341bd0a8d94ab1160763fc6ac217839462626b649e6b3761c96819552716be79 yes 103
+  events_000365_20261218T171658.csv normal_new 9818 618e718fda7ad19d813cf1c300198a2c79166e038c8e82b623a2dfa1f2aa8763 yes 89
+  events_000366_20261218T171701.csv normal_new 5218 a9f2878c4ae096f5d3b71964d7c729c50c96648fb1267cb8d09305c9e4b05e39 yes 46
+  events_000367_20261218T171704.csv normal_new 12832 00236b765254763c86b2d4573fd404f96201158388acbf3a661b83bc2dbdf486 yes 115
+  events_000368_20261218T171707.csv normal_new 10934 a0452181825811ea092e5325c6dd255509bb033abff7944b063ea765be25c71a yes 98
+  events_000369_20261218T171710.csv normal_new 7020 35e1ca8accd42cc5f81733a83017c34c45fa34dc7caf0cf630ee151147444d57 yes 62
+  events_000370_20261218T171713.csv normal_new 9642 c0a2a565af1d1d27a1a7aea1c29fe41fe5fe3b12fe319c1d170e397e7db894ad yes 85
+  events_000371_20261218T171716.csv normal_new 9728 73d86ab2f57a5f5f02b99e8520b3c6776d48be669cbf0d332db35797efbbdde7 yes 88
+  events_000372_20261218T171719.csv normal_new 6610 79ac072a831079b4303e5f995a914d6f7199a467686b7e3d9125597d053a0e25 yes 59
+  events_000373_20261218T171722.csv normal_new 6807 067a175ad769d9904400a76e2f239a1ace0adf8172cf45ffc7d3f553379d5546 yes 60
+  events_000374_20261218T171725.csv normal_new 9677 52236f9354b7480d1b34275b272bc878dee6799823d1f6f4081a61e6b946fa10 yes 86
+  events_000375_20261218T171728.csv normal_new 12437 0cd4d8b6c127290d7eb5d95e180351b014429b75598f6440d8f6c1ac6190f12e yes 112
+  events_000376_20261218T171731.csv normal_new 10512 2e380a74941793126da9e36da6249a8c17829198330f1d9834b93f552bd1fb07 yes 93
+  events_000377_20261218T171734.csv normal_new 9358 5903cb35e422bd2701afac9ec9106f6386b5ac45b3e5f483689a22aee19eb0b5 yes 83
+  events_000378_20261218T171737.csv normal_new 6871 1af6fa2c01df51a3934c15fe274dc785bec36c07f3b0a9fb3077fea4272ea556 yes 63
+  events_000379_20261218T171740.csv normal_new 12494 b631e09289d3e4797e79171dcbff69eeb2ff038b710d257e87d25a2d7ce5e1bf yes 112
+  events_000380_20261218T171743.csv normal_new 4992 b8ed9d9b02056a18d31ffe00e2fd8b20eb57304487a3608d679e9859710d14d7 yes 44
+  events_000381_20261218T171746.csv normal_new 5235 d8ffc1394481c3cf556c6643c26f0a8f030374c32b971d4e00db4d7c32b9181b yes 45
+  events_000382_20261218T171749.csv normal_new 13007 c286720ae1d397b29819da6d2ccd6742b76a3b90a58624b87e5fda082349d2fb yes 117
+  events_000383_20261218T171752.csv normal_new 12068 3e137db25a68d4f7a87bd0c6c8c0a63159247f1c0c40e8825bf0e6a424dffc24 yes 108
+  events_000384_20261218T171755.csv normal_new 6225 8b777491d1a0a40055500953d1bf313467cee73817cca1b05760ead634cbe91b yes 55
+  events_000385_20261218T171758.csv normal_new 9354 94ad19c5cb76b7136266093884a62b5fdab3bef5c4f00115000518c599438041 yes 83
+  events_000386_20261218T171801.csv normal_new 5689 ee934f0dd8dc0e22a14eb046dafebf7f182ec89329514fdbc21c8c66e6732444 yes 51
+  events_000387_20261218T171804.csv normal_new 6638 5cacf84f22b4e32b0dc54bfa88c1a4a03f014975bc875066ce32ae95b01c7560 yes 59
+  events_000388_20261218T171807.csv normal_new 6675 2a70b88e2738ffc92efd995a3cbdf8447e9f56a09395f3d7a32aecbed8689c3e yes 60
+  events_000389_20261218T171810.csv normal_new 12310 3c8a14362c12755597f4b3aad7285dae7649eafdb45277b0d9a6a1e840aeae6d yes 109
+  events_000390_20261218T171813.csv normal_new 5469 1d30ebe0230385e11d32284710e49c09fa62aff06ec58aa4bed1015ced4da2a2 yes 49
+  events_000391_20261218T171816.csv normal_new 10964 77c19fc4febd2eb2eb4ecb0bd32353656540b1c5291cd85a2957421cce1911e4 yes 99
+  events_000392_20261218T171819.csv normal_new 7535 50194ea37f6a227a2a6e236d9d646b4f25a37cbf6e4e799526f2f03f9d9accea yes 67
+  events_000393_20261218T171822.csv normal_new 7400 9ebd69f91f96027f25bcf6f3dcd041d0dc05544c0b7940c93da972fd07d59fe2 yes 66
+  events_000394_20261218T171825.csv normal_new 6047 fd28bd581ddcc2936b697c1fbccea7bac2965fbb0e99a4b7bd7c2aa9fb8635c1 yes 54
+  events_000395_20261218T171829.csv normal_new 12750 62dfaea159dd8206325d74b901c79d59748b17195b1d4f91f3547b98f4dc1d84 yes 114
+  events_000396_20261218T171832.csv normal_new 12436 1a6faef23172659802f6e9f8a4e6fed9cd794e6f64f89de4c6199e8b3aa91562 yes 112
+  events_000397_20261218T171835.csv normal_new 9525 6849d922f7b9ced7462ff4a636d4cdbaf31ccd58de10325adaa6edd2fa1f0abb no 85
+  events_000398_20261218T171838.csv normal_new 12511 bc2da2bf730bb9b4850d74ec641d1fe972642492426baab3d1014d97ef0ad887 yes 113
+  events_000399_20261218T171841.csv normal_new 5237 e6cb307522d002283457f4895a11fc6d0c7d712aefc698b5bf5e168ef9952c2e yes 46
+  events_000400_20261218T171844.csv normal_new 10864 135ef9c179a907f12f6d5edc816d335fbe59e94beb178862f264d580b614fc2b yes 95
+  events_000401_20261218T171847.csv normal_new 11030 f8ca8bae889895ad21ca7ce3c2c57593887b326d7b70fedb65561bea662f0e30 yes 99
+  events_000402_20261218T171850.csv normal_new 8033 d300722b38b84d0adc3ca6652eda5815d7bbc30e23cdf0e78105c24ffc4fe401 yes 72
+  events_000403_20261218T171853.csv normal_new 5635 0ef98205dc9e190b851bbe82da23a3a796c877870bba2fb7175fed5165eed392 yes 50
+  events_000404_20261218T171856.csv normal_new 12644 a9cb636954581d93c44d0b9a56781e6646eaf76fb91977759d0bb98731295d0a yes 113
+  events_000405_20261218T171859.csv normal_new 9623 a796d348119f37aebb5260249db6fdd9672a4ee108746ca35002a13b287672fb yes 87
+  events_000406_20261218T171902.csv normal_new 6456 104afd6207d707424f16374f4066d8908afcd8f6571110d0933333145d1601a0 yes 57
+  events_000407_20261218T171905.csv normal_new 12866 3d39134f5588a593219d974e50d8f108646c9156ce140d3bde9d538579972299 yes 117
+  events_000408_20261218T171908.csv normal_new 6549 bbdf71e906e470df3f2a3d374b72265a9a88bb564803c888914115f5b27b1b48 yes 58
+  events_000409_20261218T171911.csv normal_new 5890 ef69e68556fc22c8fbff502695119e7af327eaafc4ed336e79944c2d6dc00613 yes 52
+  events_000410_20261218T171914.csv normal_new 5758 d62aac43033a820b382c1f34c6f9ff9ba398e984d7af5cc94ce4d8c8f89483ec yes 51
+  events_000411_20261218T171917.csv normal_new 10505 bf917b171d5a0af0b9143cbd3dea244016cd6d4a6daa4bce07ce789d3c82f3d9 yes 94
+  events_000412_20261218T171920.csv normal_new 6320 f3f32b47929ccf4aa30bf11dc21ea7138ae1d45039f32df89199949c332bf025 yes 57
+  events_000413_20261218T171923.csv normal_new 9856 c46c08d1ce6580be5bed567f9745bf349834e6abf3742b5ec202167b9ffe91c7 yes 88
+  events_000414_20261218T171926.csv normal_new 8219 6dd454fb92a60ca1878bfab3eb9303c962bbfaa9b1f612c136e4484c9dd6bf72 yes 73
+  events_000415_20261218T171929.csv normal_new 8381 9f6ad37fbed632b8a182eeee3dd62237f1d4c4f1f1df5b9e30e79162cd84b80e yes 75
+  events_000416_20261218T171932.csv normal_new 12667 f63814cc6175ebf3c10c9fa4ab331edd4222d412ee632926d36a0d16c9fb7641 yes 114
+  events_000417_20261218T171935.csv normal_new 8500 039a071a79887090ee3fcfac5d5126c7a42ab8372fc06e34b15f0ef1cb3f12d3 yes 76
+  events_000418_20261218T171938.csv normal_new 5223 47413995f464f6f28314b3435b18a89e99d32c005a586276f8dbd602ae31e539 yes 46
+  events_000419_20261218T171941.csv normal_new 13345 2ebb667be7e7590f536cdafab8c785a06bb12f97cb3be5c125145a19b2e7d244 yes 118
+  events_000420_20261218T171944.csv normal_new 5829 efae5da79b62e6f133a2e2a383d3acf0f5d6ad3df9771dc18919c1bd5cfaf6f6 yes 51
+  events_000421_20261218T171947.csv normal_new 5663 27eb5ce49784bc8f0cb6dc7ac55da3b362b2b259c9a06f5cad6eb8f7e1bb65f0 yes 51
+  events_000422_20261218T171950.csv normal_new 4582 d3e1ff0f3f48b3b1a2318368e13efef42a05a6a994e9686f5365d3905393069a yes 40
+  events_000423_20261218T171953.csv normal_new 12076 f91ccb0936fe9eaaeb5ac33ee7e02dbad79e121306ddcc200a6f2ada9860a1e8 yes 106
+  events_000424_20261218T171956.csv normal_new 9822 d096b09ed5c2324d9717127a4d0bd8543a09b99e881c920089dfb3c5198cef4d yes 88
+  events_000425_20261218T171959.csv normal_new 8778 6cca3be56cbfaedd1568eb60895966258cad6ba9cab0cb6d86f6e1187210e605 yes 78
+  events_000426_20261218T172002.csv normal_new 5722 693591a9298ec8e660bb2e807355f141622080d95a884fccc9c7dc98b9fe3dfe yes 50
+  events_000427_20261218T172005.csv normal_new 5773 117be010e6b94fac247cc7c903fa429d78d8bc239398c805d8ad3fa24265d091 yes 51
+  events_000428_20261218T172008.csv normal_new 5167 5cacccff4c8ccca9c37ed1059900c8f5dec7bb5922c8bc025eecd432725aafef yes 45
+  events_000429_20261218T172011.csv normal_new 9295 9bd8bc6ba5362e247a10f0a5a2b49077a9b0c4ce2db1c0c96f2635fed23c44c6 yes 84
+  events_000430_20261218T172014.csv normal_new 6247 715bba49da8d45f599275e3bed23e5a63744518450646a06fecb3ed9b37ec27f yes 55
+  events_000431_20261218T172017.csv normal_new 10499 2255c52bfd920443baede2eedf9e59577f29721bf5658b07dba606c71d4c7031 yes 94
+  events_000432_20261218T172020.csv normal_new 11170 80b689214ffca2d1ad12b39d87104339afb865a679e0a1b5a3484a2d30e3f57b yes 101
+  events_000433_20261218T172023.csv normal_new 13138 6506ba72374de2c4f26f1e0a995e5e4965f6d00523f90972934932b3b133eff1 yes 117
+  events_000434_20261218T172026.csv normal_new 9018 631f0ee52bacc50547f7ba820f10cf416253602f861bd92fbb47172cf5ab80f2 yes 81
+  events_000435_20261218T172029.csv normal_new 7196 ea4f2a06b0b4094bff1583ecf4cf35a26070414c05e24482322ece5674971737 yes 64
+  events_000436_20261218T172032.csv normal_new 7405 f920100f00b9e8042dedb9d4c20c0c12e47259717dc9c10d3b9d65d26b877137 yes 67
+  events_000437_20261218T172035.csv normal_new 13064 40c568b098e58ec5829e1193640e46d2afa2c62eceaca927c444f89dac601a80 yes 117
+  events_000438_20261218T172038.csv normal_new 11469 605ae118d8a1e122588d8a831c5acf118689d621feb3dfa1bbe7fc4109af064c no 105
+  events_000439_20261218T172041.csv normal_new 12539 9dd26438efba2d2ae204639b5cd1f65676c74abd099c32d245ef541504eb88e7 yes 114
+  events_000440_20261218T172044.csv normal_new 7544 9a1b6245425694b7c399941dc96c577fbaa5454dea39209b7b672d6b78f92d2d yes 66
+  events_000441_20261218T172047.csv normal_new 8224 ddc30410a95b325920603e0887735cebff07ee6d8a16f4f3d732d2a52aec64f6 yes 73
+  events_000442_20261218T172050.csv normal_new 8010 1dadc8148b67a8dc7ec458560898cbab36aad1157dc62550f12428ca478503fe yes 71
+  events_000443_20261218T172053.csv normal_new 12205 980e24969901a7f81e86739788d2b69fd33b48cbcf1c6667dce2743efcac524b yes 110
+  events_000444_20261218T172056.csv normal_new 5499 3bc480f3ad1c9eb399ba6d1103d269539043edb0e56fb776e20bca725a9e18f8 yes 49
+  events_000445_20261218T172059.csv normal_new 7146 c48de1d64c7ddfb1dc11ee0b981308b0640675de01f56841b2cc1d8ba66713b9 yes 63
+  events_000446_20261218T172102.csv normal_new 11392 4ba2c2ccc9dba70bfe12576f1874836be1ca0011d85218f3e7720d33216005da yes 102
+  events_000447_20261218T172105.csv normal_new 10163 0f7c407015e55bbe0b1f1fdb21163a95b1cc73eac9bea37d21963d6db112be89 yes 90
+  events_000448_20261218T172108.csv normal_new 11982 17f10f212160e4fae55a11f055cce46ee5bd1b2a95645060a1e00136f5b5a5b9 yes 110
+  events_000449_20261218T172111.csv normal_new 6488 c9309d2744dae57ceacd2c4ff4f1a0afb05c81975d21662478967962524229c6 yes 58
+  events_000450_20261218T172114.csv normal_new 11373 ac5e4d58a4c7bf0b1cf0a26093712c096fd591bc283b1f5d7d46c27c222946b3 yes 102
+  events_000451_20261218T172117.csv normal_new 5441 072f7953e8c29c8773feabfe651d82e2e2ee72a6d0b977e9e2d4a0394d05cc5f yes 49
+  events_000452_20261218T172120.csv normal_new 10200 a0e5595fbf15b76baa7cf5a2146da7f6377df07dc92e909e329e5b6d81526b96 yes 90
+  events_000453_20261218T172123.csv normal_new 8335 ddeb5219b286933d7f3914be14572441794f93245155bd9c95c7f56be7067acc yes 74
+  events_000454_20261218T172126.csv normal_new 7149 da1568d943ef4f52a8bd0b604f4feab3c668c72cef67d64001d27d48bae71443 yes 64
+  events_000455_20261218T172129.csv normal_new 10311 f98b3be14abcd53b44f403d3b2a3ade9291c005787038996223320e27da192ba yes 92
+  events_000456_20261218T172132.csv normal_new 12297 10adc2334598d1e1cf23eb074db31bc25298965461256fc1162ee9d635ada38c yes 110
+  events_000457_20261218T172135.csv normal_new 8993 3008b69dc9fc71d3dda9821d05c78e59172b77084ea6b2905602cc08500140d1 yes 81
+  events_000458_20261218T172138.csv normal_new 7225 66289e8fd903186f5f3646ac7e7c730c910cc3e6498a7bca41e905c930b5e3ff yes 64
+  events_000459_20261218T172141.csv normal_new 5473 f157e434b5ea8439d3c0cf7265f47ba173f5d70ac919563e988334f18ac9b4d1 yes 49
+  events_000460_20261218T172144.csv normal_new 6605 bc8f5fd9d89a561a1b5968b73882c9de8dd2642071aa02ba2b142d7865d338c4 yes 57
+  events_000461_20261218T172147.csv normal_new 5926 07ccaf89b9eb649d66b1fc6910aa8621378a7d30c4e59a536ddc4411fded696b yes 53
+  events_000462_20261218T172857.csv replay 9637 c2c28ffb4483a214712edb4d185417f64c465223a9eb1e557b83c43a126f05da yes 86
+  events_000463_20261218T172857.csv replay 8350 852d8ea761adc680aff277b74fba696a78606134b263c0ed4604e278154ca7fb yes 75
+  events_000464_20261218T172857.csv replay 5051 826ffe1c21a3d959d2fa1530ca463039b406798913657ece9d89e31438c401b3 yes 44
+  events_000465_20261218T172858.csv replay 5045 c6fdd8969ef1c42ffa6526d01126b4c7b57c2aa090a247f19036c7c3ded49858 yes 45
+  events_000466_20261218T172858.csv replay 12136 1809debbaa4276436118b912d12a045d27bfb9b8a78383cc3662fcd4782c3dfc yes 109
+  events_000467_20261218T172859.csv replay 9182 fec8831291b4bcd956781415901533fd537feaf7f157274b624e976892c52020 yes 81
+  events_000468_20261218T172859.csv replay 4693 e2118ca14344f9c0ab4032b33ca8df433ed01990d7322d7695c65ac53bba0e5d no 42
+  events_000469_20261218T172900.csv replay 8787 6022c8ff17fe46f184a5b13028165627cad084c2e5c89991c1158edda27a87d9 yes 79
+  events_000470_20261218T172900.csv replay 6494 1106387e7cbf7292cb2e29bdc2c2e0f977375df4a9e00a4df30049154b592b0c yes 58
+  events_000471_20261218T172900.csv replay 10175 7944d6302b7bcda32752bdc02231d2c7d52c25fb5d7726e4ded0d2c15acb378c yes 93
+  events_000472_20261218T172901.csv replay 11793 79865664e67067031f3e7fc547af77e79c23a5c9c24b676e19d3b927e9fee0da yes 107
+  events_000473_20261218T172901.csv replay 6937 5ae0e691a7c18669c36b32fd01efd3ac3a8d098a12e0b28d52deba0a19b526c5 yes 62
+  events_000474_20261218T172902.csv replay 12443 79641d26b3307be290d1cbdf1b8d6e137c940b67fec0a6e7ffafed81be381635 yes 112
+  events_000475_20261218T172902.csv replay 5993 5500f5a7c51c21672f48a2905fad97f79b8c17d5a03a870bc5a05e2c3a80d5e6 yes 54
+  events_000476_20261218T172903.csv replay 9820 a17f1dd8d23bf28dcaa2c10453ab3b9fc059e175f6395e15fb4ffa92eb44ef63 yes 88
+  events_000477_20261218T172903.csv replay 6163 6a3857d09fb53e9396c63af4c92a3325371021761f79631286cc6c3f9c067c34 yes 55
+  events_000478_20261218T172903.csv replay 5848 b942663e9ebdf1e59ecd65fe5dbfd8652cfdb66a6649f6705d3491f5c439ceba yes 51
+  events_000479_20261218T172904.csv replay 11702 86eb599de601175f8c4c0095fe504b77f00b53f30b4085a7ac3540af0fdb41a2 no 106
+  events_000480_20261218T172904.csv replay 6971 d0dc32da7fe493c7500a1735b98a72a08dbea6b371163c8e803f041b22b27176 yes 63
+  events_000481_20261218T172905.csv replay 6690 6b8f4e2bef39148cc37962669a707999eddcfc64525951f491c5583c3b6bdde5 yes 60
+  events_000482_20261218T172905.csv replay 10845 33623b4a0e6a47f768eb516aeeff7330cc1b939b7f783180b4de579a25f301fe yes 98
+  events_000483_20261218T172906.csv replay 11107 4fdd81af6c39d16bf32d54c037783a23191b98330eaef027813565fda5b22d98 yes 101
+  events_000484_20261218T172906.csv replay 11764 de988183c7a6da74d60544f1b7e1876e6c62ba6eff2547b667816968eda39e3c yes 107
+  events_000485_20261218T172906.csv replay 5523 0a4257a7d7fa09a0213ec82eea78dc8fec77d2c42eddca496f83d968f8427451 yes 49
+  events_000486_20261218T172907.csv replay 10993 f25976d80e5852d59f5ebdddcb47b279c1fa2d8fb5703efd499910df3504413c yes 99
+  events_000487_20261218T172907.csv replay 12872 c61786bbc03a5bb5cd43618904c9cb5e6304ef4f8cb2dea57c29d0bb1dfbf597 yes 116
+  events_000488_20261218T172908.csv replay 11943 f270ec54674f9a44ebfb466e38190e48dff16f9a787d8c6946f699a19dba674e yes 109
+  events_000489_20261218T172908.csv replay 8240 e31e9ca156038d9ac262dfdf7b2630575005a83978be34367ce670ebbc134131 yes 74
+  events_000490_20261218T172908.csv replay 8396 93678bd21f7dc9162d7dbf9633712210e4b2844d6ad9b9d9674b6525dcf4ebb6 yes 76
+  events_000491_20261218T172909.csv replay 9236 597b87e22d5fcd5f7b42da5ec3145f62a54ef44f19ee943fe17f0d4591304219 yes 82
+  events_000492_20261218T172909.csv replay 8781 eb84fd354cc8bbcec6717a115492ab69705dfe399e8fc8b691c5a8cef991b00f yes 79
+  events_000493_20261218T172910.csv replay 12353 3c1231b731a31b26f6d0701fdcb4fba70ca56a97a865c54c7cc8c37c6947dae9 yes 111
+  events_000494_20261218T172910.csv replay 12396 6bd4afb0b261e97f4d11f80d857b16f09182676ac7cca2754505275ed1c7a9d0 yes 111
+  events_000495_20261218T172911.csv replay 6738 e61761812249a206c307785c7f027b2f2228f59b5f37e20bb9720ba7f5c1ae29 yes 61
+  events_000496_20261218T172911.csv replay 10814 78051cfbe81e23d7acc1626d810d894373dbaf10aef263969957b76353842dec yes 97
+  events_000497_20261218T172911.csv replay 5853 df3d79eea05d298c181f2be49b4005472eeb43eec49e081747d89929de94dc0d yes 52
+  events_000498_20261218T172912.csv replay 10838 47d128edad0db9fd625e95eaa3e2ec623acd6d816bd2118c1790794bd71c76bd yes 98
+  events_000499_20261218T172912.csv replay 12389 7dc56aeb087b36fc0783f598aa5a8c5e75f4d54da5c914660a12c2bfaf0c74b7 yes 110
+  events_000500_20261218T172913.csv replay 7364 b8702c0600e3ad6dd588088cc2f97cb44c0efe04c5882c187c915fa2390f4fbf yes 66
+  events_000501_20261218T172913.csv replay 8422 d42f14dcf11ad31731c2c5cef72317bf64d541a5ca1f478cc39ea2c3d64195e5 yes 76
+  events_000502_20261218T172914.csv replay 7841 cd092dc97eeaa6a6b45661b247acf4d29a4e336975233c3820ec85a5dbf417fa yes 71
+  events_000503_20261218T172914.csv replay 6802 a27111fd0029aee29d2f5e6c3eaf82dcdf5aec863bb27d5c32bf3610b525a99d yes 61
+  events_000504_20261218T172914.csv replay 13151 8efdd6bfe7d659c7df5f319104916b7a700142e6609dda59154f92f05e69a366 yes 118
+  events_000505_20261218T172915.csv replay 8142 13ae40bf5f103313383da29bce16b8035513975c611fe1f837b439dcecf64ad8 yes 73
+  events_000506_20261218T172915.csv replay 9957 b2dc0c51cad01efdaa540c4ef1da259dcb6e681ed9967802b14d89ecc1178b16 yes 89
+  events_000507_20261218T172916.csv replay 6040 dc4fb2d1c8626f9010795aeecfcdefed4103624222f3f0999989e99533785537 yes 54
+  events_000508_20261218T172916.csv replay 6805 428d6ef9c86f01a8448a0392e68e68f028c40cd2ffbf31092c10f8eb36cd9904 yes 60
+  events_000509_20261218T172917.csv replay 6597 6f5579015c3f89fe7622a66e0aedcc824608e4c668add664797b6fe26c68b7ae yes 58
+  events_000510_20261218T172917.csv replay 5844 4ea9a67cd38f176af0942e01f7459d66afbd5f6ba0d6e632789de4e0f59c5d2d yes 52
+  events_000511_20261218T172918.csv replay 7688 93049ee61aeb74a64bc66d2a9a8138fab4aaff968ab840e199afa52daac02a2d yes 69
+  events_000512_20261218T172918.csv replay 7125 38393c3bd329fd61092ed87a372b599e9bce8ccaab4a6f5060c37ea4b0f3ef2c yes 63
+  events_000513_20261218T172918.csv replay 8001 01726e4cfd236cb56feb6686e176fe15a6926beaf790d9b5afcf70ef0570dbd0 yes 72
+  events_000514_20261218T172919.csv replay 8085 9497fb7bf075c8a82f66f1a8c0265be4a2927cfbbe7c31a87e2ff806376b80fc yes 73
+  events_000515_20261218T172919.csv replay 8768 7eb1d6eef97122d912ddf1a06b3b2a506dc0fb9e0d7feca59b8a804bc4b9939f yes 79
+  events_000516_20261218T172920.csv replay 8957 7afc312066fdc81503dbc170787e1be73c8a1166652a0e2cc9842dc730871298 yes 79
+  events_000517_20261218T172920.csv replay 8163 8d705c32daf89ba0788baead43be84e731ef4470217e1b2a7a3f1304451e0bd6 yes 74
+  events_000518_20261218T172921.csv replay 7609 3c2d7daf5f2546bba3300a05b63eb94b935a4db8c5ff2eea4a54bc845a641658 yes 68
+  events_000519_20261218T172921.csv replay 4723 e28ecc91ef04d5157c470bec07173c44a5905e27f9289793f5d7ad1b2efc155f yes 41
+  events_000520_20261218T172921.csv replay 12021 b60d1a4955b11de7240f26a0fa77d205317edfa0b416cab418ddf3afb6b195a4 yes 108
+  events_000521_20261218T172922.csv replay 13043 3e30c844e96d113c38f2dc466435d76c91cbbacc762de1a4355f39dbb98eefa0 yes 118
+  events_000522_20261218T172922.csv replay 5387 8cd3d2112a06b6e12407a3d7bebcdbe54181285b65e6b209bb12616e03a6ec0f yes 48
+  events_000523_20261218T172923.csv replay 9395 b64eee3d048b3c8558a5c6cfc76427b4f2047534187508f8018ea6f5e5f57e51 yes 84
+  events_000524_20261218T172923.csv replay 11268 eebb5a5436a5f769019e5f25b9e3140af9e1edf462108dd1b0788ceb03c31628 yes 102
+  events_000525_20261218T172924.csv replay 10873 18270ec8e7ab33ac5f3da747287494a4bbe5960ae45968782ced5ba2648942da yes 98
+  events_000526_20261218T172924.csv replay 5387 0d336721f042c2cdf9f327e55e3a59fc425fac700d29cd536b9f036dc655470d yes 48
+  events_000527_20261218T172924.csv replay 8971 f179d32a7d32c7c7b9e4c3797f2b554dd3609d1cd653b70428ff2f8566801cdd yes 79
+  events_000528_20261218T172925.csv replay 6566 f1340dc224860c791014baec09f971ecd263f011e598ab7320b220d4117def85 yes 59
+  events_000529_20261218T172925.csv replay 12430 4c5e52c78994e14c0d84ae4d1fd26632fcf63cc6b56b24ba2cb9c3784004e6ad yes 112
+  events_000530_20261218T172926.csv replay 6721 02fe352b3d867f99ece706a42206ee455150632d94a85492b69e7fa84c58dc1f yes 60
+  events_000531_20261218T172926.csv replay 10651 1d970f5409122df610a54e6ba25a2560b31aa0a394c8da7c36bc4d3526adea47 yes 97
+  events_000532_20261218T172927.csv replay 11269 865859ecc88cd77242a344c9e7e75896fe3defde7eda99ac86735ec8ba974bfa yes 99
+  events_000533_20261218T172927.csv replay 8299 c7e649fb98ee4b0ab72541957d3c3869754ee2c0e65b5b5a83d87e9e80495a9d yes 74
+  events_000534_20261218T172928.csv replay 12964 cf551d07d242c3c1648a5251c004f10dd600cd6cc921241645067e90e2f47ee1 yes 117
+  events_000535_20261218T172928.csv replay 8314 8feac633a24911a3354912cc68ea8c4586955e54228d5b6e6f21425423e3c5ab yes 74
+  events_000536_20261218T172928.csv replay 12600 35509abbde28c125abebdb253f315460ad33f419d0d4f26c0acb9af1c074b048 yes 113
+  events_000537_20261218T172929.csv replay 7000 9bf79dff6920a5b311f456a4831ac524747e538642b852e9cf23d7f2837ce7ec yes 62
+  events_000538_20261218T172929.csv replay 5786 7aebc10f01dae390ab0442e13ada9c5ca8729ef487fe81f7099e95cfc6aa9c44 yes 51
+  events_000539_20261218T172930.csv replay 5510 b9be6ed969905945faacb149411898d22f93fe562f08a4972a213cfb7c8fb3bf yes 49
+  events_000540_20261218T172930.csv replay 5335 a9f046841f74542587c9025228a9f4f8a0120c0a4e3059881199988ebf5f4478 yes 46
+  events_000541_20261218T172931.csv replay 5192 0405e6cde4ee0b1e5873d7f1e1fed555561ef4ad3a2a55baaede77b2b1ef90e8 yes 46
+  events_000542_20261218T172931.csv replay 10752 098289608c4ba01b508a99f6405e3d13cd4c07f5d7ac2d071b7bc1e4f1401c75 yes 96
+  events_000543_20261218T172931.csv replay 9606 6991b598579c54a60de8ddd60bc63ddb0551bf0c83fe2baa495c23f3a33189f0 yes 87
+  events_000544_20261218T172932.csv replay 12825 1e5470a274750c70471e6acfcb2497a3c6de63e87c0a3441b6af861d28fb69d9 yes 115
+  events_000545_20261218T172932.csv replay 6123 d398dd10f11bce8fbe7538ba896409e19b89ebf09ae2abaa36b7e550c4a9fd24 yes 53
+  events_000546_20261218T172933.csv replay 5072 47813e0a5a7861affea4422da62638db96c1ad42307f36cb8d94f2a821953637 yes 45
+  events_000547_20261218T172933.csv replay 5298 447b68d95ef75796496d13a401e2b0bca59472252486ed68b6ba0b80131151de yes 46
+  events_000548_20261218T172934.csv replay 13652 59766aa041636dfc12480c2bd9fe8ac2e9dc727315f48d461320637e97a78413 yes 122
+  events_000549_20261218T172934.csv replay 10929 4ced4e13993df10ce1a0a33775a10f83b15daa955aa8627a50703cbc4905b1c1 yes 98
+  events_000550_20261218T172934.csv replay 11273 80ce11d90dfc6aee6fd0f1f1cf8d50e465aea5c58daf848994480167ad52a55b yes 103
+  events_000551_20261218T172935.csv replay 5915 f4493e9ec55e8d98a8abc75382e5d0210fc4eedb4a9be7ceb61128a41e15ac8a yes 53
+  events_000552_20261218T172935.csv replay 11426 c16a7b309e6ed19abd4c408eb817012917ba200a8704f5a2cf2a8456ea0d4640 yes 102
+  events_000553_20261218T172936.csv replay 8247 bb7b27aa37793ccd25b4d0c6689690e671cf9b90a6c901ac2a5f639fba3197dd yes 73
+  events_000554_20261218T172936.csv replay 11881 8c3b5bfe08f5888b7b049860334ef742609a94c1921a96a53bc4735fd7248a59 yes 107
+  events_000555_20261218T172937.csv replay 7136 c20a3177d1a458941aeb5ebb5fc5e3ada3a5865aa35eeb8f9ba3f9c391ba49c5 yes 63
+  events_000556_20261218T172937.csv replay 12780 1d0fcbd9563bc1ce8c69329dc55f0491603b680dfc37ad30659f397225ea1999 yes 115
+  events_000557_20261218T172937.csv replay 11574 a6d8e8eacabc0cef6a8d54502a62990826a77988cf0cb0f9fb8c000273228b90 yes 103
+  events_000558_20261218T172938.csv replay 10303 57b4d8627548694f7902d7312c12ea5a2a029127da9fe5f3ad23be57f9e9c90b yes 92
+  events_000559_20261218T172938.csv replay 11704 0aeafe441f1cefd19717b31c3013e144bac706c747b42b4a2e952edf676ceb76 yes 107
+  events_000560_20261218T172939.csv replay 5751 cf9806abf34b22a8c343e4fde7d3c68e87f798134a1b3ef266abf09694edbd0f yes 51
+  events_000561_20261218T172939.csv replay 9979 d32809e5deacbec66594568bbd9408e9e5bb2cd72d830807a289ff909958e508 yes 89
+  events_000562_20261218T172940.csv replay 12934 7ec6d466431311be338dfa32eb08430b2482962658135817f9b5b9acd0975abf yes 117
+  events_000563_20261218T172940.csv replay 13441 ed8f6d236f12b8ff2fb3a85d33671d54208b94bf6a1bb2df227342bfa34dc9a0 yes 120
+  events_000564_20261218T172941.csv replay 8519 5c8054df177a6a9deb353ea94b2bcce452a7d26cee5ee9617dd86cec9e5e80e2 yes 76
+  events_000565_20261218T172941.csv replay 6200 d51a08dabe765a7a7b1dc0e6268c8bdf86b1bc95f8d30490eb00f5bbc49a3db8 yes 55
+  events_000566_20261218T172941.csv replay 7712 71c6f1aaeda79f078ee94dfc4062c8de7179267ee9b997de6043edb1c0bf6bfa yes 70
+  events_000567_20261218T172942.csv replay 9371 f235f865271bd5bd4085ccf01e3946bbd87a1d5cab41fdd19644be0a067f9433 yes 84
+  events_000568_20261218T172942.csv replay 6554 cda15f72ec2e22ea38944c47e27e90a15fa026134b064a60eaf33b4681327f60 yes 58
+  events_000569_20261218T172943.csv replay 9423 044d2b6906c97e0ca7c2b7643b0d1b6c3fc17bf57843e05845a9b0cb9b0d9486 yes 84
+  events_000570_20261218T172943.csv replay 7725 80381ef5863af5ca7f50b9fb48c0322c84d48f3a5f81ce26945c0025777c294f yes 69
+  events_000571_20261218T172944.csv replay 4935 92fc5da5e4e0b47a66462e497f9cde6b3d5dbae890643d68fc273220ae71d647 yes 43
+  events_000572_20261218T172944.csv replay 7677 46f9badd1fa796e0568179b451c7fe09f167bbe4fc7cfeb68252a9b6bc66ee0d yes 69
+  events_000573_20261218T172944.csv replay 11873 77a93b49fa29737896799d06d87176f744517cd8e3ba27f050b86f98548017cb yes 105
+  events_000574_20261218T172945.csv replay 10052 be4c7927556189538afcc433b7e2fcdcfe483344d97302018a080751d2096143 yes 88
+  events_000575_20261218T172945.csv replay 13203 f54a2b2351ac17753340006e650902f0b9e310a90e216a2575d6ae12207ca93d yes 119
+  events_000576_20261218T172946.csv replay 11100 ea2be33976ca6de8bb653699e1db73b2b8002f56d295114d0f46aa9f36bfb1b4 yes 100
+  events_000577_20261218T172946.csv replay 12389 8d051867447f88b0e56093c849807fb0c48db32d1bdbaeba0014bcce9d5bd31c yes 110
+  events_000578_20261218T172947.csv replay 11273 979072468d892e5a631190a4aff29350c1e935b9a0aadd95bed6e4205a1a08f0 yes 101
+  events_000579_20261218T172947.csv replay 7181 307186a5ca5d775c5b122df95073ee5a06a534b83d4eb9c059eda28e49a74d4e yes 65
+  events_000580_20261218T172947.csv replay 9890 385d6587877496fac77721be484c8c44c206728d09c91c4ff92fa81277a0b044 yes 88
+  events_000581_20261218T172948.csv replay 11946 846c7c494f4e27536a29a78878413b57f18b696facf133a49e829452396c3d17 yes 107
+  events_000582_20261218T172948.csv replay 4906 90482d9be093bd861b2fd641d32310dc9492cc72ccaa3f948ed97598be4431be yes 43
+  events_000583_20261218T172949.csv replay 6405 44d68d37c3b19defd5aba98d15dc42c18665c408af73b8df03c589380a12f802 yes 58
+  events_000584_20261218T172949.csv replay 10067 478078b38c7142b6ca0dbeed2e302a40d1c505dd275cace23373ac9576555a9d yes 90
+  events_000585_20261218T172950.csv replay 9040 02937cc01912dddf2296019a0ede5b3b56a0e0712aa3ca2bc064d16cd6f1d5c8 yes 81
+  events_000586_20261218T172950.csv replay 7551 fdd468ae9884ddf02c924dfbc4336483fec589d84225d92339f239f4641a79f7 yes 67
+  events_000587_20261218T172950.csv replay 12525 649e51e99664a7c4779b1709f696904a947a4a0568b60e016080d0a053c22e52 yes 114
+  events_000588_20261218T172951.csv replay 12561 b2333a76de34480d61d865631af33c4b6d20c37abdec7040efe7b3e5d70e8371 yes 112
+  events_000589_20261218T172951.csv replay 5561 a12decfbcec02afbf25497bbbe989377bb64eccdae1d6d0cfd04fbdca8f28e1e yes 50
+  events_000590_20261218T172952.csv replay 11457 7a33f4a4a7b9c3120dd8c3942350ff8a70795130bad056e8811995650fab4db3 yes 103
+  events_000591_20261218T172952.csv replay 11533 d760058ec4e0558404f8a7c3dd39227c85c8ac4c533d29bc9a065f865f81bc91 yes 102
+  events_000592_20261218T172953.csv replay 6142 4b43e3f9226521a818103abec63bbcb2615ac0e85ecf9a01eaaf980b44f67425 yes 54
+  events_000593_20261218T172953.csv replay 11305 341bd0a8d94ab1160763fc6ac217839462626b649e6b3761c96819552716be79 yes 103
+  events_000594_20261218T172954.csv replay 9818 618e718fda7ad19d813cf1c300198a2c79166e038c8e82b623a2dfa1f2aa8763 yes 89
+  events_000595_20261218T172954.csv replay 5218 a9f2878c4ae096f5d3b71964d7c729c50c96648fb1267cb8d09305c9e4b05e39 yes 46
+  events_000596_20261218T172954.csv replay 12832 00236b765254763c86b2d4573fd404f96201158388acbf3a661b83bc2dbdf486 yes 115
+  events_000597_20261218T172955.csv replay 10934 a0452181825811ea092e5325c6dd255509bb033abff7944b063ea765be25c71a yes 98
+  events_000598_20261218T172955.csv replay 7020 35e1ca8accd42cc5f81733a83017c34c45fa34dc7caf0cf630ee151147444d57 yes 62
+  events_000599_20261218T172956.csv replay 9642 c0a2a565af1d1d27a1a7aea1c29fe41fe5fe3b12fe319c1d170e397e7db894ad yes 85
+  events_000600_20261218T172956.csv replay 9728 73d86ab2f57a5f5f02b99e8520b3c6776d48be669cbf0d332db35797efbbdde7 yes 88
+  events_000601_20261218T172957.csv replay 6610 79ac072a831079b4303e5f995a914d6f7199a467686b7e3d9125597d053a0e25 yes 59
+  events_000602_20261218T172957.csv replay 6807 067a175ad769d9904400a76e2f239a1ace0adf8172cf45ffc7d3f553379d5546 yes 60
+  events_000603_20261218T172957.csv replay 9677 52236f9354b7480d1b34275b272bc878dee6799823d1f6f4081a61e6b946fa10 yes 86
+  events_000604_20261218T172958.csv replay 12437 0cd4d8b6c127290d7eb5d95e180351b014429b75598f6440d8f6c1ac6190f12e yes 112
+  events_000605_20261218T172958.csv replay 10512 2e380a74941793126da9e36da6249a8c17829198330f1d9834b93f552bd1fb07 yes 93
+  events_000606_20261218T172959.csv replay 9358 5903cb35e422bd2701afac9ec9106f6386b5ac45b3e5f483689a22aee19eb0b5 yes 83
+  events_000607_20261218T172959.csv replay 6871 1af6fa2c01df51a3934c15fe274dc785bec36c07f3b0a9fb3077fea4272ea556 yes 63
+  events_000608_20261218T173000.csv replay 12494 b631e09289d3e4797e79171dcbff69eeb2ff038b710d257e87d25a2d7ce5e1bf yes 112
+  events_000609_20261218T173000.csv replay 4992 b8ed9d9b02056a18d31ffe00e2fd8b20eb57304487a3608d679e9859710d14d7 yes 44
+  events_000610_20261218T173000.csv replay 5235 d8ffc1394481c3cf556c6643c26f0a8f030374c32b971d4e00db4d7c32b9181b yes 45
+  events_000611_20261218T173001.csv replay 13007 c286720ae1d397b29819da6d2ccd6742b76a3b90a58624b87e5fda082349d2fb yes 117
+  events_000612_20261218T173001.csv replay 12068 3e137db25a68d4f7a87bd0c6c8c0a63159247f1c0c40e8825bf0e6a424dffc24 yes 108
+  events_000613_20261218T173002.csv replay 6225 8b777491d1a0a40055500953d1bf313467cee73817cca1b05760ead634cbe91b yes 55
+  events_000614_20261218T173002.csv replay 9354 94ad19c5cb76b7136266093884a62b5fdab3bef5c4f00115000518c599438041 yes 83
+  events_000615_20261218T173003.csv replay 5689 ee934f0dd8dc0e22a14eb046dafebf7f182ec89329514fdbc21c8c66e6732444 yes 51
+  events_000616_20261218T173003.csv replay 6638 5cacf84f22b4e32b0dc54bfa88c1a4a03f014975bc875066ce32ae95b01c7560 yes 59
+  events_000617_20261218T173003.csv replay 6675 2a70b88e2738ffc92efd995a3cbdf8447e9f56a09395f3d7a32aecbed8689c3e yes 60
+  events_000618_20261218T173004.csv replay 12310 3c8a14362c12755597f4b3aad7285dae7649eafdb45277b0d9a6a1e840aeae6d yes 109
+  events_000619_20261218T173004.csv replay 5469 1d30ebe0230385e11d32284710e49c09fa62aff06ec58aa4bed1015ced4da2a2 yes 49
+  events_000620_20261218T173005.csv replay 10964 77c19fc4febd2eb2eb4ecb0bd32353656540b1c5291cd85a2957421cce1911e4 yes 99
+  events_000621_20261218T173005.csv replay 7535 50194ea37f6a227a2a6e236d9d646b4f25a37cbf6e4e799526f2f03f9d9accea yes 67
+  events_000622_20261218T173006.csv replay 7400 9ebd69f91f96027f25bcf6f3dcd041d0dc05544c0b7940c93da972fd07d59fe2 yes 66
+  events_000623_20261218T173006.csv replay 6047 fd28bd581ddcc2936b697c1fbccea7bac2965fbb0e99a4b7bd7c2aa9fb8635c1 yes 54
+  events_000624_20261218T173007.csv replay 12750 62dfaea159dd8206325d74b901c79d59748b17195b1d4f91f3547b98f4dc1d84 yes 114
+  events_000625_20261218T173007.csv replay 12436 1a6faef23172659802f6e9f8a4e6fed9cd794e6f64f89de4c6199e8b3aa91562 yes 112
+  events_000626_20261218T173007.csv replay 9525 6849d922f7b9ced7462ff4a636d4cdbaf31ccd58de10325adaa6edd2fa1f0abb no 85
+  events_000627_20261218T173008.csv replay 12511 bc2da2bf730bb9b4850d74ec641d1fe972642492426baab3d1014d97ef0ad887 yes 113
+  events_000628_20261218T173008.csv replay 5237 e6cb307522d002283457f4895a11fc6d0c7d712aefc698b5bf5e168ef9952c2e yes 46
+  events_000629_20261218T173009.csv replay 10864 135ef9c179a907f12f6d5edc816d335fbe59e94beb178862f264d580b614fc2b yes 95
+  events_000630_20261218T173009.csv replay 11030 f8ca8bae889895ad21ca7ce3c2c57593887b326d7b70fedb65561bea662f0e30 yes 99
+  events_000631_20261218T173010.csv replay 8033 d300722b38b84d0adc3ca6652eda5815d7bbc30e23cdf0e78105c24ffc4fe401 yes 72
+  events_000632_20261218T173010.csv replay 5635 0ef98205dc9e190b851bbe82da23a3a796c877870bba2fb7175fed5165eed392 yes 50
+  events_000633_20261218T173010.csv replay 12644 a9cb636954581d93c44d0b9a56781e6646eaf76fb91977759d0bb98731295d0a yes 113
+  events_000634_20261218T173011.csv replay 9623 a796d348119f37aebb5260249db6fdd9672a4ee108746ca35002a13b287672fb yes 87
+  events_000635_20261218T173011.csv replay 6456 104afd6207d707424f16374f4066d8908afcd8f6571110d0933333145d1601a0 yes 57
+  events_000636_20261218T173012.csv replay 12866 3d39134f5588a593219d974e50d8f108646c9156ce140d3bde9d538579972299 yes 117
+  events_000637_20261218T173012.csv replay 6549 bbdf71e906e470df3f2a3d374b72265a9a88bb564803c888914115f5b27b1b48 yes 58
+  events_000638_20261218T173013.csv replay 5890 ef69e68556fc22c8fbff502695119e7af327eaafc4ed336e79944c2d6dc00613 yes 52
+  events_000639_20261218T173013.csv replay 5758 d62aac43033a820b382c1f34c6f9ff9ba398e984d7af5cc94ce4d8c8f89483ec yes 51
+  events_000640_20261218T173013.csv replay 10505 bf917b171d5a0af0b9143cbd3dea244016cd6d4a6daa4bce07ce789d3c82f3d9 yes 94
+  events_000641_20261218T173014.csv replay 6320 f3f32b47929ccf4aa30bf11dc21ea7138ae1d45039f32df89199949c332bf025 yes 57
+  events_000642_20261218T173014.csv replay 9856 c46c08d1ce6580be5bed567f9745bf349834e6abf3742b5ec202167b9ffe91c7 yes 88
+  events_000643_20261218T173015.csv replay 8219 6dd454fb92a60ca1878bfab3eb9303c962bbfaa9b1f612c136e4484c9dd6bf72 yes 73
+  events_000644_20261218T173015.csv replay 8381 9f6ad37fbed632b8a182eeee3dd62237f1d4c4f1f1df5b9e30e79162cd84b80e yes 75
+  events_000645_20261218T173016.csv replay 12667 f63814cc6175ebf3c10c9fa4ab331edd4222d412ee632926d36a0d16c9fb7641 yes 114
+  events_000646_20261218T173016.csv replay 8500 039a071a79887090ee3fcfac5d5126c7a42ab8372fc06e34b15f0ef1cb3f12d3 yes 76
+  events_000647_20261218T173017.csv replay 5223 47413995f464f6f28314b3435b18a89e99d32c005a586276f8dbd602ae31e539 yes 46
+  events_000648_20261218T173017.csv replay 13345 2ebb667be7e7590f536cdafab8c785a06bb12f97cb3be5c125145a19b2e7d244 yes 118
+  events_000649_20261218T173017.csv replay 5829 efae5da79b62e6f133a2e2a383d3acf0f5d6ad3df9771dc18919c1bd5cfaf6f6 yes 51
+  events_000650_20261218T173018.csv replay 5663 27eb5ce49784bc8f0cb6dc7ac55da3b362b2b259c9a06f5cad6eb8f7e1bb65f0 yes 51
+  events_000651_20261218T173018.csv replay 4582 d3e1ff0f3f48b3b1a2318368e13efef42a05a6a994e9686f5365d3905393069a yes 40
+  events_000652_20261218T173019.csv replay 12076 f91ccb0936fe9eaaeb5ac33ee7e02dbad79e121306ddcc200a6f2ada9860a1e8 yes 106
+  events_000653_20261218T173019.csv replay 9822 d096b09ed5c2324d9717127a4d0bd8543a09b99e881c920089dfb3c5198cef4d yes 88
+  events_000654_20261218T173020.csv replay 8778 6cca3be56cbfaedd1568eb60895966258cad6ba9cab0cb6d86f6e1187210e605 yes 78
+  events_000655_20261218T173020.csv replay 5722 693591a9298ec8e660bb2e807355f141622080d95a884fccc9c7dc98b9fe3dfe yes 50
+  events_000656_20261218T173020.csv replay 5773 117be010e6b94fac247cc7c903fa429d78d8bc239398c805d8ad3fa24265d091 yes 51
+  events_000657_20261218T173021.csv replay 5167 5cacccff4c8ccca9c37ed1059900c8f5dec7bb5922c8bc025eecd432725aafef yes 45
+  events_000658_20261218T173021.csv replay 9295 9bd8bc6ba5362e247a10f0a5a2b49077a9b0c4ce2db1c0c96f2635fed23c44c6 yes 84
+  events_000659_20261218T173022.csv replay 6247 715bba49da8d45f599275e3bed23e5a63744518450646a06fecb3ed9b37ec27f yes 55
+  events_000660_20261218T173022.csv replay 10499 2255c52bfd920443baede2eedf9e59577f29721bf5658b07dba606c71d4c7031 yes 94
+  events_000661_20261218T173023.csv replay 11170 80b689214ffca2d1ad12b39d87104339afb865a679e0a1b5a3484a2d30e3f57b yes 101
+  events_000662_20261218T173023.csv replay 13138 6506ba72374de2c4f26f1e0a995e5e4965f6d00523f90972934932b3b133eff1 yes 117
+  events_000663_20261218T173023.csv replay 9018 631f0ee52bacc50547f7ba820f10cf416253602f861bd92fbb47172cf5ab80f2 yes 81
+  events_000664_20261218T173024.csv replay 7196 ea4f2a06b0b4094bff1583ecf4cf35a26070414c05e24482322ece5674971737 yes 64
+  events_000665_20261218T173024.csv replay 7405 f920100f00b9e8042dedb9d4c20c0c12e47259717dc9c10d3b9d65d26b877137 yes 67
+  events_000666_20261218T173025.csv replay 13064 40c568b098e58ec5829e1193640e46d2afa2c62eceaca927c444f89dac601a80 yes 117
+  events_000667_20261218T173025.csv replay 11469 605ae118d8a1e122588d8a831c5acf118689d621feb3dfa1bbe7fc4109af064c no 105
+  events_000668_20261218T173026.csv replay 12539 9dd26438efba2d2ae204639b5cd1f65676c74abd099c32d245ef541504eb88e7 yes 114
+  events_000669_20261218T173026.csv replay 7544 9a1b6245425694b7c399941dc96c577fbaa5454dea39209b7b672d6b78f92d2d yes 66
+  events_000670_20261218T173026.csv replay 8224 ddc30410a95b325920603e0887735cebff07ee6d8a16f4f3d732d2a52aec64f6 yes 73
+  events_000671_20261218T173027.csv replay 8010 1dadc8148b67a8dc7ec458560898cbab36aad1157dc62550f12428ca478503fe yes 71
+  events_000672_20261218T173027.csv replay 12205 980e24969901a7f81e86739788d2b69fd33b48cbcf1c6667dce2743efcac524b yes 110
+  events_000673_20261218T173028.csv replay 5499 3bc480f3ad1c9eb399ba6d1103d269539043edb0e56fb776e20bca725a9e18f8 yes 49
+  events_000674_20261218T173028.csv replay 7146 c48de1d64c7ddfb1dc11ee0b981308b0640675de01f56841b2cc1d8ba66713b9 yes 63
+  events_000675_20261218T173029.csv replay 11392 4ba2c2ccc9dba70bfe12576f1874836be1ca0011d85218f3e7720d33216005da yes 102
+  events_000676_20261218T173029.csv replay 10163 0f7c407015e55bbe0b1f1fdb21163a95b1cc73eac9bea37d21963d6db112be89 yes 90
+  events_000677_20261218T173030.csv replay 11982 17f10f212160e4fae55a11f055cce46ee5bd1b2a95645060a1e00136f5b5a5b9 yes 110
+  events_000678_20261218T173030.csv replay 6488 c9309d2744dae57ceacd2c4ff4f1a0afb05c81975d21662478967962524229c6 yes 58
+  events_000679_20261218T173030.csv replay 11373 ac5e4d58a4c7bf0b1cf0a26093712c096fd591bc283b1f5d7d46c27c222946b3 yes 102
+  events_000680_20261218T173031.csv replay 5441 072f7953e8c29c8773feabfe651d82e2e2ee72a6d0b977e9e2d4a0394d05cc5f yes 49
+  events_000681_20261218T173031.csv replay 10200 a0e5595fbf15b76baa7cf5a2146da7f6377df07dc92e909e329e5b6d81526b96 yes 90
+  events_000682_20261218T173032.csv replay 8335 ddeb5219b286933d7f3914be14572441794f93245155bd9c95c7f56be7067acc yes 74
+  events_000683_20261218T173032.csv replay 7149 da1568d943ef4f52a8bd0b604f4feab3c668c72cef67d64001d27d48bae71443 yes 64
+  events_000684_20261218T173033.csv replay 10311 f98b3be14abcd53b44f403d3b2a3ade9291c005787038996223320e27da192ba yes 92
+  events_000685_20261218T173033.csv replay 12297 10adc2334598d1e1cf23eb074db31bc25298965461256fc1162ee9d635ada38c yes 110
+  events_000686_20261218T173034.csv replay 8993 3008b69dc9fc71d3dda9821d05c78e59172b77084ea6b2905602cc08500140d1 yes 81
+  events_000687_20261218T173034.csv replay 7225 66289e8fd903186f5f3646ac7e7c730c910cc3e6498a7bca41e905c930b5e3ff yes 64
+  events_000688_20261218T173034.csv replay 5473 f157e434b5ea8439d3c0cf7265f47ba173f5d70ac919563e988334f18ac9b4d1 yes 49
+  events_000689_20261218T173035.csv replay 6605 bc8f5fd9d89a561a1b5968b73882c9de8dd2642071aa02ba2b142d7865d338c4 yes 57
+  events_000690_20261218T173035.csv replay 5926 07ccaf89b9eb649d66b1fc6910aa8621378a7d30c4e59a536ddc4411fded696b yes 53
+  total data records: 54536

@@ -51,6 +51,8 @@ def check_prices(rows: list[Row]) -> CheckResult:
     pesewa_rows = currencies[PESEWA_MARKER]
     unmarked_hundred = ratios[CEDI]["100 times usual"] + ratios[CEDI]["near 100 times, not exact"]
     not_number = sum(n for form, n in forms.items() if form != "number")
+    other_values = Counter(r.value("unit_price") for r in rows if r.value("unit_price") is not None
+                           and price_form(r.value("unit_price")) != "number")
     return CheckResult(
         "L9", "prices and currency",
         f"a {PESEWA_MARKER} row priced in pesewas is a defect to convert; the marker is reliable only if "
@@ -63,5 +65,6 @@ def check_prices(rows: list[Row]) -> CheckResult:
         DEFECT if pesewa_rows or not_number or ratios[CEDI]["other"] else CLEAN,
         [f"currency values: {dict(currencies.most_common())}",
          f"price forms: {dict(forms.most_common())}",
+         f"values written in a form other than a plain number: {dict(other_values.most_common())}",
          *(f"ratio to usual, {cur}: {dict(c.most_common())}" for cur, c in sorted(ratios.items()))],
     )

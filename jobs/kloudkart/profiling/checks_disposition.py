@@ -26,8 +26,10 @@ from kloudkart.profiling.normalise import (
 from kloudkart.report import DEFECT, CheckResult
 
 PESEWA_MARKER = "GHp"            # shown reliable by L9: GHp rows sit at exactly 100 times
-UNUSABLE_PRICE_FORMS = ("blank", "other")
-RECOVERABLE_PRICE_FORMS = ("currency prefix", "thousands comma")
+# A currency prefix or a thousands comma could be stripped, but L9 shows every such
+# value in this feed is the constant "GHS 240.00" or "1,240.00", matching no
+# product's price: they are placeholders, so they count as unusable, not fixable.
+UNUSABLE_PRICE_FORMS = ("blank", "other", "currency prefix", "thousands comma")
 
 
 class Context:
@@ -77,8 +79,6 @@ def fixes_needed(row: Row, ctx: Context) -> list[str]:
         fixes.append("event_time format")
     if row.value("currency") == PESEWA_MARKER:
         fixes.append("price in pesewas")
-    if _price_form(row) in RECOVERABLE_PRICE_FORMS:
-        fixes.append("price written with prefix or comma")
     category = row.value("category") or ""
     if category != ctx.canonical_category.get(category_key(category), category):
         fixes.append("category spelling")
@@ -100,7 +100,7 @@ CATEGORIES: list[tuple[str, Callable[[Row, Context], bool]]] = [
      lambda r, c: event_kind(r.value("event_type") or "") is None
      and (r.value("event_type") or "").strip().lower() != "checkout"),
     ("unusable: product_id outside the reference", lambda r, c: r.value("product_id") not in c.reference),
-    ("unusable: price blank or not a number",
+    ("unusable: price blank, a written null or a placeholder",
      lambda r, c: _price_form(r) in UNUSABLE_PRICE_FORMS or _is_text_null(_price_form(r))),
     ("unusable: purchase quantity not positive",
      lambda r, c: kind_of(r) == "purchase" and quantity_class(r.value("quantity")) != "positive"),
@@ -131,7 +131,7 @@ def check_first_problem(files: list[FeedFile]) -> CheckResult:
     """L20: rows by first problem, with purchases and purchase value per category."""
     ctx = Context(files)
     first, flagged, purchases, value = Counter(), Counter(), Counter(), Counter()
-    fix_kinds = Counter()
+    fix_kinds, fix_purchases, fix_value = Counter(), Counter(), Counter()
     for row in ctx.rows:
         hits = [name for name, rule in CATEGORIES if rule(row, ctx)]
         flagged.update(hits)
@@ -141,7 +141,12 @@ def check_first_problem(files: list[FeedFile]) -> CheckResult:
             purchases[chosen] += 1
             value[chosen] += purchase_value(row)
         if chosen.startswith("fixable"):
-            fix_kinds.update(fixes_needed(row, ctx))
+            fixes = fixes_needed(row, ctx)
+            fix_kinds.update(fixes)
+            if kind_of(row) == "purchase":
+                fix_purchases.update(fixes)
+                for fix in fixes:
+                    fix_value[fix] += purchase_value(row)
         ctx.seen_raw.add(tuple(row.fields))
         ctx.seen_normalised.add(identity(row))
         ctx.seen_ids.add(row.value("event_id"))
@@ -161,7 +166,9 @@ def check_first_problem(files: list[FeedFile]) -> CheckResult:
         taken = flagged[name] - first[name]
         notes.append(f"{position:>2}. {name} | {first[name]} | {purchases[name]} | {value[name]:.2f} "
                      f"| {flagged[name]} = {first[name]} + {taken}")
-    notes.append(f"fixes needed by fixable rows (a row may need several): {dict(fix_kinds.most_common())}")
+    notes.append("fixes needed by fixable rows (a row may need several) | rows | purchases | "
+                 "purchase value as written")
+    notes += [f"  {fix} | {n} | {fix_purchases[fix]} | {fix_value[fix]:.2f}" for fix, n in fix_kinds.most_common()]
     return CheckResult(
         "L20", "rows by first problem",
         "every data row in exactly one category, tried in the listed order; categories must "
