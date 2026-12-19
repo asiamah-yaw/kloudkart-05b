@@ -44,9 +44,10 @@ FILE_TIMES_SQL = """
 """
 BATCH_SUMMARY_SQL = "select count(*), max(lines_staged) from batch_log"
 
-# Inside the spark container: the limits as the job reports see them (jobs/kloudkart/report.py).
-LIMITS_PROBE = ("import sys; sys.path.insert(0, '/opt/kloudkart/jobs'); "
-                "from kloudkart.report import container_limits; print(container_limits())")
+# Inside the spark container, where jobs/ is mounted at CONTAINER_JOBS: the limits as the
+# job reports see them (jobs/kloudkart/report.py).
+CONTAINER_JOBS = "/opt/kloudkart/jobs"
+LIMITS_PROBE = "from kloudkart.report import container_limits; print(container_limits())"
 
 
 @dataclass
@@ -89,7 +90,8 @@ def run_tool(*args: str) -> str:
 
 def container_limits() -> str:
     """CPU and memory limits as the spark container itself reports them (cgroup v2 or v1)."""
-    return compose("exec", "-T", "spark", "python3", "-c", LIMITS_PROBE).stdout.decode().strip()
+    probe = compose("exec", "-T", "-e", f"PYTHONPATH={CONTAINER_JOBS}", "spark", "python3", "-c", LIMITS_PROBE)
+    return probe.stdout.decode().strip()
 
 
 def stop_job(run: str) -> None:
@@ -182,7 +184,8 @@ def main() -> int:
     if seconds:
         over = sum(s > FRESHNESS_TARGET_SECONDS for s in seconds)
         lines += [
-            f"landed-to-queryable seconds: median {nearest_rank(seconds, 50):.1f}, p95 {nearest_rank(seconds, 95):.1f}, "
+            f"landed-to-queryable seconds: median {nearest_rank(seconds, 50):.1f}, "
+            f"p95 {nearest_rank(seconds, 95):.1f}, "
             f"worst {seconds[-1]:.1f}",
             f"files over {FRESHNESS_TARGET_SECONDS} s: {over} of {len(seconds)}",
             f"freshness held for every file: {'YES' if not over and len(seconds) == len(landed) else 'NO'}",

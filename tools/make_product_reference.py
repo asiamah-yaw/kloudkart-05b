@@ -14,11 +14,8 @@ from __future__ import annotations
 
 import argparse
 import sys
-from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "jobs"))
-
+from stack import REPO  # also puts jobs/ on the path
 from kloudkart.pipeline_config import CATEGORY_NAMES  # noqa: E402
 from kloudkart.profiling.checks_price import usual_prices  # noqa: E402
 from kloudkart.profiling.checks_values import usual_categories  # noqa: E402

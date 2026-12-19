@@ -4,7 +4,9 @@ The generator copies about 2% of its files into place instead of renaming them
 (event_generator.py, shutil.copyfile), so a reader can list such a file while it
 is still being written. This tool forces that case and makes it last: it writes
 one file under its final name in two halves, GAP seconds apart, long enough for
-the job to start at least one batch in between. Then reconcile.py shows whether
+the job to poll the folder at least once in between. It checks the job was running
+through the gap and prints how many batches it committed then (0 with the settle
+rule, which waits for the file to stop changing). Then reconcile.py shows whether
 every line of the file reached the database. Run on the host, from the
 repository root, with the job already running on the run:
     python tools/run_all.py start --run halfw
