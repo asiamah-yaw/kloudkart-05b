@@ -1,0 +1,19 @@
+# report: load_r240_run1
+# started (UTC): 2026-12-19T15:14:45+00:00
+# command: python tools/load_test.py --rate 240 --minutes 3.0 --run-number 1
+# container limits (read inside spark): 2 CPUs, 4 GiB
+# run: load_r240_1; generator finished 2026-12-19T15:17:45+00:00, all files processed by 2026-12-19T15:18:04+00:00
+
+rate asked: 240 events/s
+rate achieved (generator's own figure): 240 events/s
+written by the generator: 539 files, 43240 rows
+files processed: 539 of 539; batches: 20; largest batch: 4576 lines
+landed-to-queryable seconds: median 13.6, p95 25.2, worst 32.9
+files over 30 s: 9 of 539
+freshness held for every file: NO
+
+generator output (last lines):
+  achieved 240 events/s against a target of 240, over 180.2s. Well short of the target means the generator itself is the bottleneck.
+  
+  539 file(s), 43240 row(s) written.
+  Row counts are per file as written. What reaches your tables is your problem to account for.
