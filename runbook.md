@@ -54,7 +54,7 @@ The freshness target is 30 seconds from a file landing to its rows being queryab
 
 What happened: the job was killed while writing a batch. That batch's transaction never committed, so none of its rows are in the tables. Spark recorded the batch as planned (in `checkpoints\main\spark\offsets\`) but not as finished (`checkpoints\main\spark\commits\`), so on restart it runs exactly the same files again as the same batch.
 
-1. `python tools\run_all.py status --run main`. Expect `state: STOPPED`, and `checkpoint: last batch planned N, last batch finished N-1 (one batch in flight or interrupted)`. Note N, and the `last batch in the database` number.
+1. `python tools\run_all.py status --run main`. If it prints `STOPPED:` with a reason instead of a state (for example after the Spark container itself was killed), run `docker compose up -d` and run `status` again. Expect `state: STOPPED`, and `checkpoint: last batch planned N, last batch finished N-1 (one batch in flight or interrupted)`. Note N, and the `last batch in the database` number.
 2. Write down what was in flight: the batch number N and whether it is in the database. If `last batch in the database` is N, the database committed it just before the job died, and the restart will skip it (it is already logged). If it is N-1, the batch rolled back and the restart will process it again.
 3. Do **not** touch `checkpoints\main\`. Do **not** delete anything.
 4. `python tools\run_all.py start --run main`. Wait for `DONE`.
