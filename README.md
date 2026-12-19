@@ -25,7 +25,7 @@ A Spark Structured Streaming job, and a plain-Python engine that shares its pars
 | 8. Improvement beyond the brief | [`improvement.md`](improvement.md), built as [`sql/005_cart_watch.sql`](sql/005_cart_watch.sql) |
 | Versions and course-bundle checksums | [`VERSIONS.md`](VERSIONS.md) |
 
-The stretch work (swapping the folder for a queue) was not done.
+The stretch work (swapping the folder for a queue) was not done: the brief makes it optional ("Not required to pass"). Whether Kloud Kart needs a queue at all is answered in [`client_memo.md`](client_memo.md) (recommendation 4) and in [`decisions/ADR-004-is-spark-justified.md`](decisions/ADR-004-is-spark-justified.md) ("What would make me revisit this").
 
 ## How the pieces fit
 
@@ -37,7 +37,7 @@ The stretch work (swapping the folder for a queue) was not done.
 
 ## Setup
 
-Needs Docker and Python 3 on the host, standard library only; every report here was made with host Python 3.15.2 (each report's header says so). The Spark container brings its own Python 3.10.12, Java 17 and Spark 4.1.3.
+Needs Docker and Python 3 on the host, standard library only (the packages the jobs use are pinned in [`requirements.txt`](requirements.txt) and installed by the course's `spark/Dockerfile`); every report here was made with host Python 3.15.2 (each report's header says so). The Spark container brings its own Python 3.10.12, Java 17 and Spark 4.1.3.
 
 1. Copy `.env.example` to `.env` and fill in your own values. `.env` is listed in `.gitignore` and is never committed; no password appears anywhere else.
 2. Start the stack: `docker compose up -d --build`. For the freshness alert, also `docker compose --profile alerts up -d` (inbox at http://localhost:8025).
@@ -47,12 +47,19 @@ Needs Docker and Python 3 on the host, standard library only; every report here 
 
 Every command runs from the repository root on the host. Commands that run a job in the Spark container go through `tools/save_report.py`, which saves what the job prints to `reports/<name>_run<N>.txt` with a header (command, time, container CPU and memory) and refuses to overwrite an earlier report.
 
+**1. Reference data for the diagnosis**, built once from the generator's first feeds (its outputs are committed, so a fresh clone can skip this):
+
+| Step | Command | Output |
+|---|---|---|
+| Profile the feed (diagnosis) | `python tools/save_report.py --name feed_profile --run <N> profile_feed.py --cohort <label>=<first>-<last>`, one `--cohort` per group of files. The profile behind `data_findings.md` was: `python tools/save_report.py --name feed_profile --run 6 profile_feed.py --cohort dev=2-61 --cohort normal_rerun=63-122 --cohort normal_new=123-461 --cohort replay=462-690` (its report header also records a `--note`) | `reports/feed_profile_run<N>.txt` |
+| Freeze the profiled feed | `python tools/snapshot_feed.py --profile reports/feed_profile_run2.txt --run 1` | `evidence/feed_snapshot_run1.zip` |
+| Derive the product reference | `python tools/make_product_reference.py --first 123 --last 461` (refuses to overwrite) | `sql/002_product_reference.sql` |
+
+**2. A normal run, in this order:**
+
 | Step | Command | Output |
 |---|---|---|
 | Check the Spark features the job relies on | `python tools/save_report.py --name smoke_stream_features --run 1 --runner spark-submit smoke_stream_features.py` | `reports/smoke_stream_features_run1.txt` |
-| Profile the feed (diagnosis) | `python tools/save_report.py --name feed_profile --run <N> profile_feed.py --cohort <label>=<first>-<last>` (the exact cohorts are in each report's header) | `reports/feed_profile_run<N>.txt` |
-| Freeze the profiled feed | `python tools/snapshot_feed.py --profile reports/feed_profile_run2.txt --run 1` | `evidence/feed_snapshot_run1.zip` |
-| Derive the product reference | `python tools/make_product_reference.py --first 123 --last 461` (refuses to overwrite) | `sql/002_product_reference.sql` |
 | Start the job on a run | `python tools/run_all.py start --run main` (applies every `sql/NNN_*.sql` in order, then starts the job) | `checkpoints/main/job.log` |
 | Feed it | `python event_generator.py --cohort cohort_1 --out landing/main --minutes 20` | `landing/main/` |
 | Re-upload an afternoon | `python event_generator.py --replay landing/main --out landing/main` | more files in `landing/main/` |
@@ -62,6 +69,13 @@ Every command runs from the repository root on the host. Commands that run a job
 | Prove a scoreboard | `python tools/save_report.py --name check_board_<run> --run <N> check_board.py --run <run> --table scoreboard_5min` | `reports/check_board_<run>_run<N>.txt` |
 | Latency for a window | `python tools/save_report.py --name latency_<run> --run <N> latency_report.py --run <run> --since <UTC> --until <UTC>` | `reports/latency_<run>_run<N>.txt` |
 | Alert evidence | `python tools/alert_evidence.py --run <run> --run-number <N>` | `reports/alert_<run>_run<N>.txt` |
+| Cart watch evidence | `python tools/cart_watch_evidence.py --run main --run-number <N>` | `reports/cart_watch_main_run<N>.txt` |
+| Stop the job | `python tools/run_all.py stop --run main` | stops after the current batch |
+
+**3. Tests and drills**, each on its own run (its own folder and schema), in any order after a normal run works:
+
+| Step | Command | Output |
+|---|---|---|
 | One load-test step | `python tools/load_test.py --rate <events per second> --minutes 3 --run-number <N> [--engine plain]` | `reports/load_r<rate>_run<N>.txt`, or `reports/plain_r<rate>_run<N>.txt` |
 | Copy a run's feed into a new run | `python tools/copy_feed.py --from-run drill --run <new run>` (file times kept) | `landing/<new run>/` |
 | Run the plain-Python engine instead of Spark | `python tools/run_all.py start --run <run> --engine plain` | `checkpoints/<run>/job.log` |
@@ -69,27 +83,34 @@ Every command runs from the repository root on the host. Commands that run a job
 | Header contract test | `python tools/plant_header_test.py --from-run drill --run <run> [--headerless]`, then start, reconcile and stop `<run>` | `reports/reconcile_<run>_run<N>.txt` |
 | Drill 1: kill the container mid-batch | with the job, `tools/freshness_watch.py` and the generator running: `python tools/kill_mid_batch.py --run <run> --after-batch 10`, then follow `runbook.md` section 5 | `checkpoints/<run>/kill.log`, `status.log` |
 | Half-written file test | create `landing/<run>`, start `<run>`, then `python tools/half_written_test.py --from-run drill --run <run>`, then reconcile and stop | `reports/reconcile_<run>_run<N>.txt` |
-| Cart watch evidence | `python tools/cart_watch_evidence.py --run main --run-number <N>` | `reports/cart_watch_main_run<N>.txt` |
-| Stop the job | `python tools/run_all.py stop --run main` | stops after the current batch |
 
 The runs behind the documents. Every figure was measured in the Spark container, pinned to 2 CPUs and 4 GiB; the plain engine runs in the same container.
 
 | Run | Engine and code | What it shows | Reports |
 |---|---|---|---|
-| `main` | Spark, before the settle rule | 20-minute feed, then a re-upload; restarted on the final code without reading anything again | `reconcile_main_run1` to `_run5` (run3 and run4: the restart failed at start, before any batch, while the settle rule was being built; data untouched), `check_board_main_run1`, `cart_watch_main_run1` |
-| `drill` | Spark, before the settle rule | Drill 1, first rehearsal | `reconcile_drill_run1` |
-| `drillw` | Spark, final code | Drill 1, second rehearsal: live feed, alert running | `reconcile_drillw_run1`, `alert_drillw_run1` |
-| `live` | Spark, before the settle rule | Latency and alert, first measurement | `latency_live_run1`, `alert_live_run1`, `reconcile_live_run1` |
-| `live2`, `liveplain` | Spark and plain, final code | Latency at normal pace, 15 minutes each | `latency_live2_run1`, `latency_liveplain_run1`, `reconcile_live2_run1`, `reconcile_liveplain_run1` |
-| `drill2` | Spark, before the settle rule | Drill 2 rehearsal | `reconcile_drill2_run1`, `check_board_drill2_run1` |
-| `hdrtest`, `hdrtest2` | Spark | Header contract test (F-09), with and without a header | `reconcile_hdrtest_run1`, `reconcile_hdrtest2_run2` (run1 not saved: it ran before the batch had committed) |
-| `plaindrill`, `plaindrill2`, `plaindrill3` | plain; plaindrill3 on the final code | The drill feed gives the same rows as Spark | `reconcile_plaindrill_run1`, `compare_drill_plaindrill_run1`, `compare_drill_plaindrill2_run1`, `compare_drill_plaindrill3_run1` |
-| `settledrill`, `settledrill2` | Spark with the settle rule | The settle rule changes nothing else; `settledrill` failed the comparison because the copy lost sub-second file times, fixed before `settledrill2` | `compare_drill_settledrill_run1` (FAIL), `compare_drill_settledrill2_run1`, `reconcile_settledrill2_run1`, `_run2` |
-| `halfw`, `halfwplain` | Spark and plain, before the settle rule | Half-written file test (F-12): rows lost | `reconcile_halfw_run2`, `reconcile_halfwplain_run1` (both FAIL); `reconcile_halfw_run1` covers 0 files: the job was started but the test was not run |
-| `halfws`, `halfwp`, `halfws2`, `halfwp2` | Spark and plain with the settle rule | The same test, passing; `halfws2` and `halfwp2` are on the final code | `reconcile_halfws_run1`, `reconcile_halfwp_run1`, `reconcile_halfws2_run1`, `reconcile_halfwp2_run1` |
-| `plainkill` | plain, final code | Killed mid-batch, restarted, nothing lost | `reconcile_plainkill_run1`, `compare_drill_plainkill_run1` |
-| `load_r<rate>_<n>` | Spark | One run per load-test step: run1 and `load_r160_run2` shared the container with an idle job; run2, run3 and `load_r400_run1` to `load_r640_run1` are before the settle rule; run4 is the final code | `load_r<rate>_run<n>` |
-| `plain_r<rate>_1` | plain, final code | One run per load-test step | `plain_r<rate>_run1` |
+| `main` | Spark, before the settle rule | 20-minute feed, then a re-upload; restarted on the final code without reading anything again | **`reconcile_main_run1`**, **`_run2`**, `_run3`, `_run4` (note 1), **`_run5`**, **`check_board_main_run1`**, **`cart_watch_main_run1`** |
+| `drill` | Spark, before the settle rule | Drill 1 rehearsal without the alert | **`reconcile_drill_run1`** |
+| `drillw` | Spark, final code | Drill 1 with the alert running, during a live feed (`postmortem.md`) | **`reconcile_drillw_run1`**, **`alert_drillw_run1`** |
+| `live` | Spark, before the settle rule | Latency and alert, first measurement | **`latency_live_run1`**, **`alert_live_run1`**, **`reconcile_live_run1`** |
+| `live2`, `liveplain` | Spark and plain, final code | Latency at normal pace, 15 minutes each | `latency_live2_run1`, **`latency_live2_run2`**, **`latency_liveplain_run1`**, **`reconcile_live2_run1`**, **`reconcile_liveplain_run1`** |
+| `drill2` | Spark, before the settle rule | Drill 2 rehearsal | **`reconcile_drill2_run1`**, **`check_board_drill2_run1`** |
+| `hdrtest`, `hdrtest2` | Spark | Header contract test (F-09), with and without a header | **`reconcile_hdrtest_run1`**, **`reconcile_hdrtest2_run2`** (note 2) |
+| `plaindrill`, `plaindrill2`, `plaindrill3` | plain; plaindrill3 on the final code | The drill feed gives the same rows as Spark | `reconcile_plaindrill_run1`, `compare_drill_plaindrill_run1`, `compare_drill_plaindrill2_run1`, **`compare_drill_plaindrill3_run1`** |
+| `settledrill`, `settledrill2` | Spark with the settle rule | The settle rule changes nothing else | `compare_drill_settledrill_run1` (FAIL, note 3), **`compare_drill_settledrill2_run1`**, `reconcile_settledrill2_run1`, `_run2` |
+| `halfw`, `halfwplain` | Spark and plain, before the settle rule | Half-written file test (F-12): rows lost | `reconcile_halfw_run1` (note 4), **`reconcile_halfw_run2`**, **`reconcile_halfwplain_run1`** (both FAIL, as expected before the rule) |
+| `halfws`, `halfwp`, `halfws2`, `halfwp2` | Spark and plain with the settle rule; `halfws2` and `halfwp2` on the final code | The same test, passing | `reconcile_halfws_run1`, `reconcile_halfwp_run1`, **`reconcile_halfws2_run1`**, **`reconcile_halfwp2_run1`** |
+| `plainkill` | plain, final code | Killed mid-batch, restarted, nothing lost | **`reconcile_plainkill_run1`**, **`compare_drill_plainkill_run1`** |
+| `load_r<rate>_<n>` | Spark | One run per load-test step | **`load_r<rate>_run4`** (final code); earlier runs in note 5, `load_r25_run5` in note 6 |
+| `plain_r<rate>_1` | plain, final code | One run per load-test step | **`plain_r<rate>_run1`** |
+
+Reports in **bold** are the current evidence: the ones the documents cite. The others are kept because reports are never deleted.
+
+1. `reconcile_main_run3` and `_run4`: the restart failed at start, before any batch, while the settle rule was being built; the data was untouched.
+2. `reconcile_hdrtest2_run1` was not saved: it ran before the batch had committed.
+3. `settledrill` failed the comparison because the copy lost sub-second file times; fixed before `settledrill2`.
+4. `reconcile_halfw_run1` covers 0 files: the job was started but the test was not run.
+5. Spark load test, earlier runs: run1 and `load_r160_run2` shared the container with an idle job; run2, run3 and `load_r400_run1` to `load_r640_run1` are before the settle rule. `decisions/ADR-004-is-spark-justified.md` explains why only run4 is used.
+6. `load_r25_run5` repeats the 25 events/s step on the final code, to show the report's current format (drain status, whether the generator kept up). Its figures are within the run-to-run spread; the ADR keeps run4.
 
 Job logs for these runs are in `reports/logs/job_<run>.log`. The feed profiles behind `data_findings.md` are `reports/feed_profile_dev_run1.txt` (the 3-minute development run alone) and `reports/feed_profile_run1.txt` to `_run6.txt`; each names its cohorts in its header.
 

@@ -21,13 +21,15 @@ import argparse
 import shutil
 import sys
 
-from stack import REPO
-
-sys.path.insert(0, str(REPO / "jobs"))
+from stack import REPO  # also puts jobs/ on the path
 from kloudkart.feed_contract import EXPECTED_COLUMNS, is_header_line  # noqa: E402
 
 LANDING = REPO / "landing"
-PLANTED_NAME = "events_000900_20261219T235959.csv"             # sequence numbers no generator run reached
+# Fixed names, on purpose: the same planted files in every test run, so the reports of
+# different runs name the same files. Sequence numbers 900 and 901 are past any number a
+# generator run reached. The time in the name is never read as a time: the job takes a
+# file's landing time from the file itself, so the test does not depend on today's date.
+PLANTED_NAME = "events_000900_20261219T235959.csv"
 PLANTED_HEADERLESS_NAME = "events_000901_20261219T235959.csv"
 SWAPPED = (EXPECTED_COLUMNS.index("event_time"), EXPECTED_COLUMNS.index("session_id"))
 

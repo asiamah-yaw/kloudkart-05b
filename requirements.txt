@@ -1,0 +1,18 @@
+# Python packages this repository's code needs, pinned exactly.
+# Versions read with "pip show" inside the spark container on 2026-12-19; see also VERSIONS.md.
+#
+# Host (tools/ and event_generator.py, Python 3.15.2): no package needed.
+#   They use the standard library only. kafka-python is needed only for the
+#   generator's --sink kafka option (the stretch work, not done here).
+#
+# Spark container (the jobs, Python 3.10.12): spark/Dockerfile, a course file kept
+# unchanged, already installs these; nothing needs installing by hand.
+#   pyspark 4.1.3 is not a pip package there: spark-submit loads it from Spark's
+#   own install in the base image apache/spark:4.1.3-scala2.13-java17-python3-ubuntu.
+
+# Direct dependency: the plain engine and the Spark job's batch writer use it.
+psycopg[binary]==3.3.6
+
+# Transitive dependencies, pulled in by psycopg[binary].
+psycopg-binary==3.3.6
+typing_extensions==4.16.0

@@ -14,6 +14,10 @@ from pathlib import Path
 
 CGROUP_CPU_MAX = Path("/sys/fs/cgroup/cpu.max")        # cgroup v2: "<quota> <period>" or "max <period>"
 CGROUP_MEMORY_MAX = Path("/sys/fs/cgroup/memory.max")  # cgroup v2: bytes, or "max"
+CGROUP_V1_CPU_QUOTA = Path("/sys/fs/cgroup/cpu/cpu.cfs_quota_us")     # cgroup v1: microseconds, -1 = no limit
+CGROUP_V1_CPU_PERIOD = Path("/sys/fs/cgroup/cpu/cpu.cfs_period_us")   # cgroup v1: microseconds
+CGROUP_V1_MEMORY = Path("/sys/fs/cgroup/memory/memory.limit_in_bytes")  # cgroup v1: bytes
+CGROUP_V1_NO_MEMORY_LIMIT = 2 ** 62    # cgroup v1 reports "no limit" as a value near the largest 64-bit number
 BYTES_PER_GIB = 1024 ** 3
 
 # The only verdicts a check may give, defined once.
@@ -49,25 +53,40 @@ class CheckResult:
 
 
 def _cpu_limit() -> str:
-    """CPUs allowed by the container's cgroup, as text."""
+    """CPUs allowed by the container's cgroup (v2, else v1), as text."""
     try:
         quota, period = CGROUP_CPU_MAX.read_text().split()
     except (OSError, ValueError):
-        return f"not found ({CGROUP_CPU_MAX} unreadable)"
+        try:
+            quota, period = CGROUP_V1_CPU_QUOTA.read_text().strip(), CGROUP_V1_CPU_PERIOD.read_text().strip()
+        except OSError:
+            return f"not found (neither {CGROUP_CPU_MAX} nor {CGROUP_V1_CPU_QUOTA} is readable)"
+        if quota == "-1":
+            return "no limit set"
     if quota == "max":
         return "no limit set"
     return f"{int(quota) / int(period):g} CPUs"
 
 
 def _memory_limit() -> str:
-    """Memory allowed by the container's cgroup, as text in GiB."""
+    """Memory allowed by the container's cgroup (v2, else v1), as text in GiB."""
     try:
         raw = CGROUP_MEMORY_MAX.read_text().strip()
     except OSError:
-        return f"not found ({CGROUP_MEMORY_MAX} unreadable)"
+        try:
+            raw = CGROUP_V1_MEMORY.read_text().strip()
+        except OSError:
+            return f"not found (neither {CGROUP_MEMORY_MAX} nor {CGROUP_V1_MEMORY} is readable)"
+        if int(raw) >= CGROUP_V1_NO_MEMORY_LIMIT:
+            return "no limit set"
     if raw == "max":
         return "no limit set"
     return f"{int(raw) / BYTES_PER_GIB:g} GiB"
+
+
+def container_limits() -> str:
+    """CPU and memory limits on one line, for example "2 CPUs, 4 GiB"."""
+    return f"{_cpu_limit()}, {_memory_limit()}"
 
 
 def environment_lines() -> list[str]:

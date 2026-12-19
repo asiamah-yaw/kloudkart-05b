@@ -21,13 +21,18 @@ import os
 import sys
 import time
 
-from stack import REPO, job_processes  # also puts jobs/ on the path
+from stack import REPO, job_processes, psql_rows  # also puts jobs/ on the path
 from kloudkart.pipeline_config import SETTLE_SECONDS, TRIGGER_SECONDS  # noqa: E402
 
 LANDING = REPO / "landing"
 # Longer than one trigger, so the job polls at least once while the file is half
 # written; shorter than SETTLE_SECONDS, the longest pause the settle rule covers.
 GAP_SECONDS = (TRIGGER_SECONDS + SETTLE_SECONDS) / 2
+
+
+def committed_batches(run: str) -> int:
+    """How many batches the job has committed for the run so far."""
+    return int(psql_rows(f"kk_{run}", "select count(*) from batch_log")[0][0])
 
 
 def write_part(path, lines: list[str]) -> None:
@@ -61,13 +66,22 @@ def main() -> int:
         print(f"STOPPED: {path} already exists")
         return 1
     half = len(lines) // 2
+    batches_before = committed_batches(args.run)
     write_part(path, lines[:half])
     first_at = dt.datetime.now(dt.timezone.utc)
     print(f"{first_at:%H:%M:%S} wrote lines 1 to {half} of {len(lines)} to {name}")
     time.sleep(GAP_SECONDS)
+    # The gap only tests something if the job was running through it.
+    if not job_processes(args.run):
+        print(f"STOPPED: the job for run {args.run} stopped during the gap; the test proves nothing")
+        return 1
+    batches_during_gap = committed_batches(args.run) - batches_before
     write_part(path, lines[half:])
     print(f"{dt.datetime.now(dt.timezone.utc):%H:%M:%S} wrote lines {half + 1} to {len(lines)} "
           f"({GAP_SECONDS} s later); the file is now complete")
+    print(f"job running through the gap: yes; batches committed during the gap: {batches_during_gap} "
+          f"(with the settle rule 0 is expected, because the job waits for the file to stop changing; "
+          f"without it, 1 or more means the job read the half-written file)")
     print(f"file: {name}, {len(lines)} lines, a copy of {files[0].name}")
     print("next: wait 30 s, then run reconcile for this run")
     print("DONE")
