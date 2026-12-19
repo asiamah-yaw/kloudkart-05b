@@ -17,7 +17,8 @@ For the teammate on call. You do not need to know the code. Every command runs i
 | To | Run | You should see |
 |---|---|---|
 | Start the stack (once after a reboot) | `docker compose up -d` | `db` Healthy, `spark` Running |
-| Start the job | `python tools\run_all.py start --run main` | two `clock:` lines under 1 s, one `applied sql/...` line per SQL file, `job started`, `DONE` |
+| Start the job | `python tools\run_all.py start --run main` | two `clock:` lines under 1 s, one `applied sql/<file>` line per SQL file, `job started`, `DONE` |
+| Start the freshness alert (after starting the job) | `docker compose --profile alerts up -d`, then, in a second window that you leave open, `python tools\freshness_watch.py --run main` | one line per check every 15 s; alerts arrive at http://localhost:8025 |
 | Check the job | `python tools\run_all.py status --run main` | `state: HEALTHY`, `DONE` |
 | Stop the job cleanly | `python tools\run_all.py stop --run main` | `job for run main stopped after its current batch`, `DONE` |
 | Prove the numbers | `python tools\save_report.py --name reconcile_main --run <next number> reconcile.py --run main` | `ALL PASSED` in `reports\reconcile_main_run<N>.txt` |
@@ -35,7 +36,7 @@ Read `status`:
 | `state: HEALTHY` | The job is running and no landed file has waited more than 60 s | Nothing |
 | `state: STUCK` | The job is running but a landed file has waited more than 60 s | Section 4 |
 | `state: STOPPED (no job process)` | The job is not running | Section 5 (drill 1) |
-| `STOPPED: ... failed` | Docker or the database is not answering | `docker compose up -d`, then `status` again |
+| `STOPPED:` followed by a reason | Docker or the database is not answering, or a check failed | `docker compose up -d`, then `status` again |
 
 Two other lines help: `worst landed-to-queryable` (the slowest file in the last 5 minutes, target 30 s) and `checkpoint: last batch planned N, last batch finished M`. Planned and finished differ only while a batch is running, or after the job died during one.
 
@@ -51,7 +52,7 @@ The freshness target is 30 seconds from a file landing to its rows being queryab
 
 ## 5. Drill 1: the job died mid-batch
 
-What happened: the job was killed while writing a batch. That batch's transaction never committed, so none of its rows are in the tables. Spark recorded the batch as planned (in `checkpoints\main\spark\offsets\`) but not as finished (`...\commits\`), so on restart it runs exactly the same files again as the same batch.
+What happened: the job was killed while writing a batch. That batch's transaction never committed, so none of its rows are in the tables. Spark recorded the batch as planned (in `checkpoints\main\spark\offsets\`) but not as finished (`checkpoints\main\spark\commits\`), so on restart it runs exactly the same files again as the same batch.
 
 1. `python tools\run_all.py status --run main`. Expect `state: STOPPED`, and `checkpoint: last batch planned N, last batch finished N-1 (one batch in flight or interrupted)`. Note N, and the `last batch in the database` number.
 2. Write down what was in flight: the batch number N and whether it is in the database. If `last batch in the database` is N, the database committed it just before the job died, and the restart will skip it (it is already logged). If it is N-1, the batch rolled back and the restart will process it again.

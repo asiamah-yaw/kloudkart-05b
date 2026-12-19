@@ -38,26 +38,28 @@ Kloud Kart does not have big data. At 26.3 events per second, one ordinary proce
 
 ### Alternative A: a script that polls the folder every minute
 
-Rejected by the brief's own target. A file that lands just after a poll waits up to 60 seconds before it is even read, so the 30-second freshness bar fails at any volume, including today's.
+- **How it would work:** a scheduled script wakes every 60 seconds, reads any new files and loads them.
+- **Why it is attractive:** it is the simplest design anyone on the team could maintain, and it is what a developer proposed.
+- **Why rejected:** it fails the brief's own target at any volume. A file that lands just after a poll waits up to 60 seconds before it is even read, against a 30-second bar.
 
 ### Alternative B: a plain script that polls every few seconds and reuses the same SQL
 
-This is the fair rival. It would list the folder every 5 seconds, parse new files in Python, `COPY` them into the same staging table and call the same `process_batch` function in one transaction. Duplicate safety and the scoreboard would be unchanged, because they live in PostgreSQL.
-
-- **At today's volume (26.3/s):** about 130 rows per 5 seconds. **Estimate, not measured:** the database steps already take about 0.02 s per batch of this size, so a script would keep up easily.
-- **At tripling plus a flash sale (about 158/s):** about 790 rows per 5 seconds. **Estimate, not measured:** still likely within one Python process. We did not build or load-test it; that would have taken about two hours.
-- **What it would need that Spark gives us for free:** its own record of which files were processed, kept in the same transaction as the rows; a safe restart after being killed mid-batch; and its own handling of half-written files. Each is small, but each is new code that would have to be proven again, including in drill 1.
+- **How it would work:** one Python process lists the folder every 5 seconds, parses new files, copies them into the same staging table and calls the same `process_batch` function in one transaction. Duplicate safety and the scoreboard would be unchanged, because they live in PostgreSQL.
+- **Why it is attractive:** at today's 26.3 events per second it handles about 130 rows per 5 seconds, and at tripling plus a flash sale (about 158 per second) about 790. **Estimate, not measured:** the database steps take about 0.02 s per batch at today's size (`reports/latency_live_run1.txt`), so one process would very likely keep up at both volumes, with no Java runtime and no 4 GiB container. This is the fair rival, and for a new build at this volume it would be the simpler choice.
+- **Why rejected:** not because it would be too slow, but because it would be new code five weeks before the sale. It would need its own record of which files were processed, kept in the same transaction as the rows; a safe restart after being killed mid-batch; and its own handling of half-written files. Spark already does all three, and they are proven (`reports/reconcile_drill_run1.txt`, `reports/reconcile_main_run2.txt`). We did not build or load-test this script; that would have taken about two hours.
 
 ### Alternative C: a message queue (Kafka) instead of the folder
 
-Not needed at this volume. The folder meets every target, and a queue adds a broker to run and watch. Whether to swap is a separate decision, not made here.
+- **How it would work:** the web team publishes each event to a topic, and the job reads the topic instead of the folder.
+- **Why it is attractive:** a queue holds events in order, and it is the usual path for much larger volumes.
+- **Why rejected:** not needed at this volume. The folder meets every target, and a queue adds a broker to run and watch. Whether to swap is a separate decision, not made here.
 
 ## Consequences
 
-- **What Spark buys here:** file discovery and a checkpoint that remembers which files belong to each batch, so a killed job replays exactly the batch it lost (`reports/reconcile_drill_run1.txt`). The same job can read a Kafka topic with a small change, which matters to Nana's fear of rework.
-- **What Spark costs here:** a 4 GiB container and a Java runtime for a job a small script could do; about 0.6 s of Spark overhead per batch; and a tool a future maintainer must know. It costs no licence or cloud money.
-- **When the answer flips.** On this machine size the pipeline holds up to 200 events per second, about 7.6 times today's rate (200 / 26.3). Below that, the choice is about maintenance, and a plain script would be the simpler choice for a new build. Above it, a single machine stops being enough, and Spark earns its place, because it spreads the same job over more CPUs or machines without a rewrite. The plain script's own ceiling is not measured.
-- **If this decision is wrong:** keeping Spark costs some memory and some complexity, not money or correctness. Replacing it now would cost a rebuild and a re-run of every proof before the sale.
+- **What this buys:** file discovery and a checkpoint that remembers which files belong to each batch, so a killed job replays exactly the batch it lost (`reports/reconcile_drill_run1.txt`). The same job can read a Kafka topic with a small change, which matters to Nana's fear of rework. And a measured ceiling: 200 events per second on 2 CPUs and 4 GiB, about 7.6 times today's rate (200 / 26.3).
+- **What this costs:** a 4 GiB container and a Java runtime for a job a small script could do; about 0.6 s of Spark work per batch (`reports/latency_live_run1.txt`); and a tool a future maintainer must know. It costs no licence or cloud money.
+- **What it costs the client if I am wrong:** keeping Spark costs some memory and some complexity, not money or correctness. Replacing it now would cost a rebuild and a re-run of every proof before the sale.
+- **What would make me revisit this:** the volume at which the answer flips. Below 200 events per second on this machine size, the choice is about maintenance, and a plain script would be the simpler choice for a new build. Above it, one machine of this size stops being enough. Spark then earns its place, because it spreads the same job over more CPUs or machines without a rewrite. The plain script's own ceiling is not measured. A sustained feed past about 150 events per second (three quarters of the last rate that held) is the point to plan more CPUs.
 
 ## What this survives
 
