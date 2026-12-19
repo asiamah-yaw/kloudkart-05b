@@ -4,6 +4,12 @@
 - **Date:** 2026-12-19
 - **Decision owner:** Yaw Omari Asiamah
 
+## Assumptions
+
+- **Event times that can be read are taken as true.** Lateness is the file's landing time minus the event time. Rows whose event time cannot be read are set aside, not counted late.
+- **The simulator's lateness stands for production's.** The 1,200 s threshold comes from the 20-minute profile group; real production files were not available (`client_memo.md`, "What I could not stand behind").
+- **Clocks agree.** `tools/run_all.py start` refuses to start if a container's clock is more than 1 second off the host's.
+
 ## Context
 
 Events arrive late: median 13 s, 99th percentile 960 s without the whole-hour rows, and 108 rows between 2 and 30 hours late in the 20-minute profile group (data_findings.md F-11, `reports/feed_profile_run6.txt` L7 and L18). A day's purchases must match Finance exactly, so a late purchase must still be counted. The scoreboard must stay readable during a promotion.

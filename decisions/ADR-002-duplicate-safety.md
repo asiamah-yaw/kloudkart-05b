@@ -4,6 +4,12 @@
 - **Date:** 2026-12-19
 - **Decision owner:** Yaw Omari Asiamah
 
+## Assumptions
+
+- **Same id and same content means the same event.** Two rows with the same event_id and the same normalised content are treated as one event, sent twice.
+- **Normalisation covers the variants seen in the feed.** The spellings and formats normalised are those found in `data_findings.md`. A copy that differs in a way not seen there would be stored as a second event.
+- **Only the pipeline writes the scoreboard.** It is changed only by `process_batch` and the triggers in `sql/`; nobody edits it by hand.
+
 ## Context
 
 Double counting scares Nana more than slowness. The feed re-sends whole files byte for byte (data_findings.md F-01), repeats rows inside files (F-05), repeats rows with only their spelling changed, and relabels copied rows with an event_id that belonged to an earlier, different event (F-06). The brief asks for a plain yes or no, with a reason, for raw events and scoreboard counts alike.

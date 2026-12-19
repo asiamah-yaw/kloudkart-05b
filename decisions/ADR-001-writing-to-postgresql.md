@@ -4,6 +4,13 @@
 - **Date:** 2026-12-19
 - **Decision owner:** Yaw Omari Asiamah
 
+## Assumptions
+
+- **PostgreSQL stays the analytics database**, as the brief fixes.
+- **One writer per run.** `tools/run_all.py start` refuses to start a second job on a run that already has one, so no two transactions write the same run's batches at once.
+- **Spark replays an interrupted batch with the same batch number and the same files.** This is how Spark's file source works, and the drill 1 run showed it (`postmortem.md`). The plain engine instead re-reads every file not yet in `batch_files` (`runbook.md`, section 9).
+- **A batch fits in one transaction.** The largest batch measured, a 120-file backlog of 9,501 lines, committed in one transaction (`reports/logs/job_drill.log`, `reports/reconcile_drill_run1.txt`).
+
 ## Context
 
 PostgreSQL is the analytics database and is not changing. Nana needs numbers that match Finance exactly, and the job must survive being killed in the middle of a write (drill 1). Spark's file source replays an interrupted micro-batch with the same batch number and the same files after a restart, so the write must give the same result whether a batch arrives once or twice, and must never leave half a batch visible.

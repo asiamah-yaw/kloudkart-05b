@@ -21,7 +21,7 @@ The shopper feed is messier than it looks, and three problems alone would have m
 
 **Re-upload risk: no, a re-sent afternoon cannot inflate your numbers**, neither the totals nor the scoreboard. Every event is stored once under a fingerprint of its contents, and the scoreboard only counts an event when it is first stored. Every figure here comes from a test run on 19 December.
 
-**Do you have big data, and is a big-data engine worth it? No, and no.** Today's feed brings about 26 events a second; tripling plus a flash sale is about 158. I built the job twice, with a big-data engine and as a plain program, and tested both on the same share of a laptop (2 processor cores, 4 GiB memory). Both store exactly the same numbers and survive a crash. The big-data engine kept up to 240 events a second; the plain program to 2,400, about 90 times today, and faster at every step (`decisions/ADR-004-is-spark-justified.md`). I recommend the plain program, keeping the big-data engine in reserve for outgrowing one machine.
+**Do you have big data, and is a big-data engine worth it? No, and no.** Today's feed brings about 26 events a second; tripling plus a flash sale is about 158. I built the job twice, with a big-data engine and as a plain program, and tested both on the same share of a laptop (2 processor cores, 4 GiB memory). Both store exactly the same numbers and survive a crash. The big-data engine kept up to 240 events a second; the plain program to 2,400, about 90 times today, and faster at every step (`reports/load_r240_run4.txt`, `reports/plain_r2400_run1.txt`). I recommend the plain program, keeping the big-data engine in reserve for outgrowing one machine.
 
 ## What I recommend
 

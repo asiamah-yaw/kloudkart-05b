@@ -4,6 +4,13 @@
 - **Date:** 2026-12-19
 - **Decision owner:** Yaw Omari Asiamah
 
+## Assumptions
+
+- **Finance's figure is quantity times price in cedis, per purchase.** A fault in any other column does not change it.
+- **The product list is right.** Each product's usual category and price come from the feed itself (`sql/002_product_reference.sql`), because no catalogue exists.
+- **A price in pesewas is exactly 100 times its cedi price** (F-02), so dividing by 100 restores it.
+- **The simulator's faults stand for production's.** All counts come from the 20-minute profile group `normal_new`.
+
 ## Context
 
 The diagnosis (`data_findings.md`) found rows that are wrong in one column but usable for something. For each, the pipeline must either keep the row, repair it, or set it aside with a reason. The scoreboard counts views and cart adds by event; Finance's figure needs each purchase's quantity and price. Counts below are from the 20-minute profile group `normal_new` (`reports/feed_profile_run6.txt`), as quoted in `data_findings.md`.

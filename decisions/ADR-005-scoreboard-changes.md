@@ -4,6 +4,12 @@
 - **Date:** 2026-12-19
 - **Decision owner:** Yaw Omari Asiamah
 
+## Assumptions
+
+- **`raw_events` holds every event of the day once** (ADR-002), so any scoreboard's history can be rebuilt from it.
+- **The change uses columns already stored.** `raw_events` keeps every column of the feed that passes the checks, including device and city. A change that needed a field not stored would need the feed read again.
+- **The job may stop for the change.** Files keep landing during the stop and are counted after it; in the rehearsal the stop lasted from 16:23:19 to 16:25:34.
+
 ## Context
 
 Drill 2: Nana asks for a change to how the scoreboard is aggregated, the exact change given on the day. The brief describes it as a change to the query's state, so the job cannot simply restart from its existing checkpoint. Whatever the change, three things must be decided: what happens to the old checkpoint, how the new scoreboard gets correct history for the day so far, and how the switch-over is proven to count nothing twice and skip nothing.
