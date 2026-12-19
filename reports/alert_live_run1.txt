@@ -1,0 +1,32 @@
+# report: alert_live_run1
+# written (UTC): 2026-12-19T14:22:48+00:00
+# command: python tools/alert_evidence.py --run live --run-number 1
+# source: checkpoints/live/freshness.log and Mailpit's inbox
+
+checks: 88, first 2026-12-19T13:59:48+00:00, last 2026-12-19T14:22:43+00:00
+checks above 30 s: 15; emails sent by the watcher: 2
+
+checks that sent an email:
+  2026-12-19T14:14:00+00:00  FIRING  oldest waiting 58.7 s, worst committed 0.0 s, files waiting 20
+  2026-12-19T14:17:57+00:00  CLEARED  oldest waiting 6.5 s, worst committed 12.2 s, files waiting 3
+
+checks above the threshold:
+  2026-12-19T14:13:44+00:00  oldest waiting 42.9 s, worst committed 0.0 s
+  2026-12-19T14:14:00+00:00  oldest waiting 58.7 s, worst committed 0.0 s
+  2026-12-19T14:14:16+00:00  oldest waiting 74.5 s, worst committed 0.0 s
+  2026-12-19T14:14:31+00:00  oldest waiting 90.1 s, worst committed 0.0 s
+  2026-12-19T14:14:47+00:00  oldest waiting 105.7 s, worst committed 0.0 s
+  2026-12-19T14:15:03+00:00  oldest waiting 121.3 s, worst committed 0.0 s
+  2026-12-19T14:15:18+00:00  oldest waiting 136.9 s, worst committed 0.0 s
+  2026-12-19T14:15:34+00:00  oldest waiting 152.5 s, worst committed 0.0 s
+  2026-12-19T14:15:49+00:00  oldest waiting 168.2 s, worst committed 0.0 s
+  2026-12-19T14:16:05+00:00  oldest waiting 183.8 s, worst committed 0.0 s
+  2026-12-19T14:16:21+00:00  oldest waiting 199.6 s, worst committed 0.0 s
+  2026-12-19T14:16:37+00:00  oldest waiting 215.7 s, worst committed 0.0 s
+  2026-12-19T14:16:53+00:00  oldest waiting 225.9 s, worst committed 231.5 s
+  2026-12-19T14:17:09+00:00  oldest waiting 13.0 s, worst committed 241.4 s
+  2026-12-19T14:17:25+00:00  oldest waiting 7.8 s, worst committed 241.4 s
+
+Mailpit inbox (2 messages, newest first):
+  2026-12-19T14:17:57.89Z  [Kloud Kart] Freshness CLEARED: run live, data 12 s old
+  2026-12-19T14:14:01.219Z  [Kloud Kart] Freshness FIRING: run live, data 59 s old
