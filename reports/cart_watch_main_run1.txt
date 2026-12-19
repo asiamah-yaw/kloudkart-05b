@@ -1,0 +1,27 @@
+# report: cart_watch_main_run1
+# written (UTC): 2026-12-19T16:41:31+00:00
+# command: python tools/cart_watch_evidence.py --run main --run-number 1
+# source: sql/005_cart_watch.sql; no timings in this report
+
+PASS  planted test: every window labelled as the rule says (14 windows, schema kk_cart_watch_test, dropped afterwards)
+  10:00  carts  200  purchases  42  conversion  21.0%  previous hour     -%  no baseline yet
+  10:05  carts  200  purchases  42  conversion  21.0%  previous hour  21.0%  no baseline yet
+  10:10  carts  200  purchases  42  conversion  21.0%  previous hour  21.0%  normal
+  10:15  carts  200  purchases  42  conversion  21.0%  previous hour  21.0%  normal
+  10:20  carts  200  purchases  42  conversion  21.0%  previous hour  21.0%  normal
+  10:25  carts  200  purchases  42  conversion  21.0%  previous hour  21.0%  normal
+  10:30  carts  200  purchases  42  conversion  21.0%  previous hour  21.0%  normal
+  10:35  carts  200  purchases  42  conversion  21.0%  previous hour  21.0%  normal
+  10:40  carts  200  purchases  42  conversion  21.0%  previous hour  21.0%  normal
+  10:45  carts  200  purchases  42  conversion  21.0%  previous hour  21.0%  normal
+  10:50  carts  200  purchases  42  conversion  21.0%  previous hour  21.0%  normal
+  10:55  carts  200  purchases  42  conversion  21.0%  previous hour  21.0%  normal
+  11:00  carts  220  purchases  12  conversion   5.5%  previous hour  21.0%  CARTS NOT CHECKING OUT
+  11:05  carts   60  purchases   2  conversion   3.3%  previous hour  19.6%  too few cart adds to judge
+
+real run main: windows from 2026-12-18 06:30:00+00 to 2026-12-19 12:50:00+00
+windows with cart adds: 53; cart adds per window: min 1, median 5, max 310
+labels: no baseline yet 136, normal 9
+windows flagged CARTS NOT CHECKING OUT: 0
+
+ALL PASSED
