@@ -1,0 +1,20 @@
+# report: check_board_drill2_run1
+# started (UTC): 2026-12-19T16:29:30+00:00
+# command: docker compose exec -T -e PYTHONIOENCODING=utf-8 spark python3 /opt/kloudkart/jobs/check_board.py --run drill2 --table scoreboard_5min
+# exit code: 0
+# host python: 3.15.2
+# container cpu limit: 2 CPUs
+# container memory limit: 4 GiB
+# container python: 3.10.12
+# run: drill2; schema: kk_drill2; table: scoreboard_5min; compared with: scoreboard_5min_expected
+# columns compared: window_start, category, views, cart_adds, purchases, purchase_value, late_events
+
+PASS  scoreboard_5min = scoreboard_5min_expected, row by row  (69 rows in the table, 69 expected; 0 only in the table, 0 only expected)
+
+TOTALS
+  views: table 10376, expected 10376
+  cart_adds: table 1593, expected 1593
+  purchases: table 352, expected 352
+  purchase_value: table 824774.44, expected 824774.44
+
+ALL PASSED

@@ -1,0 +1,26 @@
+# report: reconcile_drill2_run1
+# started (UTC): 2026-12-19T16:33:36+00:00
+# command: docker compose exec -T -e PYTHONIOENCODING=utf-8 spark python3 /opt/kloudkart/jobs/reconcile.py --run drill2
+# exit code: 0
+# host python: 3.15.2
+# container cpu limit: 2 CPUs
+# container memory limit: 4 GiB
+# container python: 3.10.12
+# run: drill2; schema: kk_drill2; landing: /opt/kloudkart/landing/drill2
+# batches: 57; last committed: 2026-12-19 16:27:50.782436+00:00
+
+PASS  every file processed  (160 files, 0 not processed)
+PASS  data lines per file: database = file  (0 files differ)
+PASS  data lines in the feed = data lines processed  (12607 in files, 12607 processed)
+PASS  processed = inserted + duplicates + set aside + set aside again  (12607 = 12321 + 90 + 196 + 0)
+PASS  scoreboard = raw events, per minute and category  (0 cells differ)
+PASS  no event stored twice  (12321 rows, 12321 keys, 12321 (event_id, content) pairs)
+
+TOTALS
+  feed files: 160; data lines: 12607
+  events stored by kind: {'cart': 1593, 'purchase': 352, 'view': 10376}
+  purchase value, GHS: 824774.44
+  scoreboard: views 10376, cart adds 1593, purchases 352, purchase value GHS 824774.44
+  set aside by reason: {'unknown_product': 82, 'relabelled_copy': 41, 'bad_event_time': 36, 'malformed_row': 30, 'purchase_price_unusable': 3, 'purchase_quantity_invalid': 2, 'event_id_conflict': 2}
+
+ALL PASSED
