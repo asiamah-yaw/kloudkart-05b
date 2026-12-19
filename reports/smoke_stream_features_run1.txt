@@ -1,0 +1,20 @@
+# report: smoke_stream_features_run1
+# started (UTC): 2026-12-19T12:10:44+00:00
+# command: docker compose exec -T -e PYTHONIOENCODING=utf-8 spark spark-submit /opt/kloudkart/jobs/smoke_stream_features.py
+# exit code: 0
+# host python: 3.15.2
+# container cpu limit: 2 CPUs
+# container memory limit: 4 GiB
+# container python: 3.10.12
+# work folder: /opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050
+
+PASS  text source reads the bind mount  (4 lines)
+PASS  hidden '.' and '_' files skipped  (['events_000001_20261219T100000.csv'])
+PASS  no carriage return in a value
+PASS  file modification time present and recent  ([datetime.datetime(2026, 12, 19, 12, 10, 50, 412000)])
+PASS  split outside quotes: 12, 12, 3 columns  ([12, 12, 3])
+PASS  quoted price kept whole  ("1,240.00")
+PASS  time forms: valid parse, invalid give null  ({'2026-12-19 10:00:00': True, '2026-12-19T10:00:01+00:00': True, '1797616800000': True, '19/12/2026 10:00': True, '0000-00-00 00:00:00': False, '2026-13-45 99:99:99': False, 'not_a_date': False, '': False})
+PASS  JDBC write to PostgreSQL, read back with psycopg  (3 rows)
+
+ALL PASSED

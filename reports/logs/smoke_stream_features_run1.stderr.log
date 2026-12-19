@@ -1,0 +1,262 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/19 12:10:50 INFO SparkContext: Running Spark version 4.1.3
+26/12/19 12:10:50 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/19 12:10:50 INFO SparkContext: Java version 17.0.19+10
+26/12/19 12:10:50 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/19 12:10:50 INFO ResourceUtils: ==============================================================
+26/12/19 12:10:50 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/19 12:10:50 INFO ResourceUtils: ==============================================================
+26/12/19 12:10:50 INFO SparkContext: Submitted application: smoke_stream_features
+26/12/19 12:10:50 INFO SecurityManager: Changing view acls to: spark
+26/12/19 12:10:50 INFO SecurityManager: Changing modify acls to: spark
+26/12/19 12:10:50 INFO SecurityManager: Changing view acls groups to: spark
+26/12/19 12:10:50 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/19 12:10:50 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/19 12:10:51 INFO Utils: Successfully started service 'sparkDriver' on port 45729.
+26/12/19 12:10:51 INFO SparkEnv: Registering MapOutputTracker
+26/12/19 12:10:51 INFO SparkEnv: Registering BlockManagerMaster
+26/12/19 12:10:51 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/19 12:10:51 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/19 12:10:51 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/19 12:10:51 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-0dcee757-ffb1-4584-9ce2-2caffbee5935
+26/12/19 12:10:51 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/19 12:10:51 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/19 12:10:51 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/19 12:10:52 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/19 12:10:52 INFO ResourceProfile: Limiting resource is cpu
+26/12/19 12:10:52 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/19 12:10:52 INFO SecurityManager: Changing view acls to: spark
+26/12/19 12:10:52 INFO SecurityManager: Changing modify acls to: spark
+26/12/19 12:10:52 INFO SecurityManager: Changing view acls groups to: spark
+26/12/19 12:10:52 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/19 12:10:52 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/19 12:10:52 INFO Executor: Starting executor ID driver on host 75180004290d
+26/12/19 12:10:52 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/19 12:10:52 INFO Executor: Java version 17.0.19+10
+26/12/19 12:10:52 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/19 12:10:52 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@3424743f for default.
+26/12/19 12:10:52 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 38539.
+26/12/19 12:10:52 INFO NettyBlockTransferService: Server created on 75180004290d:38539
+26/12/19 12:10:52 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/19 12:10:52 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 75180004290d, 38539, None)
+26/12/19 12:10:52 INFO BlockManagerMasterEndpoint: Registering block manager 75180004290d:38539 with 1048.8 MiB RAM, BlockManagerId(driver, 75180004290d, 38539, None)
+26/12/19 12:10:52 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 75180004290d, 38539, None)
+26/12/19 12:10:52 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 75180004290d, 38539, None)
+26/12/19 12:10:57 INFO SharedState: Setting hive.metastore.warehouse.dir ('null') to the value of spark.sql.warehouse.dir.
+26/12/19 12:10:57 INFO SharedState: Warehouse path is 'file:/opt/kloudkart/spark-warehouse'.
+26/12/19 12:10:58 INFO InMemoryFileIndex: It took 87 ms to list leaf files for 1 paths.
+26/12/19 12:10:59 INFO StateStoreCoordinatorRef: Registered StateStoreCoordinator endpoint
+26/12/19 12:10:59 INFO ResolveWriteToStream: Checkpoint root /opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint resolved to file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint.
+26/12/19 12:10:59 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/19 12:10:59 INFO CheckpointFileManager: Writing atomically to file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/metadata using temp file file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/.metadata.b6c3973c-e45b-41c5-a489-9b40ba4ff9da.tmp
+26/12/19 12:10:59 INFO CheckpointFileManager: Renamed temp file file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/.metadata.b6c3973c-e45b-41c5-a489-9b40ba4ff9da.tmp to file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/metadata
+26/12/19 12:10:59 INFO MicroBatchExecution: Starting [id = fa6fe59d-4a4c-4768-a849-366e2c084058, runId = 88378bb4-c275-4cea-b3f0-ff9a2915e4cf]. Use file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint to store the query checkpoint.
+26/12/19 12:10:59 INFO FileStreamSourceLog: Set the compact interval to 10 [defaultCompactInterval: 10]
+26/12/19 12:10:59 INFO FileStreamSourceLog: BatchIds found from listing: 
+26/12/19 12:10:59 INFO FileStreamSourceLog: BatchIds found from listing: 
+26/12/19 12:10:59 INFO FileStreamSource: maxFilesPerBatch = None, maxBytesPerBatch = None, maxFileAgeMs = 604800000
+26/12/19 12:10:59 INFO MicroBatchExecution: Using Source [FileStreamSource[file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/input]] from DataSourceV1 named 'FileSource[/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/input]' [DataSource(org.apache.spark.sql.classic.SparkSession@6ceb40a3,text,List(),None,List(),None,Map(path -> /opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/input),None)]
+26/12/19 12:11:00 INFO InMemoryFileIndex: It took 47 ms to list leaf files for 1 paths.
+26/12/19 12:11:00 INFO MicroBatchExecution: Finish initializing with logical plan:
+~WriteToMicroBatchDataSourceV1 ForeachBatchSink, fa6fe59d-4a4c-4768-a849-366e2c084058, [checkpointLocation=/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint], Append
++- ~Project [value#0, _metadata#3.file_name AS file_name#1, _metadata#3.file_modification_time AS landed_at#2]
+   +- ~StreamingExecutionRelation FileStreamSource[file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/input], [value#0, _metadata#3]
+
+26/12/19 12:11:00 INFO OffsetSeqLog: BatchIds found from listing: 
+26/12/19 12:11:00 INFO CommitLog: BatchIds found from listing: 
+26/12/19 12:11:00 INFO OffsetSeqLog: BatchIds found from listing: 
+26/12/19 12:11:00 INFO OffsetSeqLog: BatchIds found from listing: 
+26/12/19 12:11:00 INFO MicroBatchExecution: Starting new streaming query.
+26/12/19 12:11:00 INFO MicroBatchExecution: Stream started from {}
+26/12/19 12:11:00 INFO CheckpointFileManager: Writing atomically to file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/sources/0/0 using temp file file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/sources/0/.0.353a6977-f710-4033-b4fd-7ed4c5edbd93.tmp
+26/12/19 12:11:00 INFO CheckpointFileManager: Renamed temp file file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/sources/0/.0.353a6977-f710-4033-b4fd-7ed4c5edbd93.tmp to file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/sources/0/0
+26/12/19 12:11:00 INFO FileStreamSource: Log offset set to 0 with 1 new files
+26/12/19 12:11:00 INFO CheckpointFileManager: Writing atomically to file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/offsets/0 using temp file file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/offsets/.0.30bb45d1-11e5-4f30-ab71-dfb518016849.tmp
+26/12/19 12:11:00 INFO CheckpointFileManager: Renamed temp file file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/offsets/.0.30bb45d1-11e5-4f30-ab71-dfb518016849.tmp to file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/offsets/0
+26/12/19 12:11:00 INFO MicroBatchExecution: Committed offsets for batch 0. Metadata OffsetSeqMetadata(0,1797682260570,HashMap(spark.sql.streaming.stateStore.providerClass -> org.apache.spark.sql.execution.streaming.state.HDFSBackedStateStoreProvider, spark.sql.streaming.stateStore.rocksdb.formatVersion -> 5, spark.sql.streaming.stateStore.encodingFormat -> unsaferow, spark.sql.streaming.statefulOperator.useStrictDistribution -> true, spark.sql.streaming.flatMapGroupsWithState.stateFormatVersion -> 2, spark.sql.streaming.multipleWatermarkPolicy -> min, spark.sql.streaming.aggregation.stateFormatVersion -> 2, spark.sql.shuffle.partitions -> 200, spark.sql.streaming.join.stateFormatVersion -> 2, spark.sql.streaming.stateStore.compression.codec -> lz4, spark.sql.optimizer.pruneFiltersCanPruneStreamingSubplan -> false))
+26/12/19 12:11:01 INFO FileStreamSource: Processing 1 files from 0:0
+26/12/19 12:11:01 INFO InMemoryFileIndex: It took 16 ms to list leaf files for 1 paths.
+26/12/19 12:11:01 INFO FileSourceStrategy: Pushed Filters: 
+26/12/19 12:11:01 INFO FileSourceStrategy: Post-Scan Filters: Set()
+26/12/19 12:11:01 INFO FileSourceStrategy: Pushed Filters: 
+26/12/19 12:11:01 INFO FileSourceStrategy: Post-Scan Filters: Set()
+26/12/19 12:11:02 INFO CodeGenerator: Code generated in 423.206799 ms
+26/12/19 12:11:02 INFO MemoryStore: MemoryStore started with capacity 1048.8 MiB
+26/12/19 12:11:02 INFO MemoryStore: Block broadcast_0 stored as values in memory (estimated size 214.7 KiB, free 1048.6 MiB)
+26/12/19 12:11:02 INFO MemoryStore: Block broadcast_0_piece0 stored as bytes in memory (estimated size 38.9 KiB, free 1048.6 MiB)
+26/12/19 12:11:02 INFO SparkContext: Created broadcast 0 from start at NativeMethodAccessorImpl.java:0
+26/12/19 12:11:02 INFO FileSourceScanExec: Planning scan with bin packing, max size: 4194304 bytes, open cost is considered as scanning 4194304 bytes.
+26/12/19 12:11:02 INFO CodeGenerator: Code generated in 11.539045 ms
+26/12/19 12:11:03 INFO SparkContext: Starting job: call at /opt/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/clientserver.py:644
+26/12/19 12:11:03 INFO DAGScheduler: Got job 0 (call at /opt/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/clientserver.py:644) with 1 output partitions
+26/12/19 12:11:03 INFO DAGScheduler: Final stage: ResultStage 0 (call at /opt/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/clientserver.py:644)
+26/12/19 12:11:03 INFO DAGScheduler: Parents of final stage: List()
+26/12/19 12:11:03 INFO DAGScheduler: Missing parents: List()
+26/12/19 12:11:03 INFO DAGScheduler: Missing parents found for ResultStage 0: List()
+26/12/19 12:11:03 INFO DAGScheduler: Submitting ResultStage 0 (MapPartitionsRDD[5] at call at /opt/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/clientserver.py:644), which has no missing parents
+26/12/19 12:11:03 INFO MemoryStore: Block broadcast_1 stored as values in memory (estimated size 21.3 KiB, free 1048.5 MiB)
+26/12/19 12:11:03 INFO MemoryStore: Block broadcast_1_piece0 stored as bytes in memory (estimated size 8.9 KiB, free 1048.5 MiB)
+26/12/19 12:11:03 INFO SparkContext: Created broadcast 1 from broadcast at DAGScheduler.scala:1686
+26/12/19 12:11:03 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 0 (MapPartitionsRDD[5] at call at /opt/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/clientserver.py:644) (first 15 tasks are for partitions Vector(0))
+26/12/19 12:11:03 INFO TaskSchedulerImpl: Adding task set 0.0 with 1 tasks resource profile 0
+26/12/19 12:11:03 INFO TaskSetManager: Starting task 0.0 in stage 0.0 (TID 0) (75180004290d,executor driver, partition 0, PROCESS_LOCAL, 10305 bytes) 
+26/12/19 12:11:03 INFO Executor: Running task 0.0 in stage 0.0 (TID 0)
+26/12/19 12:11:03 INFO CodeGenerator: Code generated in 12.606692 ms
+26/12/19 12:11:03 INFO CodeGenerator: Code generated in 10.53119 ms
+26/12/19 12:11:03 INFO FileScanRDD: Reading File path: file:///opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/input/events_000001_20261219T100000.csv, range: 0-300, partition values: [empty row]
+26/12/19 12:11:03 INFO CodeGenerator: Code generated in 12.513505 ms
+26/12/19 12:11:03 INFO CodeGenerator: Code generated in 19.849952 ms
+26/12/19 12:11:03 INFO Executor: Finished task 0.0 in stage 0.0 (TID 0). 2130 bytes result sent to driver
+26/12/19 12:11:03 INFO TaskSetManager: Finished task 0.0 in stage 0.0 (TID 0) in 427 ms on 75180004290d (executor driver) (1/1)
+26/12/19 12:11:03 INFO TaskSchedulerImpl: Removed TaskSet 0.0 whose tasks have all completed, from pool 
+26/12/19 12:11:03 INFO DAGScheduler: ResultStage 0 (call at /opt/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/clientserver.py:644) finished in 563 ms
+26/12/19 12:11:03 INFO DAGScheduler: Job 0 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/19 12:11:03 INFO TaskSchedulerImpl: Canceling stage 0
+26/12/19 12:11:03 INFO TaskSchedulerImpl: Killing all running tasks in stage 0: Stage finished
+26/12/19 12:11:03 INFO DAGScheduler: Job 0 finished: call at /opt/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/clientserver.py:644, took 613.301032 ms
+26/12/19 12:11:03 INFO CheckpointFileManager: Writing atomically to file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/commits/0 using temp file file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/commits/.0.193593a6-da87-4d55-b79d-96b13dda9e24.tmp
+26/12/19 12:11:04 INFO CheckpointFileManager: Renamed temp file file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/commits/.0.193593a6-da87-4d55-b79d-96b13dda9e24.tmp to file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/checkpoint/commits/0
+26/12/19 12:11:04 INFO MicroBatchExecutionContext: Extracting source progress metrics for source=FileStreamSource[file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/input] took duration_ms=0
+26/12/19 12:11:04 INFO MicroBatchExecutionContext: Extracting sink progress metrics for sink=ForeachBatchSink took duration_ms=1
+26/12/19 12:11:04 INFO ProgressReporter: Streaming query made progress: {
+  "id" : "fa6fe59d-4a4c-4768-a849-366e2c084058",
+  "runId" : "88378bb4-c275-4cea-b3f0-ff9a2915e4cf",
+  "name" : null,
+  "timestamp" : "2026-12-19T12:11:00.229Z",
+  "batchId" : 0,
+  "batchDuration" : 3900,
+  "numInputRows" : 4,
+  "inputRowsPerSecond" : 0.0,
+  "processedRowsPerSecond" : 1.0,
+  "durationMs" : {
+    "addBatch" : 1950,
+    "commitOffsets" : 396,
+    "getBatch" : 252,
+    "latestOffset" : 334,
+    "queryPlanning" : 634,
+    "triggerExecution" : 3894,
+    "walCommit" : 301
+  },
+  "stateOperators" : [ ],
+  "sources" : [ {
+    "description" : "FileStreamSource[file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/input]",
+    "startOffset" : null,
+    "endOffset" : {
+      "logOffset" : 0
+    },
+    "latestOffset" : null,
+    "numInputRows" : 4,
+    "inputRowsPerSecond" : 0.0,
+    "processedRowsPerSecond" : 1.0
+  } ],
+  "sink" : {
+    "description" : "ForeachBatchSink",
+    "numOutputRows" : -1
+  }
+}
+26/12/19 12:11:04 INFO MicroBatchExecutionContext: Extracting source progress metrics for source=FileStreamSource[file:/opt/kloudkart/checkpoints/smoke_stream_features_20261219T121050/input] took duration_ms=0
+26/12/19 12:11:04 INFO MicroBatchExecutionContext: Extracting sink progress metrics for sink=ForeachBatchSink took duration_ms=0
+26/12/19 12:11:04 INFO MicroBatchExecution: Finished processing all available data for the trigger, terminating this Trigger.AvailableNow query
+26/12/19 12:11:04 INFO MicroBatchExecution: Async log purge executor pool for query [id = fa6fe59d-4a4c-4768-a849-366e2c084058, runId = 88378bb4-c275-4cea-b3f0-ff9a2915e4cf] has been shutdown
+26/12/19 12:11:04 INFO CodeGenerator: Code generated in 14.758283 ms
+26/12/19 12:11:04 INFO SparkContext: Starting job: collect at /opt/kloudkart/jobs/smoke_stream_features.py:96
+26/12/19 12:11:04 INFO DAGScheduler: Got job 1 (collect at /opt/kloudkart/jobs/smoke_stream_features.py:96) with 2 output partitions
+26/12/19 12:11:04 INFO DAGScheduler: Final stage: ResultStage 1 (collect at /opt/kloudkart/jobs/smoke_stream_features.py:96)
+26/12/19 12:11:04 INFO DAGScheduler: Parents of final stage: List()
+26/12/19 12:11:04 INFO DAGScheduler: Missing parents: List()
+26/12/19 12:11:04 INFO DAGScheduler: Missing parents found for ResultStage 1: List()
+26/12/19 12:11:04 INFO DAGScheduler: Submitting ResultStage 1 (MapPartitionsRDD[12] at collect at /opt/kloudkart/jobs/smoke_stream_features.py:96), which has no missing parents
+26/12/19 12:11:04 INFO MemoryStore: Block broadcast_2 stored as values in memory (estimated size 14.8 KiB, free 1048.5 MiB)
+26/12/19 12:11:04 INFO MemoryStore: Block broadcast_2_piece0 stored as bytes in memory (estimated size 7.6 KiB, free 1048.5 MiB)
+26/12/19 12:11:04 INFO SparkContext: Created broadcast 2 from broadcast at DAGScheduler.scala:1686
+26/12/19 12:11:04 INFO DAGScheduler: Submitting 2 missing tasks from ResultStage 1 (MapPartitionsRDD[12] at collect at /opt/kloudkart/jobs/smoke_stream_features.py:96) (first 15 tasks are for partitions Vector(0, 1))
+26/12/19 12:11:04 INFO TaskSchedulerImpl: Adding task set 1.0 with 2 tasks resource profile 0
+26/12/19 12:11:04 INFO TaskSetManager: Starting task 0.0 in stage 1.0 (TID 1) (75180004290d,executor driver, partition 0, PROCESS_LOCAL, 9780 bytes) 
+26/12/19 12:11:04 INFO TaskSetManager: Starting task 1.0 in stage 1.0 (TID 2) (75180004290d,executor driver, partition 1, PROCESS_LOCAL, 9838 bytes) 
+26/12/19 12:11:04 INFO Executor: Running task 0.0 in stage 1.0 (TID 1)
+26/12/19 12:11:04 INFO Executor: Running task 1.0 in stage 1.0 (TID 2)
+26/12/19 12:11:05 INFO CodeGenerator: Code generated in 26.243036 ms
+26/12/19 12:11:06 INFO PythonRunner: Times: total = 1434, boot = 925, init = 508, finish = 1
+26/12/19 12:11:06 INFO Executor: Finished task 0.0 in stage 1.0 (TID 1). 2255 bytes result sent to driver
+26/12/19 12:11:06 INFO TaskSetManager: Finished task 0.0 in stage 1.0 (TID 1) in 1728 ms on 75180004290d (executor driver) (1/2)
+26/12/19 12:11:06 INFO PythonAccumulatorV2: Connected to AccumulatorServer at host: 127.0.0.1 port: 42855
+26/12/19 12:11:06 INFO PythonRunner: Times: total = 1522, boot = 945, init = 576, finish = 1
+26/12/19 12:11:06 INFO Executor: Finished task 1.0 in stage 1.0 (TID 2). 2336 bytes result sent to driver
+26/12/19 12:11:06 INFO TaskSetManager: Finished task 1.0 in stage 1.0 (TID 2) in 1783 ms on 75180004290d (executor driver) (2/2)
+26/12/19 12:11:06 INFO TaskSchedulerImpl: Removed TaskSet 1.0 whose tasks have all completed, from pool 
+26/12/19 12:11:06 INFO DAGScheduler: ResultStage 1 (collect at /opt/kloudkart/jobs/smoke_stream_features.py:96) finished in 1821 ms
+26/12/19 12:11:06 INFO DAGScheduler: Job 1 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/19 12:11:06 INFO TaskSchedulerImpl: Canceling stage 1
+26/12/19 12:11:06 INFO TaskSchedulerImpl: Killing all running tasks in stage 1: Stage finished
+26/12/19 12:11:06 INFO DAGScheduler: Job 1 finished: collect at /opt/kloudkart/jobs/smoke_stream_features.py:96, took 1831.750061 ms
+26/12/19 12:11:06 INFO CodeGenerator: Code generated in 51.122867 ms
+26/12/19 12:11:07 INFO SparkContext: Starting job: collect at /opt/kloudkart/jobs/smoke_stream_features.py:102
+26/12/19 12:11:07 INFO DAGScheduler: Got job 2 (collect at /opt/kloudkart/jobs/smoke_stream_features.py:102) with 2 output partitions
+26/12/19 12:11:07 INFO DAGScheduler: Final stage: ResultStage 2 (collect at /opt/kloudkart/jobs/smoke_stream_features.py:102)
+26/12/19 12:11:07 INFO DAGScheduler: Parents of final stage: List()
+26/12/19 12:11:07 INFO DAGScheduler: Missing parents: List()
+26/12/19 12:11:07 INFO DAGScheduler: Missing parents found for ResultStage 2: List()
+26/12/19 12:11:07 INFO DAGScheduler: Submitting ResultStage 2 (MapPartitionsRDD[19] at collect at /opt/kloudkart/jobs/smoke_stream_features.py:102), which has no missing parents
+26/12/19 12:11:07 INFO MemoryStore: Block broadcast_3 stored as values in memory (estimated size 18.3 KiB, free 1048.5 MiB)
+26/12/19 12:11:07 INFO MemoryStore: Block broadcast_3_piece0 stored as bytes in memory (estimated size 8.9 KiB, free 1048.5 MiB)
+26/12/19 12:11:07 INFO SparkContext: Created broadcast 3 from broadcast at DAGScheduler.scala:1686
+26/12/19 12:11:07 INFO DAGScheduler: Submitting 2 missing tasks from ResultStage 2 (MapPartitionsRDD[19] at collect at /opt/kloudkart/jobs/smoke_stream_features.py:102) (first 15 tasks are for partitions Vector(0, 1))
+26/12/19 12:11:07 INFO TaskSchedulerImpl: Adding task set 2.0 with 2 tasks resource profile 0
+26/12/19 12:11:07 INFO TaskSetManager: Starting task 0.0 in stage 2.0 (TID 3) (75180004290d,executor driver, partition 0, PROCESS_LOCAL, 9794 bytes) 
+26/12/19 12:11:07 INFO TaskSetManager: Starting task 1.0 in stage 2.0 (TID 4) (75180004290d,executor driver, partition 1, PROCESS_LOCAL, 9769 bytes) 
+26/12/19 12:11:07 INFO Executor: Running task 0.0 in stage 2.0 (TID 3)
+26/12/19 12:11:07 INFO Executor: Running task 1.0 in stage 2.0 (TID 4)
+26/12/19 12:11:07 INFO CodeGenerator: Code generated in 33.386911 ms
+26/12/19 12:11:07 INFO PythonRunner: Times: total = 419, boot = -541, init = 960, finish = 0
+26/12/19 12:11:07 INFO PythonRunner: Times: total = 419, boot = -631, init = 1050, finish = 0
+26/12/19 12:11:07 INFO Executor: Finished task 0.0 in stage 2.0 (TID 3). 2202 bytes result sent to driver
+26/12/19 12:11:07 INFO Executor: Finished task 1.0 in stage 2.0 (TID 4). 2166 bytes result sent to driver
+26/12/19 12:11:07 INFO TaskSetManager: Finished task 0.0 in stage 2.0 (TID 3) in 464 ms on 75180004290d (executor driver) (1/2)
+26/12/19 12:11:07 INFO TaskSetManager: Finished task 1.0 in stage 2.0 (TID 4) in 525 ms on 75180004290d (executor driver) (2/2)
+26/12/19 12:11:07 INFO TaskSchedulerImpl: Removed TaskSet 2.0 whose tasks have all completed, from pool 
+26/12/19 12:11:07 INFO DAGScheduler: ResultStage 2 (collect at /opt/kloudkart/jobs/smoke_stream_features.py:102) finished in 546 ms
+26/12/19 12:11:07 INFO DAGScheduler: Job 2 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/19 12:11:07 INFO TaskSchedulerImpl: Canceling stage 2
+26/12/19 12:11:07 INFO TaskSchedulerImpl: Killing all running tasks in stage 2: Stage finished
+26/12/19 12:11:07 INFO DAGScheduler: Job 2 finished: collect at /opt/kloudkart/jobs/smoke_stream_features.py:102, took 552.131305 ms
+26/12/19 12:11:08 INFO CodeGenerator: Code generated in 15.54747 ms
+26/12/19 12:11:08 INFO SparkContext: Starting job: save at NativeMethodAccessorImpl.java:0
+26/12/19 12:11:08 INFO DAGScheduler: Got job 3 (save at NativeMethodAccessorImpl.java:0) with 2 output partitions
+26/12/19 12:11:08 INFO DAGScheduler: Final stage: ResultStage 3 (save at NativeMethodAccessorImpl.java:0)
+26/12/19 12:11:08 INFO DAGScheduler: Parents of final stage: List()
+26/12/19 12:11:08 INFO DAGScheduler: Missing parents: List()
+26/12/19 12:11:08 INFO DAGScheduler: Missing parents found for ResultStage 3: List()
+26/12/19 12:11:08 INFO DAGScheduler: Submitting ResultStage 3 (MapPartitionsRDD[28] at save at NativeMethodAccessorImpl.java:0), which has no missing parents
+26/12/19 12:11:08 INFO MemoryStore: Block broadcast_4 stored as values in memory (estimated size 23.6 KiB, free 1048.5 MiB)
+26/12/19 12:11:08 INFO MemoryStore: Block broadcast_4_piece0 stored as bytes in memory (estimated size 11.6 KiB, free 1048.5 MiB)
+26/12/19 12:11:08 INFO SparkContext: Created broadcast 4 from broadcast at DAGScheduler.scala:1686
+26/12/19 12:11:08 INFO DAGScheduler: Submitting 2 missing tasks from ResultStage 3 (MapPartitionsRDD[28] at save at NativeMethodAccessorImpl.java:0) (first 15 tasks are for partitions Vector(0, 1))
+26/12/19 12:11:08 INFO TaskSchedulerImpl: Adding task set 3.0 with 2 tasks resource profile 0
+26/12/19 12:11:08 INFO TaskSetManager: Starting task 0.0 in stage 3.0 (TID 5) (75180004290d,executor driver, partition 0, PROCESS_LOCAL, 9704 bytes) 
+26/12/19 12:11:08 INFO TaskSetManager: Starting task 1.0 in stage 3.0 (TID 6) (75180004290d,executor driver, partition 1, PROCESS_LOCAL, 9733 bytes) 
+26/12/19 12:11:08 INFO Executor: Running task 1.0 in stage 3.0 (TID 6)
+26/12/19 12:11:08 INFO Executor: Running task 0.0 in stage 3.0 (TID 5)
+26/12/19 12:11:08 INFO CodeGenerator: Code generated in 7.651002 ms
+26/12/19 12:11:09 INFO CodeGenerator: Code generated in 18.333971 ms
+26/12/19 12:11:09 INFO PythonRunner: Times: total = 305, boot = -1409, init = 1714, finish = 0
+26/12/19 12:11:09 INFO PythonRunner: Times: total = 295, boot = -1353, init = 1648, finish = 0
+26/12/19 12:11:09 INFO Executor: Finished task 0.0 in stage 3.0 (TID 5). 1850 bytes result sent to driver
+26/12/19 12:11:09 INFO Executor: Finished task 1.0 in stage 3.0 (TID 6). 1893 bytes result sent to driver
+26/12/19 12:11:09 INFO TaskSetManager: Finished task 0.0 in stage 3.0 (TID 5) in 434 ms on 75180004290d (executor driver) (1/2)
+26/12/19 12:11:09 INFO TaskSetManager: Finished task 1.0 in stage 3.0 (TID 6) in 435 ms on 75180004290d (executor driver) (2/2)
+26/12/19 12:11:09 INFO TaskSchedulerImpl: Removed TaskSet 3.0 whose tasks have all completed, from pool 
+26/12/19 12:11:09 INFO DAGScheduler: ResultStage 3 (save at NativeMethodAccessorImpl.java:0) finished in 486 ms
+26/12/19 12:11:09 INFO DAGScheduler: Job 3 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/19 12:11:09 INFO TaskSchedulerImpl: Canceling stage 3
+26/12/19 12:11:09 INFO TaskSchedulerImpl: Killing all running tasks in stage 3: Stage finished
+26/12/19 12:11:09 INFO DAGScheduler: Job 3 finished: save at NativeMethodAccessorImpl.java:0, took 496.611668 ms
+26/12/19 12:11:09 INFO JDBCRDD: Generated JDBC query to get scan output schema: SELECT * FROM smoke_jdbc_check WHERE 1=0
+26/12/19 12:11:09 INFO SparkContext: SparkContext is stopping with exitCode 0 from stop at NativeMethodAccessorImpl.java:0.
+26/12/19 12:11:09 INFO SparkUI: Stopped Spark web UI at http://75180004290d:4040
+26/12/19 12:11:09 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/12/19 12:11:09 INFO MemoryStore: MemoryStore cleared
+26/12/19 12:11:09 INFO BlockManager: BlockManager stopped
+26/12/19 12:11:09 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/12/19 12:11:09 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/12/19 12:11:09 INFO SparkContext: Successfully stopped SparkContext (Uptime: 19031 ms)
