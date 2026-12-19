@@ -4,6 +4,13 @@
 - **Date:** 2026-12-19
 - **Decision owner:** Yaw Omari Asiamah
 
+## Assumptions
+
+- **Same container limits for both engines.** Both ran in the same container, pinned to 2 CPUs and 4 GiB of memory, each as the only job in it.
+- **Each step started cold.** Every load-test step had its own landing folder, database schema and a newly started job; no step benefited from a warm job or cache left by the one before.
+- **A laptop, not a server.** All figures were measured on a laptop (Intel Core i7-10510U) also running the PostgreSQL container; a server's ceilings would differ.
+- **The flip point is an estimate.** The 1,800 events per second below is three quarters of the plain engine's last passing step (2,400), not a measured limit.
+
 ## Context
 
 Nana asked, fairly, whether Kloud Kart has "big data" and whether Spark is worth paying for. This ADR answers from measurements, not reputation. Both engines below were measured in the same container, pinned to 2 CPUs and 4 GiB of memory, on a laptop with an Intel Core i7-10510U, with the PostgreSQL container beside it, on the same final code (the settle rule for half-written files included, `data_findings.md` F-12).

@@ -49,4 +49,4 @@ The settle rule, added to stop half-written files losing rows, is the one change
 - **The wait has a floor.** With the 6-second settle rule and a 5-second poll, a file waits at least 6 seconds and up to about 11 before its batch starts; the plain engine's best file took 6.1 s (`reports/latency_liveplain_run1.txt`).
 - **Landed means finished writing.** A file is timed from its last modification. A file written slowly is timed from when it was finished, not from when it started.
 - **A laptop, not a server.** Other programs were running on the same laptop. The container limits cap what the job may use, but they do not guarantee it gets all of it.
-- **A stopped job breaks the target, as it must.** Freshness depends on the job running. That is what the freshness alert is for: in the drill 1 rehearsal it emailed 39 seconds after the crash (`reports/alert_drillw_run1.txt`, `postmortem.md`).
+- **A stopped job breaks the target, as it must.** Freshness depends on the job running. That is what the freshness alert is for: in the drill 1 rehearsal it emailed 38 seconds after the crash (`reports/alert_drillw_run1.txt`, `postmortem.md`).

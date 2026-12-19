@@ -12,22 +12,22 @@ The shopper feed is messier than it looks, and three problems alone would have m
 
 | What you asked for | Status | Evidence |
 |---|---|---|
-| Shopper events queryable within 30 seconds | **Met.** With the recommended plain program: typically 8.7 seconds, slowest 11.1, over a 15-minute live run (with Spark: 12.5 and 23.5) | `reports/latency_liveplain_run1.txt`, `reports/latency_live2_run2.txt` |
+| Shopper events queryable within 30 seconds | **Met.** With the recommended plain program: typically 8.7 seconds, slowest 11.1, over a 15-minute live run (with the big-data engine: 12.5 and 23.5) | `reports/latency_liveplain_run1.txt`, `reports/latency_live2_run2.txt` |
 | Purchases that match exactly, nothing counted twice | **Met.** Every row of the test feed reconciled: 861 purchases, GHS 1,887,828.67 | `reports/reconcile_main_run1.txt` |
 | Survives a re-sent afternoon and late or out-of-order files | **Met.** My own re-upload test, separate from the web team's: 199 of the run's 399 files sent again, 0 extra events, totals unchanged | `reports/reconcile_main_run1.txt` (before), `reports/reconcile_main_run2.txt` (after) |
 | A live scoreboard per category, updating during a promotion | **Met.** Every minute and every 5 minutes, always equal to the events behind it | `reports/check_board_drill2_run1.txt` |
-| To hear from the system when numbers go stale | **Met.** In a crash rehearsal during a live feed, an email 39 seconds after the crash and an all-clear 79 seconds after that, once restarted | `reports/alert_drillw_run1.txt` |
+| To hear from the system when numbers go stale | **Met.** In a crash rehearsal during a live feed, an email 38 seconds after the crash and an all-clear 1 minute 57 seconds after it | `reports/alert_drillw_run1.txt` |
 | Extra: a flag when shoppers add to cart but stop buying | **Built.** Shows, per category and every 5 minutes, where a discount stops converting | `reports/cart_watch_main_run1.txt` |
 
 **Re-upload risk: no, a re-sent afternoon cannot inflate your numbers**, neither the totals nor the scoreboard. Every event is stored once under a fingerprint of its contents, and the scoreboard only counts an event when it is first stored. Every figure here comes from a test run on 19 December.
 
-**Do you have big data, and is Spark worth it? No, and no.** Today's feed brings about 26 events a second; tripling plus a flash sale is about 160. I built the job twice, with Spark and as a plain program, and tested both on the same share of an ordinary laptop (2 processor cores, 4 GiB of memory). Both store exactly the same numbers and both survive a crash. Spark kept up to 240 events a second; the plain program kept up to 2,400, about 90 times today, and was faster at every step (`decisions/ADR-004-is-spark-justified.md`). I recommend the plain program; Spark stays in reserve for if Kloud Kart ever outgrows one machine.
+**Do you have big data, and is a big-data engine worth it? No, and no.** Today's feed brings about 26 events a second; tripling plus a flash sale is about 158. I built the job twice, with a big-data engine and as a plain program, and tested both on the same share of a laptop (2 processor cores, 4 GiB memory). Both store exactly the same numbers and survive a crash. The big-data engine kept up to 240 events a second; the plain program to 2,400, about 90 times today, and faster at every step (`decisions/ADR-004-is-spark-justified.md`). I recommend the plain program, keeping the big-data engine in reserve for outgrowing one machine.
 
 ## What I recommend
 
 1. Run the plain program for the fashion sale, with the cart flag on the analyst's screen.
 2. Name one person on call for the alert email; the on-call instructions (`runbook.md`) tell them what to do.
-3. Plan a bigger machine, or a move back to Spark, once sustained traffic passes about 1,800 events a second, roughly 70 times today.
+3. Plan a bigger machine, or a move back to the big-data engine, once sustained traffic passes about 1,800 events a second, roughly 70 times today.
 4. Keep the folder feed for now; moving to a message queue is not needed at this volume.
 
 ## What I could not stand behind
