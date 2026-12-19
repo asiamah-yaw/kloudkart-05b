@@ -20,7 +20,7 @@ import time
 
 from stack import REPO, clock_skew_seconds, compose, job_processes, psql_rows, psql_script, running_services
 
-SQL_FILES = ("001_tables.sql", "002_product_reference.sql", "003_process_batch.sql")
+REQUIRED_SQL = ("001_tables.sql", "002_product_reference.sql", "003_process_batch.sql")
 CONTAINER_JOBS = "/opt/kloudkart/jobs"
 CONTAINER_CHECKPOINTS = "/opt/kloudkart/checkpoints"
 START_WAIT_SECONDS = 120
@@ -28,6 +28,11 @@ STOP_WAIT_SECONDS = 90
 MAX_CLOCK_SKEW_SECONDS = 1.0     # the 30 s freshness figure is only as good as the clocks
 FRESHNESS_TARGET_SECONDS = 30
 STUCK_AFTER_SECONDS = 60          # a landed file still unprocessed after this means stuck
+
+
+def sql_files() -> list:
+    """Every sql/NNN_*.sql file, in name order: a later file (a scoreboard change) runs last."""
+    return sorted((REPO / "sql").glob("[0-9][0-9][0-9]_*.sql"))
 
 
 def stopped(reason: str) -> int:
@@ -46,7 +51,7 @@ def preconditions(run: str) -> str | None:
     missing = {"db", "spark"} - running_services()
     if missing:
         return f"services not running: {sorted(missing)}; run docker compose up -d"
-    for name in SQL_FILES:
+    for name in REQUIRED_SQL:
         if not (REPO / "sql" / name).is_file():
             return f"sql/{name} not found"
     if not (REPO / "landing" / run).is_dir():
@@ -89,9 +94,9 @@ def start(run: str) -> int:
         if abs(skew) > MAX_CLOCK_SKEW_SECONDS:
             return stopped(f"{service} clock differs from the host by {skew:+.3f} s (limit {MAX_CLOCK_SKEW_SECONDS} s)")
     schema = schema_for(run)
-    for name in SQL_FILES:
-        psql_script(schema, (REPO / "sql" / name).read_text(encoding="utf-8"))
-        print(f"applied sql/{name} to schema {schema}")
+    for path in sql_files():
+        psql_script(schema, path.read_text(encoding="utf-8"))
+        print(f"applied sql/{path.name} to schema {schema}")
     folder = f"{CONTAINER_CHECKPOINTS}/{run}"
     log_start = log_size(run)
     command = (f"mkdir -p {folder} && exec spark-submit {CONTAINER_JOBS}/stream_events.py --run {run} "
@@ -110,6 +115,13 @@ def start(run: str) -> int:
     return stopped(f"job did not report started within {START_WAIT_SECONDS} s; see checkpoints/{run}/job.err")
 
 
+def last_spark_number(run: str, kind: str) -> int | None:
+    """Highest batch number in the checkpoint's offsets/ (planned) or commits/ (finished) folder."""
+    folder = REPO / "checkpoints" / run / "spark" / kind
+    numbers = [int(p.name) for p in folder.glob("*") if p.name.isdigit()] if folder.is_dir() else []
+    return max(numbers, default=None)
+
+
 def status(run: str) -> int:
     schema = schema_for(run)
     alive = job_processes(run)
@@ -125,7 +137,10 @@ def status(run: str) -> int:
     print(f"job processes running: {alive}")
     print(f"files landed: {len(landed)}; processed: {len(landed) - len(waiting)}; waiting: {len(waiting)}"
           f" (oldest waiting {oldest_wait:.0f} s)")
-    print(f"last batch: {last[0] if last else 'none yet'} (batch id, committed at, seconds ago)")
+    print(f"last batch in the database: {last[0] if last else 'none yet'} (batch id, committed at, seconds ago)")
+    planned, finished = last_spark_number(run, "offsets"), last_spark_number(run, "commits")
+    print(f"checkpoint: last batch planned {planned}, last batch finished {finished}"
+          + (" (one batch in flight or interrupted)" if planned is not None and planned != finished else ""))
     print(f"last 5 minutes: {fresh[0][0]} files, worst landed-to-queryable {fresh[0][1]} s"
           f" (target {FRESHNESS_TARGET_SECONDS} s)")
     if not alive:
