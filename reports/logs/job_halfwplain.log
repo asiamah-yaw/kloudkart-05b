@@ -1,0 +1,5 @@
+{"time": "2026-12-19T19:35:43.699+00:00", "event": "started", "run": "halfwplain", "schema": "kk_halfwplain", "stream_id": "01a8734f6a8a4fac81046a0527908880", "inbox": "/opt/kloudkart/landing/halfwplain", "engine": "plain"}
+{"time": "2026-12-19T19:35:48.739+00:00", "event": "planned", "run": "halfwplain", "batch_id": 0, "files": 1}
+{"time": "2026-12-19T19:35:48.815+00:00", "event": "batch", "run": "halfwplain", "batch_id": 0, "seconds": 0.088, "parse_s": 0.03, "inserted": 52, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 52, "skipped": false, "copy_s": 0.004, "database_s": 0.029, "lines": 53}
+{"time": "2026-12-19T19:36:33.779+00:00", "event": "stopping", "reason": "stop file found"}
+{"time": "2026-12-19T19:36:33.780+00:00", "event": "stopped", "error": null}

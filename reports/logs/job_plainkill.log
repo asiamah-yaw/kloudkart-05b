@@ -1,0 +1,7 @@
+{"time": "2026-12-19T21:40:35.497+00:00", "event": "started", "run": "plainkill", "schema": "kk_plainkill", "stream_id": "9d0761a616df4264aec66eedd3f25ec3", "inbox": "/opt/kloudkart/landing/plainkill", "engine": "plain"}
+{"time": "2026-12-19T21:40:35.634+00:00", "event": "planned", "run": "plainkill", "batch_id": 0, "files": 120}
+{"time": "2026-12-19T21:40:47.647+00:00", "event": "started", "run": "plainkill", "schema": "kk_plainkill", "stream_id": "9d0761a616df4264aec66eedd3f25ec3", "inbox": "/opt/kloudkart/landing/plainkill", "engine": "plain"}
+{"time": "2026-12-19T21:40:47.804+00:00", "event": "planned", "run": "plainkill", "batch_id": 0, "files": 120}
+{"time": "2026-12-19T21:40:50.792+00:00", "event": "batch", "run": "plainkill", "batch_id": 0, "seconds": 3.122, "parse_s": 2.458, "inserted": 9288, "duplicates": 65, "quarantined": 148, "quarantine_repeats": 0, "late": 97, "skipped": false, "copy_s": 0.064, "database_s": 0.582, "lines": 9616}
+{"time": "2026-12-19T21:41:17.714+00:00", "event": "stopping", "reason": "stop file found"}
+{"time": "2026-12-19T21:41:17.720+00:00", "event": "stopped", "error": null}

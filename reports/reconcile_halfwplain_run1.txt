@@ -1,0 +1,26 @@
+# report: reconcile_halfwplain_run1
+# started (UTC): 2026-12-19T19:36:32+00:00
+# command: docker compose exec -T -e PYTHONIOENCODING=utf-8 spark python3 /opt/kloudkart/jobs/reconcile.py --run halfwplain
+# exit code: 1
+# host python: 3.15.2
+# container cpu limit: 2 CPUs
+# container memory limit: 4 GiB
+# container python: 3.10.12
+# run: halfwplain; schema: kk_halfwplain; landing: /opt/kloudkart/landing/halfwplain
+# batches: 1; last committed: 2026-12-19 19:35:48.801993+00:00
+
+PASS  every file processed  (1 files, 0 not processed)
+FAIL  data lines per file: database = file  (1 files differ, first ['events_000001_20261219T193545.csv'])
+FAIL  data lines in the feed = data lines processed  (106 in files, 52 processed)
+PASS  processed = inserted + duplicates + set aside + set aside again  (52 = 52 + 0 + 0 + 0)
+PASS  scoreboard = raw events, per minute and category  (0 cells differ)
+PASS  no event stored twice  (52 rows, 52 keys, 52 (event_id, content) pairs)
+
+TOTALS
+  feed files: 1; data lines: 106
+  events stored by kind: {'cart': 7, 'purchase': 2, 'view': 43}
+  purchase value, GHS: 2719.02
+  scoreboard: views 43, cart adds 7, purchases 2, purchase value GHS 2719.02
+  set aside by reason: {}
+
+2 FAILED

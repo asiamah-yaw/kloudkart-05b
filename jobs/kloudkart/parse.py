@@ -1,9 +1,11 @@
 """Turn raw feed lines into staging rows: parsed, normalised, and given a reason when unusable.
 
-Lines are read as text (decision A in the architecture: the CSV reader would hide
-short rows and headerless files). Every function builds Spark columns inside a
+Lines are read as text, not with Spark's CSV reader, which would hide short rows
+and headerless files. Every function builds Spark columns inside a
 function, never at import time. The rules follow data_findings.md:
-- a header line is recognised by its content (F-09) and kept only for counting;
+- a header line is recognised by its content (F-09) and kept only for counting; a file
+  whose header is not the documented columns in order is set aside whole, as
+  header_mismatch, by the writer (jobs/kloudkart/writer.py), never read by position;
 - fewer than 12 columns: malformed_row (F-07); extra columns are kept as text;
 - event_time in four forms, stored in UTC; anything else: bad_event_time (F-10);
 - eleven spellings of three kinds, checkout a purchase (F-03, F-04);
@@ -21,9 +23,9 @@ from __future__ import annotations
 from pyspark.sql import Column, DataFrame
 from pyspark.sql import functions as F
 
-from kloudkart.feed_contract import EXPECTED_COLUMNS
+from kloudkart.feed_contract import EXPECTED_COLUMNS, HEADER_MIN_NAMES
 from kloudkart.pipeline_config import (
-    BAD_EVENT_TIME, CATEGORY_NAMES, DOCUMENTED_WIDTH, EVENT_KINDS, HEADER_PREFIX, MALFORMED_ROW,
+    BAD_EVENT_TIME, CATEGORY_NAMES, DOCUMENTED_WIDTH, EVENT_KINDS, MALFORMED_ROW,
     PESEWA_MARKER, PESEWAS_PER_CEDI, PURCHASE_PRICE_UNUSABLE, PURCHASE_QUANTITY_INVALID,
     UNKNOWN_EVENT_TYPE,
 )
@@ -62,11 +64,18 @@ def parse_time(value: Column) -> Column:
     )
 
 
+def _is_header(value: Column) -> Column:
+    """Spark form of feed_contract.is_header_line: enough fields are documented column names."""
+    names = F.transform(F.split(value, ","), lambda field: F.lower(F.trim(field)))
+    documented = F.array(*[F.lit(name) for name in EXPECTED_COLUMNS])
+    return F.size(F.array_intersect(names, documented)) >= HEADER_MIN_NAMES
+
+
 def to_staging(lines: DataFrame, stream_id: str, batch_id: int) -> DataFrame:
     """Staging rows for one micro-batch of raw lines (value, file_name, file_landed_at)."""
     df = (lines
           .withColumn("cols", F.split("value", SPLIT_OUTSIDE_QUOTES, -1))
-          .withColumn("is_header", F.col("value").startswith(HEADER_PREFIX)))
+          .withColumn("is_header", _is_header(F.col("value"))))
     f = {name: _field(F.col("cols"), name) for name in EXPECTED_COLUMNS}
 
     kind = _lookup(EVENT_KINDS, _key(f["event_type"]))
@@ -108,7 +117,7 @@ def to_staging(lines: DataFrame, stream_id: str, batch_id: int) -> DataFrame:
         f["device"].alias("device"),
         city.alias("city"),
         F.when(F.size("cols") > DOCUMENTED_WIDTH,
-               F.array_join(F.slice("cols", DOCUMENTED_WIDTH + 1, 1000), ",")).alias("extra_columns"),
+               F.array_join(F.slice("cols", F.lit(DOCUMENTED_WIDTH + 1), F.size("cols") - DOCUMENTED_WIDTH), ",")).alias("extra_columns"),
     )
     content = F.concat_ws("|", F.date_format("event_time", "yyyy-MM-dd'T'HH:mm:ss.SSS"),
                           F.coalesce("session_id", F.lit("")), F.coalesce("customer_id", F.lit("")),

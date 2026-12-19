@@ -1,0 +1,4 @@
+{"time": "2026-12-19T19:44:03.627+00:00", "event": "started", "run": "settledrill", "schema": "kk_settledrill", "stream_id": "8a166828453e4eb99afc4f7d09d7b817", "inbox": "/opt/kloudkart/landing/settledrill"}
+{"time": "2026-12-19T19:44:25.342+00:00", "event": "batch", "run": "settledrill", "batch_id": 0, "seconds": 11.312, "inserted": 9288, "duplicates": 65, "quarantined": 148, "quarantine_repeats": 0, "late": 83, "skipped": false, "copy_s": 0.146, "database_s": 0.963, "lines": 9616, "spark_s": 8.566}
+{"time": "2026-12-19T19:45:09.785+00:00", "event": "stopping", "reason": "stop file found"}
+{"time": "2026-12-19T19:45:09.819+00:00", "event": "stopped", "error": null}

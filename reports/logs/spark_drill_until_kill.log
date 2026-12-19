@@ -1,0 +1,301 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/19 13:43:58 INFO SparkContext: Running Spark version 4.1.3
+26/12/19 13:43:58 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/19 13:43:58 INFO SparkContext: Java version 17.0.19+10
+26/12/19 13:43:58 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/19 13:43:58 INFO ResourceUtils: ==============================================================
+26/12/19 13:43:58 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/19 13:43:58 INFO ResourceUtils: ==============================================================
+26/12/19 13:43:58 INFO SparkContext: Submitted application: stream_events_drill
+26/12/19 13:43:58 INFO SecurityManager: Changing view acls to: spark
+26/12/19 13:43:58 INFO SecurityManager: Changing modify acls to: spark
+26/12/19 13:43:58 INFO SecurityManager: Changing view acls groups to: spark
+26/12/19 13:43:58 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/19 13:43:58 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/19 13:43:59 INFO Utils: Successfully started service 'sparkDriver' on port 43537.
+26/12/19 13:43:59 INFO SparkEnv: Registering MapOutputTracker
+26/12/19 13:43:59 INFO SparkEnv: Registering BlockManagerMaster
+26/12/19 13:43:59 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/19 13:43:59 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/19 13:43:59 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/19 13:43:59 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-59cdd1e1-0a79-45c8-aac5-9763a71db5f0
+26/12/19 13:43:59 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/19 13:43:59 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/19 13:44:00 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/12/19 13:44:00 INFO Utils: Successfully started service 'SparkUI' on port 4041.
+26/12/19 13:44:00 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/19 13:44:00 INFO ResourceProfile: Limiting resource is cpu
+26/12/19 13:44:00 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/19 13:44:00 INFO SecurityManager: Changing view acls to: spark
+26/12/19 13:44:00 INFO SecurityManager: Changing modify acls to: spark
+26/12/19 13:44:00 INFO SecurityManager: Changing view acls groups to: spark
+26/12/19 13:44:00 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/19 13:44:00 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/19 13:44:00 INFO Executor: Starting executor ID driver on host 75180004290d
+26/12/19 13:44:00 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/19 13:44:00 INFO Executor: Java version 17.0.19+10
+26/12/19 13:44:00 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/19 13:44:00 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7e247997 for default.
+26/12/19 13:44:00 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 42335.
+26/12/19 13:44:00 INFO NettyBlockTransferService: Server created on 75180004290d:42335
+26/12/19 13:44:00 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/19 13:44:00 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 75180004290d, 42335, None)
+26/12/19 13:44:00 INFO BlockManagerMasterEndpoint: Registering block manager 75180004290d:42335 with 1048.8 MiB RAM, BlockManagerId(driver, 75180004290d, 42335, None)
+26/12/19 13:44:00 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 75180004290d, 42335, None)
+26/12/19 13:44:00 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 75180004290d, 42335, None)
+26/12/19 13:44:04 INFO SharedState: Setting hive.metastore.warehouse.dir ('null') to the value of spark.sql.warehouse.dir.
+26/12/19 13:44:04 INFO SharedState: Warehouse path is 'file:/opt/kloudkart/spark-warehouse'.
+26/12/19 13:44:08 INFO InMemoryFileIndex: It took 962 ms to list leaf files for 1 paths.
+26/12/19 13:44:09 INFO StateStoreCoordinatorRef: Registered StateStoreCoordinator endpoint
+26/12/19 13:44:09 INFO ResolveWriteToStream: Checkpoint root /opt/kloudkart/checkpoints/drill/spark resolved to file:/opt/kloudkart/checkpoints/drill/spark.
+26/12/19 13:44:09 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/19 13:44:09 INFO CheckpointFileManager: Writing atomically to file:/opt/kloudkart/checkpoints/drill/spark/metadata using temp file file:/opt/kloudkart/checkpoints/drill/spark/.metadata.6d249444-e633-4c51-b8ca-5f610675112d.tmp
+26/12/19 13:44:09 INFO CheckpointFileManager: Renamed temp file file:/opt/kloudkart/checkpoints/drill/spark/.metadata.6d249444-e633-4c51-b8ca-5f610675112d.tmp to file:/opt/kloudkart/checkpoints/drill/spark/metadata
+26/12/19 13:44:09 INFO MicroBatchExecution: Starting [id = a96c3d8e-a0b7-44a8-b6fd-c3e1c53bf31b, runId = 98064a7e-808b-4eaa-b01b-ebd43789c9ec]. Use file:/opt/kloudkart/checkpoints/drill/spark to store the query checkpoint.
+26/12/19 13:44:10 INFO FileStreamSourceLog: Set the compact interval to 10 [defaultCompactInterval: 10]
+26/12/19 13:44:10 INFO FileStreamSourceLog: BatchIds found from listing: 
+26/12/19 13:44:10 INFO FileStreamSourceLog: BatchIds found from listing: 
+26/12/19 13:44:10 INFO FileStreamSource: maxFilesPerBatch = Some(200), maxBytesPerBatch = None, maxFileAgeMs = 604800000
+26/12/19 13:44:10 INFO MicroBatchExecution: Using Source [FileStreamSource[file:/opt/kloudkart/landing/drill]] from DataSourceV1 named 'FileSource[/opt/kloudkart/landing/drill]' [DataSource(org.apache.spark.sql.classic.SparkSession@782c0759,text,List(),None,List(),None,Map(pathGlobFilter -> events_*.csv, maxFilesPerTrigger -> 200, path -> /opt/kloudkart/landing/drill),None)]
+26/12/19 13:44:10 INFO MicroBatchExecution: Finish initializing with logical plan:
+~WriteToMicroBatchDataSourceV1 ForeachBatchSink, a96c3d8e-a0b7-44a8-b6fd-c3e1c53bf31b, [checkpointLocation=/opt/kloudkart/checkpoints/drill/spark], Append
++- ~Project [value#0, _metadata#3.file_name AS file_name#1, _metadata#3.file_modification_time AS file_landed_at#2]
+   +- ~StreamingExecutionRelation FileStreamSource[file:/opt/kloudkart/landing/drill], [value#0, _metadata#3]
+
+26/12/19 13:44:10 INFO OffsetSeqLog: BatchIds found from listing: 
+26/12/19 13:44:10 INFO CommitLog: BatchIds found from listing: 
+26/12/19 13:44:10 INFO OffsetSeqLog: BatchIds found from listing: 
+26/12/19 13:44:10 INFO OffsetSeqLog: BatchIds found from listing: 
+26/12/19 13:44:10 INFO MicroBatchExecution: Starting new streaming query.
+26/12/19 13:44:10 INFO MicroBatchExecution: Stream started from {}
+26/12/19 13:44:11 INFO InMemoryFileIndex: It took 844 ms to list leaf files for 1 paths.
+26/12/19 13:44:11 INFO CheckpointFileManager: Writing atomically to file:/opt/kloudkart/checkpoints/drill/spark/sources/0/0 using temp file file:/opt/kloudkart/checkpoints/drill/spark/sources/0/.0.4302a933-d987-4e22-b0c4-05a63e09b1e3.tmp
+26/12/19 13:44:11 INFO CheckpointFileManager: Renamed temp file file:/opt/kloudkart/checkpoints/drill/spark/sources/0/.0.4302a933-d987-4e22-b0c4-05a63e09b1e3.tmp to file:/opt/kloudkart/checkpoints/drill/spark/sources/0/0
+26/12/19 13:44:11 INFO FileStreamSource: Log offset set to 0 with 120 new files
+26/12/19 13:44:11 INFO CheckpointFileManager: Writing atomically to file:/opt/kloudkart/checkpoints/drill/spark/offsets/0 using temp file file:/opt/kloudkart/checkpoints/drill/spark/offsets/.0.19174ff2-05ea-47d8-8ea6-2be327c94027.tmp
+26/12/19 13:44:11 INFO CheckpointFileManager: Renamed temp file file:/opt/kloudkart/checkpoints/drill/spark/offsets/.0.19174ff2-05ea-47d8-8ea6-2be327c94027.tmp to file:/opt/kloudkart/checkpoints/drill/spark/offsets/0
+26/12/19 13:44:11 INFO MicroBatchExecution: Committed offsets for batch 0. Metadata OffsetSeqMetadata(0,1797687851449,HashMap(spark.sql.streaming.stateStore.providerClass -> org.apache.spark.sql.execution.streaming.state.HDFSBackedStateStoreProvider, spark.sql.streaming.stateStore.rocksdb.formatVersion -> 5, spark.sql.streaming.stateStore.encodingFormat -> unsaferow, spark.sql.streaming.statefulOperator.useStrictDistribution -> true, spark.sql.streaming.flatMapGroupsWithState.stateFormatVersion -> 2, spark.sql.streaming.multipleWatermarkPolicy -> min, spark.sql.streaming.aggregation.stateFormatVersion -> 2, spark.sql.shuffle.partitions -> 200, spark.sql.streaming.join.stateFormatVersion -> 2, spark.sql.streaming.stateStore.compression.codec -> lz4, spark.sql.optimizer.pruneFiltersCanPruneStreamingSubplan -> false))
+26/12/19 13:44:11 INFO FileStreamSource: Processing 120 files from 0:0
+26/12/19 13:44:11 INFO HadoopFSUtils: Listing leaf files and directories in parallel under120 paths. The first several paths are: file:/opt/kloudkart/landing/drill/events_000002_20261219T133520.csv, file:/opt/kloudkart/landing/drill/events_000003_20261219T133523.csv, file:/opt/kloudkart/landing/drill/events_000004_20261219T133526.csv, file:/opt/kloudkart/landing/drill/events_000005_20261219T133529.csv, file:/opt/kloudkart/landing/drill/events_000006_20261219T133532.csv, file:/opt/kloudkart/landing/drill/events_000007_20261219T133535.csv, file:/opt/kloudkart/landing/drill/events_000008_20261219T133538.csv, file:/opt/kloudkart/landing/drill/events_000009_20261219T133541.csv, file:/opt/kloudkart/landing/drill/events_000010_20261219T133544.csv, file:/opt/kloudkart/landing/drill/events_000011_20261219T133547.csv.
+26/12/19 13:44:12 INFO SparkContext: Starting job: start at NativeMethodAccessorImpl.java:0
+26/12/19 13:44:12 INFO DAGScheduler: Got job 0 (start at NativeMethodAccessorImpl.java:0) with 120 output partitions
+26/12/19 13:44:12 INFO DAGScheduler: Final stage: ResultStage 0 (start at NativeMethodAccessorImpl.java:0)
+26/12/19 13:44:12 INFO DAGScheduler: Parents of final stage: List()
+26/12/19 13:44:12 INFO DAGScheduler: Missing parents: List()
+26/12/19 13:44:12 INFO DAGScheduler: Missing parents found for ResultStage 0: List()
+26/12/19 13:44:12 INFO DAGScheduler: Submitting ResultStage 0 (MapPartitionsRDD[1] at start at NativeMethodAccessorImpl.java:0), which has no missing parents
+26/12/19 13:44:12 INFO MemoryStore: MemoryStore started with capacity 1048.8 MiB
+26/12/19 13:44:12 INFO MemoryStore: Block broadcast_0 stored as values in memory (estimated size 114.7 KiB, free 1048.7 MiB)
+26/12/19 13:44:12 INFO MemoryStore: Block broadcast_0_piece0 stored as bytes in memory (estimated size 41.1 KiB, free 1048.6 MiB)
+26/12/19 13:44:12 INFO SparkContext: Created broadcast 0 from broadcast at DAGScheduler.scala:1686
+26/12/19 13:44:12 INFO DAGScheduler: Submitting 120 missing tasks from ResultStage 0 (MapPartitionsRDD[1] at start at NativeMethodAccessorImpl.java:0) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14))
+26/12/19 13:44:12 INFO TaskSchedulerImpl: Adding task set 0.0 with 120 tasks resource profile 0
+26/12/19 13:44:12 INFO TaskSetManager: Starting task 0.0 in stage 0.0 (TID 0) (75180004290d,executor driver, partition 0, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:12 INFO TaskSetManager: Starting task 1.0 in stage 0.0 (TID 1) (75180004290d,executor driver, partition 1, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:12 INFO Executor: Running task 1.0 in stage 0.0 (TID 1)
+26/12/19 13:44:12 INFO Executor: Running task 0.0 in stage 0.0 (TID 0)
+26/12/19 13:44:12 INFO Executor: Finished task 0.0 in stage 0.0 (TID 0). 2895 bytes result sent to driver
+26/12/19 13:44:12 INFO Executor: Finished task 1.0 in stage 0.0 (TID 1). 2895 bytes result sent to driver
+26/12/19 13:44:12 INFO TaskSetManager: Starting task 2.0 in stage 0.0 (TID 2) (75180004290d,executor driver, partition 2, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:12 INFO Executor: Running task 2.0 in stage 0.0 (TID 2)
+26/12/19 13:44:12 INFO TaskSetManager: Starting task 3.0 in stage 0.0 (TID 3) (75180004290d,executor driver, partition 3, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:12 INFO Executor: Running task 3.0 in stage 0.0 (TID 3)
+26/12/19 13:44:12 INFO TaskSetManager: Finished task 1.0 in stage 0.0 (TID 1) in 375 ms on 75180004290d (executor driver) (1/120)
+26/12/19 13:44:12 INFO TaskSetManager: Finished task 0.0 in stage 0.0 (TID 0) in 408 ms on 75180004290d (executor driver) (2/120)
+26/12/19 13:44:12 INFO Executor: Finished task 2.0 in stage 0.0 (TID 2). 2809 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 4.0 in stage 0.0 (TID 4) (75180004290d,executor driver, partition 4, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 4.0 in stage 0.0 (TID 4)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 2.0 in stage 0.0 (TID 2) in 248 ms on 75180004290d (executor driver) (3/120)
+26/12/19 13:44:13 INFO Executor: Finished task 3.0 in stage 0.0 (TID 3). 2809 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 5.0 in stage 0.0 (TID 5) (75180004290d,executor driver, partition 5, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 5.0 in stage 0.0 (TID 5)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 3.0 in stage 0.0 (TID 3) in 270 ms on 75180004290d (executor driver) (4/120)
+26/12/19 13:44:13 INFO Executor: Finished task 4.0 in stage 0.0 (TID 4). 2809 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 6.0 in stage 0.0 (TID 6) (75180004290d,executor driver, partition 6, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 6.0 in stage 0.0 (TID 6)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 4.0 in stage 0.0 (TID 4) in 153 ms on 75180004290d (executor driver) (5/120)
+26/12/19 13:44:13 INFO Executor: Finished task 5.0 in stage 0.0 (TID 5). 2895 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 7.0 in stage 0.0 (TID 7) (75180004290d,executor driver, partition 7, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 7.0 in stage 0.0 (TID 7)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 5.0 in stage 0.0 (TID 5) in 174 ms on 75180004290d (executor driver) (6/120)
+26/12/19 13:44:13 INFO Executor: Finished task 6.0 in stage 0.0 (TID 6). 2852 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 8.0 in stage 0.0 (TID 8) (75180004290d,executor driver, partition 8, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 8.0 in stage 0.0 (TID 8)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 6.0 in stage 0.0 (TID 6) in 135 ms on 75180004290d (executor driver) (7/120)
+26/12/19 13:44:13 INFO Executor: Finished task 7.0 in stage 0.0 (TID 7). 2809 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 9.0 in stage 0.0 (TID 9) (75180004290d,executor driver, partition 9, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 9.0 in stage 0.0 (TID 9)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 7.0 in stage 0.0 (TID 7) in 148 ms on 75180004290d (executor driver) (8/120)
+26/12/19 13:44:13 INFO Executor: Finished task 8.0 in stage 0.0 (TID 8). 2895 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 10.0 in stage 0.0 (TID 10) (75180004290d,executor driver, partition 10, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 10.0 in stage 0.0 (TID 10)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 8.0 in stage 0.0 (TID 8) in 171 ms on 75180004290d (executor driver) (9/120)
+26/12/19 13:44:13 INFO Executor: Finished task 9.0 in stage 0.0 (TID 9). 2852 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 11.0 in stage 0.0 (TID 11) (75180004290d,executor driver, partition 11, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 11.0 in stage 0.0 (TID 11)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 9.0 in stage 0.0 (TID 9) in 128 ms on 75180004290d (executor driver) (10/120)
+26/12/19 13:44:13 INFO Executor: Finished task 11.0 in stage 0.0 (TID 11). 2895 bytes result sent to driver
+26/12/19 13:44:13 INFO Executor: Finished task 10.0 in stage 0.0 (TID 10). 2895 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 12.0 in stage 0.0 (TID 12) (75180004290d,executor driver, partition 12, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 12.0 in stage 0.0 (TID 12)
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 13.0 in stage 0.0 (TID 13) (75180004290d,executor driver, partition 13, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 11.0 in stage 0.0 (TID 11) in 111 ms on 75180004290d (executor driver) (11/120)
+26/12/19 13:44:13 INFO Executor: Running task 13.0 in stage 0.0 (TID 13)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 10.0 in stage 0.0 (TID 10) in 134 ms on 75180004290d (executor driver) (12/120)
+26/12/19 13:44:13 INFO Executor: Finished task 12.0 in stage 0.0 (TID 12). 2809 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 14.0 in stage 0.0 (TID 14) (75180004290d,executor driver, partition 14, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 14.0 in stage 0.0 (TID 14)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 12.0 in stage 0.0 (TID 12) in 113 ms on 75180004290d (executor driver) (13/120)
+26/12/19 13:44:13 INFO Executor: Finished task 13.0 in stage 0.0 (TID 13). 2895 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 15.0 in stage 0.0 (TID 15) (75180004290d,executor driver, partition 15, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 15.0 in stage 0.0 (TID 15)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 13.0 in stage 0.0 (TID 13) in 204 ms on 75180004290d (executor driver) (14/120)
+26/12/19 13:44:13 INFO Executor: Finished task 14.0 in stage 0.0 (TID 14). 2852 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 16.0 in stage 0.0 (TID 16) (75180004290d,executor driver, partition 16, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 16.0 in stage 0.0 (TID 16)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 14.0 in stage 0.0 (TID 14) in 178 ms on 75180004290d (executor driver) (15/120)
+26/12/19 13:44:13 INFO Executor: Finished task 15.0 in stage 0.0 (TID 15). 2809 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 17.0 in stage 0.0 (TID 17) (75180004290d,executor driver, partition 17, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 17.0 in stage 0.0 (TID 17)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 15.0 in stage 0.0 (TID 15) in 120 ms on 75180004290d (executor driver) (16/120)
+26/12/19 13:44:13 INFO Executor: Finished task 16.0 in stage 0.0 (TID 16). 2809 bytes result sent to driver
+26/12/19 13:44:13 INFO TaskSetManager: Starting task 18.0 in stage 0.0 (TID 18) (75180004290d,executor driver, partition 18, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:13 INFO Executor: Running task 18.0 in stage 0.0 (TID 18)
+26/12/19 13:44:13 INFO TaskSetManager: Finished task 16.0 in stage 0.0 (TID 16) in 89 ms on 75180004290d (executor driver) (17/120)
+26/12/19 13:44:14 INFO Executor: Finished task 17.0 in stage 0.0 (TID 17). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 19.0 in stage 0.0 (TID 19) (75180004290d,executor driver, partition 19, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 19.0 in stage 0.0 (TID 19)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 17.0 in stage 0.0 (TID 17) in 102 ms on 75180004290d (executor driver) (18/120)
+26/12/19 13:44:14 INFO Executor: Finished task 18.0 in stage 0.0 (TID 18). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 20.0 in stage 0.0 (TID 20) (75180004290d,executor driver, partition 20, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 20.0 in stage 0.0 (TID 20)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 18.0 in stage 0.0 (TID 18) in 115 ms on 75180004290d (executor driver) (19/120)
+26/12/19 13:44:14 INFO Executor: Finished task 19.0 in stage 0.0 (TID 19). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 21.0 in stage 0.0 (TID 21) (75180004290d,executor driver, partition 21, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 21.0 in stage 0.0 (TID 21)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 19.0 in stage 0.0 (TID 19) in 107 ms on 75180004290d (executor driver) (20/120)
+26/12/19 13:44:14 INFO Executor: Finished task 20.0 in stage 0.0 (TID 20). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 22.0 in stage 0.0 (TID 22) (75180004290d,executor driver, partition 22, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 20.0 in stage 0.0 (TID 20) in 107 ms on 75180004290d (executor driver) (21/120)
+26/12/19 13:44:14 INFO Executor: Running task 22.0 in stage 0.0 (TID 22)
+26/12/19 13:44:14 INFO Executor: Finished task 21.0 in stage 0.0 (TID 21). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 23.0 in stage 0.0 (TID 23) (75180004290d,executor driver, partition 23, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 23.0 in stage 0.0 (TID 23)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 21.0 in stage 0.0 (TID 21) in 104 ms on 75180004290d (executor driver) (22/120)
+26/12/19 13:44:14 INFO Executor: Finished task 22.0 in stage 0.0 (TID 22). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 24.0 in stage 0.0 (TID 24) (75180004290d,executor driver, partition 24, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 24.0 in stage 0.0 (TID 24)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 22.0 in stage 0.0 (TID 22) in 101 ms on 75180004290d (executor driver) (23/120)
+26/12/19 13:44:14 INFO Executor: Finished task 23.0 in stage 0.0 (TID 23). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 25.0 in stage 0.0 (TID 25) (75180004290d,executor driver, partition 25, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 25.0 in stage 0.0 (TID 25)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 23.0 in stage 0.0 (TID 23) in 107 ms on 75180004290d (executor driver) (24/120)
+26/12/19 13:44:14 INFO Executor: Finished task 24.0 in stage 0.0 (TID 24). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 26.0 in stage 0.0 (TID 26) (75180004290d,executor driver, partition 26, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 26.0 in stage 0.0 (TID 26)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 24.0 in stage 0.0 (TID 24) in 103 ms on 75180004290d (executor driver) (25/120)
+26/12/19 13:44:14 INFO Executor: Finished task 25.0 in stage 0.0 (TID 25). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 27.0 in stage 0.0 (TID 27) (75180004290d,executor driver, partition 27, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 27.0 in stage 0.0 (TID 27)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 25.0 in stage 0.0 (TID 25) in 100 ms on 75180004290d (executor driver) (26/120)
+26/12/19 13:44:14 INFO Executor: Finished task 26.0 in stage 0.0 (TID 26). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 28.0 in stage 0.0 (TID 28) (75180004290d,executor driver, partition 28, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 28.0 in stage 0.0 (TID 28)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 26.0 in stage 0.0 (TID 26) in 103 ms on 75180004290d (executor driver) (27/120)
+26/12/19 13:44:14 INFO Executor: Finished task 27.0 in stage 0.0 (TID 27). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 29.0 in stage 0.0 (TID 29) (75180004290d,executor driver, partition 29, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 29.0 in stage 0.0 (TID 29)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 27.0 in stage 0.0 (TID 27) in 102 ms on 75180004290d (executor driver) (28/120)
+26/12/19 13:44:14 INFO Executor: Finished task 28.0 in stage 0.0 (TID 28). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 30.0 in stage 0.0 (TID 30) (75180004290d,executor driver, partition 30, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 30.0 in stage 0.0 (TID 30)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 28.0 in stage 0.0 (TID 28) in 103 ms on 75180004290d (executor driver) (29/120)
+26/12/19 13:44:14 INFO Executor: Finished task 29.0 in stage 0.0 (TID 29). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 31.0 in stage 0.0 (TID 31) (75180004290d,executor driver, partition 31, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 29.0 in stage 0.0 (TID 29) in 103 ms on 75180004290d (executor driver) (30/120)
+26/12/19 13:44:14 INFO Executor: Running task 31.0 in stage 0.0 (TID 31)
+26/12/19 13:44:14 INFO Executor: Finished task 30.0 in stage 0.0 (TID 30). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 32.0 in stage 0.0 (TID 32) (75180004290d,executor driver, partition 32, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 32.0 in stage 0.0 (TID 32)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 30.0 in stage 0.0 (TID 30) in 99 ms on 75180004290d (executor driver) (31/120)
+26/12/19 13:44:14 INFO Executor: Finished task 31.0 in stage 0.0 (TID 31). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 33.0 in stage 0.0 (TID 33) (75180004290d,executor driver, partition 33, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 33.0 in stage 0.0 (TID 33)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 31.0 in stage 0.0 (TID 31) in 156 ms on 75180004290d (executor driver) (32/120)
+26/12/19 13:44:14 INFO Executor: Finished task 32.0 in stage 0.0 (TID 32). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 34.0 in stage 0.0 (TID 34) (75180004290d,executor driver, partition 34, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 34.0 in stage 0.0 (TID 34)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 32.0 in stage 0.0 (TID 32) in 113 ms on 75180004290d (executor driver) (33/120)
+26/12/19 13:44:14 INFO Executor: Finished task 34.0 in stage 0.0 (TID 34). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO Executor: Finished task 33.0 in stage 0.0 (TID 33). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 35.0 in stage 0.0 (TID 35) (75180004290d,executor driver, partition 35, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 35.0 in stage 0.0 (TID 35)
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 36.0 in stage 0.0 (TID 36) (75180004290d,executor driver, partition 36, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 36.0 in stage 0.0 (TID 36)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 33.0 in stage 0.0 (TID 33) in 99 ms on 75180004290d (executor driver) (34/120)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 34.0 in stage 0.0 (TID 34) in 88 ms on 75180004290d (executor driver) (35/120)
+26/12/19 13:44:14 INFO Executor: Finished task 35.0 in stage 0.0 (TID 35). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 37.0 in stage 0.0 (TID 37) (75180004290d,executor driver, partition 37, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Finished task 36.0 in stage 0.0 (TID 36). 2809 bytes result sent to driver
+26/12/19 13:44:14 INFO Executor: Running task 37.0 in stage 0.0 (TID 37)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 35.0 in stage 0.0 (TID 35) in 63 ms on 75180004290d (executor driver) (36/120)
+26/12/19 13:44:14 INFO TaskSetManager: Starting task 38.0 in stage 0.0 (TID 38) (75180004290d,executor driver, partition 38, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:14 INFO Executor: Running task 38.0 in stage 0.0 (TID 38)
+26/12/19 13:44:14 INFO TaskSetManager: Finished task 36.0 in stage 0.0 (TID 36) in 99 ms on 75180004290d (executor driver) (37/120)
+26/12/19 13:44:15 INFO Executor: Finished task 37.0 in stage 0.0 (TID 37). 2809 bytes result sent to driver
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 39.0 in stage 0.0 (TID 39) (75180004290d,executor driver, partition 39, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO Executor: Finished task 38.0 in stage 0.0 (TID 38). 2809 bytes result sent to driver
+26/12/19 13:44:15 INFO Executor: Running task 39.0 in stage 0.0 (TID 39)
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 37.0 in stage 0.0 (TID 37) in 97 ms on 75180004290d (executor driver) (38/120)
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 40.0 in stage 0.0 (TID 40) (75180004290d,executor driver, partition 40, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 38.0 in stage 0.0 (TID 38) in 101 ms on 75180004290d (executor driver) (39/120)
+26/12/19 13:44:15 INFO Executor: Running task 40.0 in stage 0.0 (TID 40)
+26/12/19 13:44:15 INFO Executor: Finished task 39.0 in stage 0.0 (TID 39). 2809 bytes result sent to driver
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 41.0 in stage 0.0 (TID 41) (75180004290d,executor driver, partition 41, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO Executor: Running task 41.0 in stage 0.0 (TID 41)
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 39.0 in stage 0.0 (TID 39) in 100 ms on 75180004290d (executor driver) (40/120)
+26/12/19 13:44:15 INFO Executor: Finished task 40.0 in stage 0.0 (TID 40). 2809 bytes result sent to driver
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 42.0 in stage 0.0 (TID 42) (75180004290d,executor driver, partition 42, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO Executor: Running task 42.0 in stage 0.0 (TID 42)
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 40.0 in stage 0.0 (TID 40) in 101 ms on 75180004290d (executor driver) (41/120)
+26/12/19 13:44:15 INFO Executor: Finished task 41.0 in stage 0.0 (TID 41). 2852 bytes result sent to driver
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 43.0 in stage 0.0 (TID 43) (75180004290d,executor driver, partition 43, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO Executor: Finished task 42.0 in stage 0.0 (TID 42). 2852 bytes result sent to driver
+26/12/19 13:44:15 INFO Executor: Running task 43.0 in stage 0.0 (TID 43)
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 44.0 in stage 0.0 (TID 44) (75180004290d,executor driver, partition 44, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO Executor: Running task 44.0 in stage 0.0 (TID 44)
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 41.0 in stage 0.0 (TID 41) in 151 ms on 75180004290d (executor driver) (42/120)
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 42.0 in stage 0.0 (TID 42) in 143 ms on 75180004290d (executor driver) (43/120)
+26/12/19 13:44:15 INFO Executor: Finished task 43.0 in stage 0.0 (TID 43). 2809 bytes result sent to driver
+26/12/19 13:44:15 INFO Executor: Finished task 44.0 in stage 0.0 (TID 44). 2809 bytes result sent to driver
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 45.0 in stage 0.0 (TID 45) (75180004290d,executor driver, partition 45, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO Executor: Running task 45.0 in stage 0.0 (TID 45)
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 46.0 in stage 0.0 (TID 46) (75180004290d,executor driver, partition 46, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 43.0 in stage 0.0 (TID 43) in 175 ms on 75180004290d (executor driver) (44/120)
+26/12/19 13:44:15 INFO Executor: Running task 46.0 in stage 0.0 (TID 46)
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 44.0 in stage 0.0 (TID 44) in 142 ms on 75180004290d (executor driver) (45/120)
+26/12/19 13:44:15 INFO Executor: Finished task 45.0 in stage 0.0 (TID 45). 2809 bytes result sent to driver
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 47.0 in stage 0.0 (TID 47) (75180004290d,executor driver, partition 47, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO Executor: Running task 47.0 in stage 0.0 (TID 47)
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 45.0 in stage 0.0 (TID 45) in 116 ms on 75180004290d (executor driver) (46/120)
+26/12/19 13:44:15 INFO Executor: Finished task 46.0 in stage 0.0 (TID 46). 2809 bytes result sent to driver
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 48.0 in stage 0.0 (TID 48) (75180004290d,executor driver, partition 48, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 46.0 in stage 0.0 (TID 46) in 117 ms on 75180004290d (executor driver) (47/120)
+26/12/19 13:44:15 INFO Executor: Running task 48.0 in stage 0.0 (TID 48)
+26/12/19 13:44:15 INFO Executor: Finished task 47.0 in stage 0.0 (TID 47). 2809 bytes result sent to driver
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 49.0 in stage 0.0 (TID 49) (75180004290d,executor driver, partition 49, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO Executor: Running task 49.0 in stage 0.0 (TID 49)
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 47.0 in stage 0.0 (TID 47) in 100 ms on 75180004290d (executor driver) (48/120)
+26/12/19 13:44:15 INFO Executor: Finished task 48.0 in stage 0.0 (TID 48). 2809 bytes result sent to driver
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 50.0 in stage 0.0 (TID 50) (75180004290d,executor driver, partition 50, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO Executor: Running task 50.0 in stage 0.0 (TID 50)
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 48.0 in stage 0.0 (TID 48) in 113 ms on 75180004290d (executor driver) (49/120)
+26/12/19 13:44:15 INFO Executor: Finished task 49.0 in stage 0.0 (TID 49). 2809 bytes result sent to driver
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 51.0 in stage 0.0 (TID 51) (75180004290d,executor driver, partition 51, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO Executor: Running task 51.0 in stage 0.0 (TID 51)
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 49.0 in stage 0.0 (TID 49) in 132 ms on 75180004290d (executor driver) (50/120)
+26/12/19 13:44:15 INFO Executor: Finished task 50.0 in stage 0.0 (TID 50). 2809 bytes result sent to driver
+26/12/19 13:44:15 INFO TaskSetManager: Starting task 52.0 in stage 0.0 (TID 52) (75180004290d,executor driver, partition 52, PROCESS_LOCAL, 9879 bytes) 
+26/12/19 13:44:15 INFO Executor: Running task 52.0 in stage 0.0 (TID 52)
+26/12/19 13:44:15 INFO TaskSetManager: Finished task 50.0 in stage 0.0 (TID 50) in 125 ms on 75180004290d (executor driver) (51/120)

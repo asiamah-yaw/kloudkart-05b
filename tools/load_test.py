@@ -2,14 +2,17 @@
 
 Run on the host from the repository root, with the stack up, one step at a time:
     python tools/load_test.py --rate 80 --minutes 3 --run-number 1
+    python tools/load_test.py --rate 80 --minutes 3 --run-number 1 --engine plain
 
 For the step it:
-1. creates landing/load_r<rate>_<n>/ and starts the job on that run (its own schema);
+1. creates landing/<prefix>_r<rate>_<n>/ and starts the job on that run (its own schema);
+   the prefix is "load" for the Spark job and "plain" for the plain-Python engine,
+   so each step of each engine starts cold, with its own folder and schema;
 2. runs the generator with --rate <rate> --minutes <minutes> into that folder and
    keeps its last lines, including the rate it reports as achieved (events per second);
 3. waits until every landed file is processed (or WAIT_AFTER_SECONDS pass);
 4. reads landed-to-queryable for every file of the step from the database;
-5. stops the job and writes reports/load_r<rate>_run<n>.txt, which states the
+5. stops the job and writes reports/<prefix>_r<rate>_run<n>.txt, which states the
    container's CPU and memory limits read from inside it.
 Standard library only; refuses to overwrite a report.
 """
@@ -23,11 +26,11 @@ import subprocess
 import sys
 import time
 
-from stack import REPO, compose, psql_rows
+from stack import FRESHNESS_TARGET_SECONDS, REPO, compose, psql_rows
 
+PREFIXES = {"spark": "load", "plain": "plain"}   # run and report name prefix per engine
 WAIT_AFTER_SECONDS = 300
 POLL_SECONDS = 5
-TARGET_SECONDS = 30
 
 
 def nearest_rank(values: list[float], percentile: int) -> float:
@@ -54,16 +57,18 @@ def main() -> int:
     ap.add_argument("--rate", type=int, required=True, help="events per second asked of the generator")
     ap.add_argument("--minutes", type=float, required=True)
     ap.add_argument("--run-number", type=int, required=True)
+    ap.add_argument("--engine", choices=tuple(PREFIXES), default="spark")
     args = ap.parse_args()
-    run = f"load_r{args.rate}_{args.run_number}"
-    report = REPO / "reports" / f"load_r{args.rate}_run{args.run_number}.txt"
+    prefix = PREFIXES[args.engine]
+    run = f"{prefix}_r{args.rate}_{args.run_number}"
+    report = REPO / "reports" / f"{prefix}_r{args.rate}_run{args.run_number}.txt"
     if report.exists() or (REPO / "landing" / run).exists():
         print(f"STOPPED: {report.name} or landing/{run} already exists; use the next --run-number")
         return 1
     (REPO / "landing" / run).mkdir(parents=True)
     try:
         limits = container_limits()
-        run_tool("tools/run_all.py", "start", "--run", run)
+        run_tool("tools/run_all.py", "start", "--run", run, "--engine", args.engine)
         started = dt.datetime.now(dt.timezone.utc)
         generator = subprocess.run(
             [sys.executable, "-X", "utf8", "event_generator.py", "--cohort", "cohort_1", "--out", f"landing/{run}",
@@ -90,9 +95,11 @@ def main() -> int:
 
     seconds = sorted(float(r[0]) for r in rows)
     lines = [
-        f"# report: load_r{args.rate}_run{args.run_number}",
+        f"# report: {report.stem}",
         f"# started (UTC): {started.isoformat(timespec='seconds')}",
-        f"# command: python tools/load_test.py --rate {args.rate} --minutes {args.minutes} --run-number {args.run_number}",
+        f"# command: python tools/load_test.py --rate {args.rate} --minutes {args.minutes} "
+        f"--run-number {args.run_number} --engine {args.engine}",
+        f"# engine: {args.engine}; started cold (new folder, schema and job for this step)",
         f"# container limits (read inside spark): {limits}",
         f"# run: {run}; generator finished {generated_at.isoformat(timespec='seconds')}, "
         f"all files processed by {drained_at.isoformat(timespec='seconds')}",
@@ -103,11 +110,11 @@ def main() -> int:
         f"files processed: {len(seconds)} of {len(landed)}; batches: {batch[0][0]}; largest batch: {batch[0][1]} lines",
     ]
     if seconds:
-        over = sum(s > TARGET_SECONDS for s in seconds)
+        over = sum(s > FRESHNESS_TARGET_SECONDS for s in seconds)
         lines += [
             f"landed-to-queryable seconds: median {nearest_rank(seconds, 50):.1f}, p95 {nearest_rank(seconds, 95):.1f}, "
             f"worst {seconds[-1]:.1f}",
-            f"files over {TARGET_SECONDS} s: {over} of {len(seconds)}",
+            f"files over {FRESHNESS_TARGET_SECONDS} s: {over} of {len(seconds)}",
             f"freshness held for every file: {'YES' if not over and len(seconds) == len(landed) else 'NO'}",
         ]
     lines += ["", "generator output (last lines):"] + [f"  {x}" for x in generator.stdout.strip().splitlines()[-4:]]

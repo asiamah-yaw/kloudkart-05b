@@ -1,0 +1,16 @@
+# report: compare_drill_plainkill_run1
+# started (UTC): 2026-12-19T21:41:12+00:00
+# command: docker compose exec -T -e PYTHONIOENCODING=utf-8 spark python3 /opt/kloudkart/jobs/compare_runs.py --run drill --other plainkill
+# exit code: 0
+# host python: 3.15.2
+# container cpu limit: 2 CPUs
+# container memory limit: 4 GiB
+# container python: 3.10.12
+# runs compared: drill (kk_drill) and plainkill (kk_plainkill)
+# columns left out (which run, batch or moment stored a row): batch_id, inserted_at, stream_id, updated_at
+
+PASS  raw_events: same rows  (9288 and 9288 rows; 0 only in drill, 0 only in plainkill)
+PASS  quarantine: same rows  (148 and 148 rows; 0 only in drill, 0 only in plainkill)
+PASS  scoreboard: same rows  (147 and 147 rows; 0 only in drill, 0 only in plainkill)
+
+ALL PASSED

@@ -1,0 +1,11 @@
+Exception in thread settler:
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/threading.py", line 1016, in _bootstrap_inner
+    self.run()
+TypeError: 'str' object is not callable
+{"time": "2026-12-19T19:41:35.534+00:00", "event": "started", "run": "halfws", "schema": "kk_halfws", "stream_id": "7843d12e58e044069ea5568441b86c45", "inbox": "/opt/kloudkart/landing/halfws"}
+{"time": "2026-12-19T19:41:35.607+00:00", "event": "stopped", "error": null}
+{"time": "2026-12-19T19:42:22.974+00:00", "event": "started", "run": "halfws", "schema": "kk_halfws", "stream_id": "7843d12e58e044069ea5568441b86c45", "inbox": "/opt/kloudkart/landing/halfws"}
+{"time": "2026-12-19T19:42:49.589+00:00", "event": "batch", "run": "halfws", "batch_id": 0, "seconds": 7.661, "inserted": 105, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 105, "skipped": false, "copy_s": 0.005, "database_s": 0.041, "lines": 107, "spark_s": 6.098}
+{"time": "2026-12-19T19:43:03.045+00:00", "event": "stopping", "reason": "stop file found"}
+{"time": "2026-12-19T19:43:03.072+00:00", "event": "stopped", "error": null}

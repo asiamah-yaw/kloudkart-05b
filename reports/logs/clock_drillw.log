@@ -1,0 +1,4 @@
+{"time": "2026-12-19T21:28:34+00:00", "service": "db", "container_minus_host_s": 0.115, "limit_s": 1.0, "engine": "spark"}
+{"time": "2026-12-19T21:28:34+00:00", "service": "spark", "container_minus_host_s": 0.107, "limit_s": 1.0, "engine": "spark"}
+{"time": "2026-12-19T21:30:56+00:00", "service": "db", "container_minus_host_s": 0.103, "limit_s": 1.0, "engine": "spark"}
+{"time": "2026-12-19T21:30:56+00:00", "service": "spark", "container_minus_host_s": 0.1, "limit_s": 1.0, "engine": "spark"}

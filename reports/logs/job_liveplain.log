@@ -1,0 +1,365 @@
+{"time": "2026-12-19T21:59:06.933+00:00", "event": "started", "run": "liveplain", "schema": "kk_liveplain", "stream_id": "16cb46c1f6d2426f8397275af1d6629d", "inbox": "/opt/kloudkart/landing/liveplain", "engine": "plain"}
+{"time": "2026-12-19T21:59:16.978+00:00", "event": "planned", "run": "liveplain", "batch_id": 0, "files": 1}
+{"time": "2026-12-19T21:59:17.030+00:00", "event": "batch", "run": "liveplain", "batch_id": 0, "seconds": 0.061, "parse_s": 0.032, "inserted": 105, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.014, "lines": 107}
+{"time": "2026-12-19T21:59:22.009+00:00", "event": "planned", "run": "liveplain", "batch_id": 1, "files": 2}
+{"time": "2026-12-19T21:59:22.100+00:00", "event": "batch", "run": "liveplain", "batch_id": 1, "seconds": 0.124, "parse_s": 0.078, "inserted": 156, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.019, "lines": 159}
+{"time": "2026-12-19T21:59:26.989+00:00", "event": "planned", "run": "liveplain", "batch_id": 2, "files": 1}
+{"time": "2026-12-19T21:59:27.044+00:00", "event": "batch", "run": "liveplain", "batch_id": 2, "seconds": 0.063, "parse_s": 0.028, "inserted": 81, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 82}
+{"time": "2026-12-19T21:59:32.031+00:00", "event": "planned", "run": "liveplain", "batch_id": 3, "files": 2}
+{"time": "2026-12-19T21:59:32.137+00:00", "event": "batch", "run": "liveplain", "batch_id": 3, "seconds": 0.149, "parse_s": 0.111, "inserted": 153, "duplicates": 2, "quarantined": 2, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.003, "database_s": 0.02, "lines": 159}
+{"time": "2026-12-19T21:59:37.021+00:00", "event": "planned", "run": "liveplain", "batch_id": 4, "files": 2}
+{"time": "2026-12-19T21:59:37.103+00:00", "event": "batch", "run": "liveplain", "batch_id": 4, "seconds": 0.107, "parse_s": 0.067, "inserted": 132, "duplicates": 3, "quarantined": 1, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.002, "database_s": 0.018, "lines": 138}
+{"time": "2026-12-19T21:59:42.033+00:00", "event": "planned", "run": "liveplain", "batch_id": 5, "files": 1}
+{"time": "2026-12-19T21:59:42.103+00:00", "event": "batch", "run": "liveplain", "batch_id": 5, "seconds": 0.101, "parse_s": 0.059, "inserted": 110, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.003, "database_s": 0.018, "lines": 113}
+{"time": "2026-12-19T21:59:47.019+00:00", "event": "planned", "run": "liveplain", "batch_id": 6, "files": 2}
+{"time": "2026-12-19T21:59:47.099+00:00", "event": "batch", "run": "liveplain", "batch_id": 6, "seconds": 0.091, "parse_s": 0.049, "inserted": 141, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.004, "database_s": 0.022, "lines": 144}
+{"time": "2026-12-19T21:59:52.032+00:00", "event": "planned", "run": "liveplain", "batch_id": 7, "files": 2}
+{"time": "2026-12-19T21:59:52.099+00:00", "event": "batch", "run": "liveplain", "batch_id": 7, "seconds": 0.084, "parse_s": 0.05, "inserted": 87, "duplicates": 0, "quarantined": 6, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 95}
+{"time": "2026-12-19T21:59:57.027+00:00", "event": "planned", "run": "liveplain", "batch_id": 8, "files": 1}
+{"time": "2026-12-19T21:59:57.085+00:00", "event": "batch", "run": "liveplain", "batch_id": 8, "seconds": 0.064, "parse_s": 0.026, "inserted": 92, "duplicates": 0, "quarantined": 4, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.016, "lines": 97}
+{"time": "2026-12-19T22:00:02.053+00:00", "event": "planned", "run": "liveplain", "batch_id": 9, "files": 2}
+{"time": "2026-12-19T22:00:02.148+00:00", "event": "batch", "run": "liveplain", "batch_id": 9, "seconds": 0.121, "parse_s": 0.079, "inserted": 213, "duplicates": 1, "quarantined": 2, "quarantine_repeats": 0, "late": 4, "skipped": false, "copy_s": 0.004, "database_s": 0.022, "lines": 218}
+{"time": "2026-12-19T22:00:07.062+00:00", "event": "planned", "run": "liveplain", "batch_id": 10, "files": 2}
+{"time": "2026-12-19T22:00:07.148+00:00", "event": "batch", "run": "liveplain", "batch_id": 10, "seconds": 0.115, "parse_s": 0.07, "inserted": 181, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 4, "skipped": false, "copy_s": 0.003, "database_s": 0.02, "lines": 186}
+{"time": "2026-12-19T22:00:12.058+00:00", "event": "planned", "run": "liveplain", "batch_id": 11, "files": 1}
+{"time": "2026-12-19T22:00:12.124+00:00", "event": "batch", "run": "liveplain", "batch_id": 11, "seconds": 0.087, "parse_s": 0.05, "inserted": 38, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.014, "lines": 41}
+{"time": "2026-12-19T22:00:17.053+00:00", "event": "planned", "run": "liveplain", "batch_id": 12, "files": 2}
+{"time": "2026-12-19T22:00:17.124+00:00", "event": "batch", "run": "liveplain", "batch_id": 12, "seconds": 0.081, "parse_s": 0.049, "inserted": 142, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 146}
+{"time": "2026-12-19T22:00:22.080+00:00", "event": "planned", "run": "liveplain", "batch_id": 13, "files": 2}
+{"time": "2026-12-19T22:00:22.160+00:00", "event": "batch", "run": "liveplain", "batch_id": 13, "seconds": 0.111, "parse_s": 0.074, "inserted": 150, "duplicates": 4, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.019, "lines": 157}
+{"time": "2026-12-19T22:00:27.069+00:00", "event": "planned", "run": "liveplain", "batch_id": 14, "files": 1}
+{"time": "2026-12-19T22:00:27.117+00:00", "event": "batch", "run": "liveplain", "batch_id": 14, "seconds": 0.061, "parse_s": 0.03, "inserted": 57, "duplicates": 3, "quarantined": 0, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.015, "lines": 61}
+{"time": "2026-12-19T22:00:32.089+00:00", "event": "planned", "run": "liveplain", "batch_id": 15, "files": 2}
+{"time": "2026-12-19T22:00:32.195+00:00", "event": "batch", "run": "liveplain", "batch_id": 15, "seconds": 0.133, "parse_s": 0.078, "inserted": 168, "duplicates": 3, "quarantined": 1, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.022, "lines": 174}
+{"time": "2026-12-19T22:00:37.079+00:00", "event": "planned", "run": "liveplain", "batch_id": 16, "files": 2}
+{"time": "2026-12-19T22:00:37.155+00:00", "event": "batch", "run": "liveplain", "batch_id": 16, "seconds": 0.087, "parse_s": 0.051, "inserted": 163, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 4, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 167}
+{"time": "2026-12-19T22:00:42.092+00:00", "event": "planned", "run": "liveplain", "batch_id": 17, "files": 1}
+{"time": "2026-12-19T22:00:42.155+00:00", "event": "batch", "run": "liveplain", "batch_id": 17, "seconds": 0.081, "parse_s": 0.041, "inserted": 101, "duplicates": 2, "quarantined": 0, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 104}
+{"time": "2026-12-19T22:00:47.087+00:00", "event": "planned", "run": "liveplain", "batch_id": 18, "files": 2}
+{"time": "2026-12-19T22:00:47.173+00:00", "event": "batch", "run": "liveplain", "batch_id": 18, "seconds": 0.094, "parse_s": 0.05, "inserted": 185, "duplicates": 4, "quarantined": 5, "quarantine_repeats": 0, "late": 4, "skipped": false, "copy_s": 0.004, "database_s": 0.02, "lines": 196}
+{"time": "2026-12-19T22:00:52.127+00:00", "event": "planned", "run": "liveplain", "batch_id": 19, "files": 2}
+{"time": "2026-12-19T22:00:52.317+00:00", "event": "batch", "run": "liveplain", "batch_id": 19, "seconds": 0.232, "parse_s": 0.141, "inserted": 223, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 4, "skipped": false, "copy_s": 0.005, "database_s": 0.058, "lines": 224}
+{"time": "2026-12-19T22:00:57.098+00:00", "event": "planned", "run": "liveplain", "batch_id": 20, "files": 1}
+{"time": "2026-12-19T22:00:57.147+00:00", "event": "batch", "run": "liveplain", "batch_id": 20, "seconds": 0.056, "parse_s": 0.023, "inserted": 40, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 42}
+{"time": "2026-12-19T22:01:02.104+00:00", "event": "planned", "run": "liveplain", "batch_id": 21, "files": 2}
+{"time": "2026-12-19T22:01:02.176+00:00", "event": "batch", "run": "liveplain", "batch_id": 21, "seconds": 0.08, "parse_s": 0.046, "inserted": 130, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 135}
+{"time": "2026-12-19T22:01:07.137+00:00", "event": "planned", "run": "liveplain", "batch_id": 22, "files": 2}
+{"time": "2026-12-19T22:01:07.219+00:00", "event": "batch", "run": "liveplain", "batch_id": 22, "seconds": 0.117, "parse_s": 0.08, "inserted": 149, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.003, "database_s": 0.019, "lines": 151}
+{"time": "2026-12-19T22:01:12.141+00:00", "event": "planned", "run": "liveplain", "batch_id": 23, "files": 1}
+{"time": "2026-12-19T22:01:12.218+00:00", "event": "batch", "run": "liveplain", "batch_id": 23, "seconds": 0.109, "parse_s": 0.065, "inserted": 113, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.021, "lines": 116}
+{"time": "2026-12-19T22:01:17.121+00:00", "event": "planned", "run": "liveplain", "batch_id": 24, "files": 2}
+{"time": "2026-12-19T22:01:17.271+00:00", "event": "batch", "run": "liveplain", "batch_id": 24, "seconds": 0.161, "parse_s": 0.078, "inserted": 103, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.045, "lines": 107}
+{"time": "2026-12-19T22:01:22.129+00:00", "event": "planned", "run": "liveplain", "batch_id": 25, "files": 2}
+{"time": "2026-12-19T22:01:22.206+00:00", "event": "batch", "run": "liveplain", "batch_id": 25, "seconds": 0.09, "parse_s": 0.049, "inserted": 192, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.003, "database_s": 0.025, "lines": 196}
+{"time": "2026-12-19T22:01:27.134+00:00", "event": "planned", "run": "liveplain", "batch_id": 26, "files": 1}
+{"time": "2026-12-19T22:01:27.185+00:00", "event": "batch", "run": "liveplain", "batch_id": 26, "seconds": 0.064, "parse_s": 0.032, "inserted": 42, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 44}
+{"time": "2026-12-19T22:01:32.162+00:00", "event": "planned", "run": "liveplain", "batch_id": 27, "files": 2}
+{"time": "2026-12-19T22:01:32.271+00:00", "event": "batch", "run": "liveplain", "batch_id": 27, "seconds": 0.143, "parse_s": 0.09, "inserted": 129, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.004, "database_s": 0.033, "lines": 134}
+{"time": "2026-12-19T22:01:37.141+00:00", "event": "planned", "run": "liveplain", "batch_id": 28, "files": 2}
+{"time": "2026-12-19T22:01:37.226+00:00", "event": "batch", "run": "liveplain", "batch_id": 28, "seconds": 0.092, "parse_s": 0.052, "inserted": 164, "duplicates": 0, "quarantined": 5, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.024, "lines": 171}
+{"time": "2026-12-19T22:01:42.156+00:00", "event": "planned", "run": "liveplain", "batch_id": 29, "files": 1}
+{"time": "2026-12-19T22:01:42.224+00:00", "event": "batch", "run": "liveplain", "batch_id": 29, "seconds": 0.089, "parse_s": 0.054, "inserted": 113, "duplicates": 0, "quarantined": 4, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.018, "lines": 118}
+{"time": "2026-12-19T22:01:47.150+00:00", "event": "planned", "run": "liveplain", "batch_id": 30, "files": 2}
+{"time": "2026-12-19T22:01:47.241+00:00", "event": "batch", "run": "liveplain", "batch_id": 30, "seconds": 0.102, "parse_s": 0.06, "inserted": 142, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.018, "lines": 145}
+{"time": "2026-12-19T22:01:52.151+00:00", "event": "planned", "run": "liveplain", "batch_id": 31, "files": 2}
+{"time": "2026-12-19T22:01:52.240+00:00", "event": "batch", "run": "liveplain", "batch_id": 31, "seconds": 0.095, "parse_s": 0.055, "inserted": 144, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.022, "lines": 149}
+{"time": "2026-12-19T22:01:57.154+00:00", "event": "planned", "run": "liveplain", "batch_id": 32, "files": 1}
+{"time": "2026-12-19T22:01:57.209+00:00", "event": "batch", "run": "liveplain", "batch_id": 32, "seconds": 0.062, "parse_s": 0.026, "inserted": 50, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.022, "lines": 51}
+{"time": "2026-12-19T22:02:02.165+00:00", "event": "planned", "run": "liveplain", "batch_id": 33, "files": 2}
+{"time": "2026-12-19T22:02:02.267+00:00", "event": "batch", "run": "liveplain", "batch_id": 33, "seconds": 0.114, "parse_s": 0.065, "inserted": 140, "duplicates": 4, "quarantined": 1, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.003, "database_s": 0.029, "lines": 147}
+{"time": "2026-12-19T22:02:07.171+00:00", "event": "planned", "run": "liveplain", "batch_id": 34, "files": 2}
+{"time": "2026-12-19T22:02:07.338+00:00", "event": "batch", "run": "liveplain", "batch_id": 34, "seconds": 0.18, "parse_s": 0.101, "inserted": 190, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.007, "database_s": 0.047, "lines": 194}
+{"time": "2026-12-19T22:02:12.172+00:00", "event": "planned", "run": "liveplain", "batch_id": 35, "files": 1}
+{"time": "2026-12-19T22:02:12.241+00:00", "event": "batch", "run": "liveplain", "batch_id": 35, "seconds": 0.078, "parse_s": 0.037, "inserted": 56, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 57}
+{"time": "2026-12-19T22:02:17.178+00:00", "event": "planned", "run": "liveplain", "batch_id": 36, "files": 2}
+{"time": "2026-12-19T22:02:17.257+00:00", "event": "batch", "run": "liveplain", "batch_id": 36, "seconds": 0.088, "parse_s": 0.049, "inserted": 166, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.021, "lines": 170}
+{"time": "2026-12-19T22:02:22.182+00:00", "event": "planned", "run": "liveplain", "batch_id": 37, "files": 2}
+{"time": "2026-12-19T22:02:22.256+00:00", "event": "batch", "run": "liveplain", "batch_id": 37, "seconds": 0.082, "parse_s": 0.045, "inserted": 162, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.021, "lines": 167}
+{"time": "2026-12-19T22:02:27.189+00:00", "event": "planned", "run": "liveplain", "batch_id": 38, "files": 1}
+{"time": "2026-12-19T22:02:27.256+00:00", "event": "batch", "run": "liveplain", "batch_id": 38, "seconds": 0.077, "parse_s": 0.04, "inserted": 117, "duplicates": 3, "quarantined": 5, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.02, "lines": 126}
+{"time": "2026-12-19T22:02:32.195+00:00", "event": "planned", "run": "liveplain", "batch_id": 39, "files": 2}
+{"time": "2026-12-19T22:02:32.274+00:00", "event": "batch", "run": "liveplain", "batch_id": 39, "seconds": 0.089, "parse_s": 0.051, "inserted": 192, "duplicates": 3, "quarantined": 2, "quarantine_repeats": 0, "late": 5, "skipped": false, "copy_s": 0.003, "database_s": 0.02, "lines": 199}
+{"time": "2026-12-19T22:02:37.204+00:00", "event": "planned", "run": "liveplain", "batch_id": 40, "files": 2}
+{"time": "2026-12-19T22:02:37.284+00:00", "event": "batch", "run": "liveplain", "batch_id": 40, "seconds": 0.094, "parse_s": 0.057, "inserted": 152, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 5, "skipped": false, "copy_s": 0.002, "database_s": 0.02, "lines": 157}
+{"time": "2026-12-19T22:02:42.223+00:00", "event": "planned", "run": "liveplain", "batch_id": 41, "files": 1}
+{"time": "2026-12-19T22:02:42.278+00:00", "event": "batch", "run": "liveplain", "batch_id": 41, "seconds": 0.081, "parse_s": 0.043, "inserted": 60, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.022, "lines": 61}
+{"time": "2026-12-19T22:02:47.240+00:00", "event": "planned", "run": "liveplain", "batch_id": 42, "files": 2}
+{"time": "2026-12-19T22:02:47.325+00:00", "event": "batch", "run": "liveplain", "batch_id": 42, "seconds": 0.121, "parse_s": 0.084, "inserted": 125, "duplicates": 1, "quarantined": 3, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.02, "lines": 131}
+{"time": "2026-12-19T22:02:52.216+00:00", "event": "planned", "run": "liveplain", "batch_id": 43, "files": 2}
+{"time": "2026-12-19T22:02:52.304+00:00", "event": "batch", "run": "liveplain", "batch_id": 43, "seconds": 0.095, "parse_s": 0.05, "inserted": 99, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.022, "lines": 101}
+{"time": "2026-12-19T22:02:57.222+00:00", "event": "planned", "run": "liveplain", "batch_id": 44, "files": 1}
+{"time": "2026-12-19T22:02:57.287+00:00", "event": "batch", "run": "liveplain", "batch_id": 44, "seconds": 0.072, "parse_s": 0.032, "inserted": 81, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.018, "lines": 82}
+{"time": "2026-12-19T22:03:02.228+00:00", "event": "planned", "run": "liveplain", "batch_id": 45, "files": 2}
+{"time": "2026-12-19T22:03:02.319+00:00", "event": "batch", "run": "liveplain", "batch_id": 45, "seconds": 0.099, "parse_s": 0.053, "inserted": 155, "duplicates": 0, "quarantined": 4, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.02, "lines": 161}
+{"time": "2026-12-19T22:03:07.231+00:00", "event": "planned", "run": "liveplain", "batch_id": 46, "files": 2}
+{"time": "2026-12-19T22:03:07.299+00:00", "event": "batch", "run": "liveplain", "batch_id": 46, "seconds": 0.074, "parse_s": 0.04, "inserted": 136, "duplicates": 6, "quarantined": 4, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.019, "lines": 148}
+{"time": "2026-12-19T22:03:12.238+00:00", "event": "planned", "run": "liveplain", "batch_id": 47, "files": 1}
+{"time": "2026-12-19T22:03:12.295+00:00", "event": "batch", "run": "liveplain", "batch_id": 47, "seconds": 0.065, "parse_s": 0.028, "inserted": 112, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.015, "lines": 113}
+{"time": "2026-12-19T22:03:17.244+00:00", "event": "planned", "run": "liveplain", "batch_id": 48, "files": 2}
+{"time": "2026-12-19T22:03:17.343+00:00", "event": "batch", "run": "liveplain", "batch_id": 48, "seconds": 0.106, "parse_s": 0.061, "inserted": 172, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.004, "database_s": 0.024, "lines": 174}
+{"time": "2026-12-19T22:03:22.251+00:00", "event": "planned", "run": "liveplain", "batch_id": 49, "files": 2}
+{"time": "2026-12-19T22:03:22.333+00:00", "event": "batch", "run": "liveplain", "batch_id": 49, "seconds": 0.091, "parse_s": 0.057, "inserted": 192, "duplicates": 4, "quarantined": 1, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 199}
+{"time": "2026-12-19T22:03:27.260+00:00", "event": "planned", "run": "liveplain", "batch_id": 50, "files": 1}
+{"time": "2026-12-19T22:03:27.312+00:00", "event": "batch", "run": "liveplain", "batch_id": 50, "seconds": 0.065, "parse_s": 0.03, "inserted": 47, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.014, "lines": 48}
+{"time": "2026-12-19T22:03:32.263+00:00", "event": "planned", "run": "liveplain", "batch_id": 51, "files": 2}
+{"time": "2026-12-19T22:03:32.344+00:00", "event": "batch", "run": "liveplain", "batch_id": 51, "seconds": 0.091, "parse_s": 0.054, "inserted": 123, "duplicates": 4, "quarantined": 3, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.02, "lines": 132}
+{"time": "2026-12-19T22:03:37.266+00:00", "event": "planned", "run": "liveplain", "batch_id": 52, "files": 2}
+{"time": "2026-12-19T22:03:37.352+00:00", "event": "batch", "run": "liveplain", "batch_id": 52, "seconds": 0.094, "parse_s": 0.054, "inserted": 190, "duplicates": 0, "quarantined": 4, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.023, "lines": 196}
+{"time": "2026-12-19T22:03:42.272+00:00", "event": "planned", "run": "liveplain", "batch_id": 53, "files": 1}
+{"time": "2026-12-19T22:03:42.330+00:00", "event": "batch", "run": "liveplain", "batch_id": 53, "seconds": 0.066, "parse_s": 0.028, "inserted": 65, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.016, "lines": 67}
+{"time": "2026-12-19T22:03:47.278+00:00", "event": "planned", "run": "liveplain", "batch_id": 54, "files": 2}
+{"time": "2026-12-19T22:03:47.352+00:00", "event": "batch", "run": "liveplain", "batch_id": 54, "seconds": 0.083, "parse_s": 0.048, "inserted": 92, "duplicates": 3, "quarantined": 1, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.016, "lines": 97}
+{"time": "2026-12-19T22:03:52.285+00:00", "event": "planned", "run": "liveplain", "batch_id": 55, "files": 2}
+{"time": "2026-12-19T22:03:52.358+00:00", "event": "batch", "run": "liveplain", "batch_id": 55, "seconds": 0.083, "parse_s": 0.047, "inserted": 113, "duplicates": 2, "quarantined": 2, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.018, "lines": 119}
+{"time": "2026-12-19T22:03:57.288+00:00", "event": "planned", "run": "liveplain", "batch_id": 56, "files": 1}
+{"time": "2026-12-19T22:03:57.341+00:00", "event": "batch", "run": "liveplain", "batch_id": 56, "seconds": 0.061, "parse_s": 0.017, "inserted": 68, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.02, "lines": 70}
+{"time": "2026-12-19T22:04:02.293+00:00", "event": "planned", "run": "liveplain", "batch_id": 57, "files": 2}
+{"time": "2026-12-19T22:04:02.376+00:00", "event": "batch", "run": "liveplain", "batch_id": 57, "seconds": 0.09, "parse_s": 0.048, "inserted": 177, "duplicates": 4, "quarantined": 5, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.004, "database_s": 0.022, "lines": 188}
+{"time": "2026-12-19T22:04:07.306+00:00", "event": "planned", "run": "liveplain", "batch_id": 58, "files": 2}
+{"time": "2026-12-19T22:04:07.433+00:00", "event": "batch", "run": "liveplain", "batch_id": 58, "seconds": 0.142, "parse_s": 0.101, "inserted": 162, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.023, "lines": 164}
+{"time": "2026-12-19T22:04:12.306+00:00", "event": "planned", "run": "liveplain", "batch_id": 59, "files": 1}
+{"time": "2026-12-19T22:04:12.364+00:00", "event": "batch", "run": "liveplain", "batch_id": 59, "seconds": 0.067, "parse_s": 0.035, "inserted": 101, "duplicates": 2, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 105}
+{"time": "2026-12-19T22:04:17.308+00:00", "event": "planned", "run": "liveplain", "batch_id": 60, "files": 2}
+{"time": "2026-12-19T22:04:17.410+00:00", "event": "batch", "run": "liveplain", "batch_id": 60, "seconds": 0.112, "parse_s": 0.064, "inserted": 149, "duplicates": 0, "quarantined": 6, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.003, "database_s": 0.027, "lines": 157}
+{"time": "2026-12-19T22:04:22.326+00:00", "event": "planned", "run": "liveplain", "batch_id": 61, "files": 2}
+{"time": "2026-12-19T22:04:22.413+00:00", "event": "batch", "run": "liveplain", "batch_id": 61, "seconds": 0.109, "parse_s": 0.068, "inserted": 211, "duplicates": 0, "quarantined": 5, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.004, "database_s": 0.023, "lines": 218}
+{"time": "2026-12-19T22:04:27.344+00:00", "event": "planned", "run": "liveplain", "batch_id": 62, "files": 1}
+{"time": "2026-12-19T22:04:27.403+00:00", "event": "batch", "run": "liveplain", "batch_id": 62, "seconds": 0.092, "parse_s": 0.055, "inserted": 68, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.022, "lines": 70}
+{"time": "2026-12-19T22:04:32.357+00:00", "event": "planned", "run": "liveplain", "batch_id": 63, "files": 2}
+{"time": "2026-12-19T22:04:32.465+00:00", "event": "batch", "run": "liveplain", "batch_id": 63, "seconds": 0.147, "parse_s": 0.106, "inserted": 184, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.008, "database_s": 0.02, "lines": 188}
+{"time": "2026-12-19T22:04:37.363+00:00", "event": "planned", "run": "liveplain", "batch_id": 64, "files": 2}
+{"time": "2026-12-19T22:04:37.447+00:00", "event": "batch", "run": "liveplain", "batch_id": 64, "seconds": 0.123, "parse_s": 0.089, "inserted": 98, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 103}
+{"time": "2026-12-19T22:04:42.347+00:00", "event": "planned", "run": "liveplain", "batch_id": 65, "files": 1}
+{"time": "2026-12-19T22:04:42.411+00:00", "event": "batch", "run": "liveplain", "batch_id": 65, "seconds": 0.081, "parse_s": 0.041, "inserted": 61, "duplicates": 3, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 65}
+{"time": "2026-12-19T22:04:47.343+00:00", "event": "planned", "run": "liveplain", "batch_id": 66, "files": 2}
+{"time": "2026-12-19T22:04:47.410+00:00", "event": "batch", "run": "liveplain", "batch_id": 66, "seconds": 0.075, "parse_s": 0.041, "inserted": 183, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 4, "skipped": false, "copy_s": 0.003, "database_s": 0.018, "lines": 188}
+{"time": "2026-12-19T22:04:52.350+00:00", "event": "planned", "run": "liveplain", "batch_id": 67, "files": 2}
+{"time": "2026-12-19T22:04:52.439+00:00", "event": "batch", "run": "liveplain", "batch_id": 67, "seconds": 0.098, "parse_s": 0.055, "inserted": 172, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 176}
+{"time": "2026-12-19T22:04:57.370+00:00", "event": "planned", "run": "liveplain", "batch_id": 68, "files": 1}
+{"time": "2026-12-19T22:04:57.431+00:00", "event": "batch", "run": "liveplain", "batch_id": 68, "seconds": 0.083, "parse_s": 0.046, "inserted": 87, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 90}
+{"time": "2026-12-19T22:05:02.369+00:00", "event": "planned", "run": "liveplain", "batch_id": 69, "files": 2}
+{"time": "2026-12-19T22:05:02.457+00:00", "event": "batch", "run": "liveplain", "batch_id": 69, "seconds": 0.103, "parse_s": 0.061, "inserted": 168, "duplicates": 2, "quarantined": 3, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.004, "database_s": 0.023, "lines": 175}
+{"time": "2026-12-19T22:05:07.396+00:00", "event": "planned", "run": "liveplain", "batch_id": 70, "files": 2}
+{"time": "2026-12-19T22:05:07.484+00:00", "event": "batch", "run": "liveplain", "batch_id": 70, "seconds": 0.123, "parse_s": 0.085, "inserted": 148, "duplicates": 0, "quarantined": 5, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.003, "database_s": 0.021, "lines": 155}
+{"time": "2026-12-19T22:05:12.394+00:00", "event": "planned", "run": "liveplain", "batch_id": 71, "files": 1}
+{"time": "2026-12-19T22:05:12.456+00:00", "event": "batch", "run": "liveplain", "batch_id": 71, "seconds": 0.088, "parse_s": 0.054, "inserted": 47, "duplicates": 2, "quarantined": 1, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.02, "lines": 51}
+{"time": "2026-12-19T22:05:17.409+00:00", "event": "planned", "run": "liveplain", "batch_id": 72, "files": 2}
+{"time": "2026-12-19T22:05:17.502+00:00", "event": "batch", "run": "liveplain", "batch_id": 72, "seconds": 0.128, "parse_s": 0.09, "inserted": 139, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.002, "database_s": 0.016, "lines": 143}
+{"time": "2026-12-19T22:05:22.408+00:00", "event": "planned", "run": "liveplain", "batch_id": 73, "files": 2}
+{"time": "2026-12-19T22:05:22.490+00:00", "event": "batch", "run": "liveplain", "batch_id": 73, "seconds": 0.109, "parse_s": 0.071, "inserted": 157, "duplicates": 3, "quarantined": 3, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.022, "lines": 165}
+{"time": "2026-12-19T22:05:27.419+00:00", "event": "planned", "run": "liveplain", "batch_id": 74, "files": 1}
+{"time": "2026-12-19T22:05:27.506+00:00", "event": "batch", "run": "liveplain", "batch_id": 74, "seconds": 0.119, "parse_s": 0.075, "inserted": 49, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 50}
+{"time": "2026-12-19T22:05:32.420+00:00", "event": "planned", "run": "liveplain", "batch_id": 75, "files": 2}
+{"time": "2026-12-19T22:05:32.512+00:00", "event": "batch", "run": "liveplain", "batch_id": 75, "seconds": 0.118, "parse_s": 0.072, "inserted": 208, "duplicates": 0, "quarantined": 4, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.024, "lines": 214}
+{"time": "2026-12-19T22:05:37.437+00:00", "event": "planned", "run": "liveplain", "batch_id": 76, "files": 2}
+{"time": "2026-12-19T22:05:37.524+00:00", "event": "batch", "run": "liveplain", "batch_id": 76, "seconds": 0.124, "parse_s": 0.083, "inserted": 139, "duplicates": 0, "quarantined": 6, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 147}
+{"time": "2026-12-19T22:05:42.408+00:00", "event": "planned", "run": "liveplain", "batch_id": 77, "files": 1}
+{"time": "2026-12-19T22:05:42.460+00:00", "event": "batch", "run": "liveplain", "batch_id": 77, "seconds": 0.058, "parse_s": 0.023, "inserted": 80, "duplicates": 1, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.015, "lines": 83}
+{"time": "2026-12-19T22:05:47.425+00:00", "event": "planned", "run": "liveplain", "batch_id": 78, "files": 2}
+{"time": "2026-12-19T22:05:47.505+00:00", "event": "batch", "run": "liveplain", "batch_id": 78, "seconds": 0.097, "parse_s": 0.059, "inserted": 142, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 145}
+{"time": "2026-12-19T22:05:52.421+00:00", "event": "planned", "run": "liveplain", "batch_id": 79, "files": 2}
+{"time": "2026-12-19T22:05:52.506+00:00", "event": "batch", "run": "liveplain", "batch_id": 79, "seconds": 0.093, "parse_s": 0.046, "inserted": 190, "duplicates": 0, "quarantined": 6, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.005, "database_s": 0.03, "lines": 198}
+{"time": "2026-12-19T22:05:57.423+00:00", "event": "planned", "run": "liveplain", "batch_id": 80, "files": 1}
+{"time": "2026-12-19T22:05:57.484+00:00", "event": "batch", "run": "liveplain", "batch_id": 80, "seconds": 0.068, "parse_s": 0.027, "inserted": 69, "duplicates": 2, "quarantined": 0, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.026, "lines": 72}
+{"time": "2026-12-19T22:06:02.428+00:00", "event": "planned", "run": "liveplain", "batch_id": 81, "files": 2}
+{"time": "2026-12-19T22:06:02.526+00:00", "event": "batch", "run": "liveplain", "batch_id": 81, "seconds": 0.107, "parse_s": 0.06, "inserted": 150, "duplicates": 3, "quarantined": 3, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.004, "database_s": 0.028, "lines": 158}
+{"time": "2026-12-19T22:06:07.463+00:00", "event": "planned", "run": "liveplain", "batch_id": 82, "files": 2}
+{"time": "2026-12-19T22:06:07.571+00:00", "event": "batch", "run": "liveplain", "batch_id": 82, "seconds": 0.146, "parse_s": 0.101, "inserted": 168, "duplicates": 0, "quarantined": 4, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.029, "lines": 174}
+{"time": "2026-12-19T22:06:12.445+00:00", "event": "planned", "run": "liveplain", "batch_id": 83, "files": 1}
+{"time": "2026-12-19T22:06:12.500+00:00", "event": "batch", "run": "liveplain", "batch_id": 83, "seconds": 0.068, "parse_s": 0.033, "inserted": 62, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.018, "lines": 63}
+{"time": "2026-12-19T22:06:17.445+00:00", "event": "planned", "run": "liveplain", "batch_id": 84, "files": 2}
+{"time": "2026-12-19T22:06:17.532+00:00", "event": "batch", "run": "liveplain", "batch_id": 84, "seconds": 0.095, "parse_s": 0.058, "inserted": 178, "duplicates": 0, "quarantined": 7, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.002, "database_s": 0.021, "lines": 187}
+{"time": "2026-12-19T22:06:22.468+00:00", "event": "planned", "run": "liveplain", "batch_id": 85, "files": 2}
+{"time": "2026-12-19T22:06:22.645+00:00", "event": "batch", "run": "liveplain", "batch_id": 85, "seconds": 0.201, "parse_s": 0.097, "inserted": 171, "duplicates": 0, "quarantined": 4, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.004, "database_s": 0.068, "lines": 177}
+{"time": "2026-12-19T22:06:27.467+00:00", "event": "planned", "run": "liveplain", "batch_id": 86, "files": 1}
+{"time": "2026-12-19T22:06:27.521+00:00", "event": "batch", "run": "liveplain", "batch_id": 86, "seconds": 0.07, "parse_s": 0.038, "inserted": 97, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 98}
+{"time": "2026-12-19T22:06:32.498+00:00", "event": "planned", "run": "liveplain", "batch_id": 87, "files": 2}
+{"time": "2026-12-19T22:06:32.594+00:00", "event": "batch", "run": "liveplain", "batch_id": 87, "seconds": 0.137, "parse_s": 0.098, "inserted": 147, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.018, "lines": 150}
+{"time": "2026-12-19T22:06:37.468+00:00", "event": "planned", "run": "liveplain", "batch_id": 88, "files": 2}
+{"time": "2026-12-19T22:06:37.535+00:00", "event": "batch", "run": "liveplain", "batch_id": 88, "seconds": 0.075, "parse_s": 0.044, "inserted": 122, "duplicates": 3, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.016, "lines": 128}
+{"time": "2026-12-19T22:06:42.494+00:00", "event": "planned", "run": "liveplain", "batch_id": 89, "files": 1}
+{"time": "2026-12-19T22:06:42.558+00:00", "event": "batch", "run": "liveplain", "batch_id": 89, "seconds": 0.091, "parse_s": 0.058, "inserted": 60, "duplicates": 3, "quarantined": 2, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 66}
+{"time": "2026-12-19T22:06:47.493+00:00", "event": "planned", "run": "liveplain", "batch_id": 90, "files": 2}
+{"time": "2026-12-19T22:06:47.572+00:00", "event": "batch", "run": "liveplain", "batch_id": 90, "seconds": 0.099, "parse_s": 0.063, "inserted": 99, "duplicates": 2, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.018, "lines": 104}
+{"time": "2026-12-19T22:06:52.486+00:00", "event": "planned", "run": "liveplain", "batch_id": 91, "files": 2}
+{"time": "2026-12-19T22:06:52.565+00:00", "event": "batch", "run": "liveplain", "batch_id": 91, "seconds": 0.086, "parse_s": 0.041, "inserted": 136, "duplicates": 2, "quarantined": 2, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.003, "database_s": 0.024, "lines": 142}
+{"time": "2026-12-19T22:06:57.507+00:00", "event": "planned", "run": "liveplain", "batch_id": 92, "files": 1}
+{"time": "2026-12-19T22:06:57.590+00:00", "event": "batch", "run": "liveplain", "batch_id": 92, "seconds": 0.105, "parse_s": 0.066, "inserted": 110, "duplicates": 4, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.003, "database_s": 0.02, "lines": 115}
+{"time": "2026-12-19T22:07:02.508+00:00", "event": "planned", "run": "liveplain", "batch_id": 93, "files": 2}
+{"time": "2026-12-19T22:07:02.595+00:00", "event": "batch", "run": "liveplain", "batch_id": 93, "seconds": 0.104, "parse_s": 0.066, "inserted": 174, "duplicates": 1, "quarantined": 0, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.004, "database_s": 0.021, "lines": 177}
+{"time": "2026-12-19T22:07:07.515+00:00", "event": "planned", "run": "liveplain", "batch_id": 94, "files": 2}
+{"time": "2026-12-19T22:07:07.594+00:00", "event": "batch", "run": "liveplain", "batch_id": 94, "seconds": 0.098, "parse_s": 0.067, "inserted": 152, "duplicates": 1, "quarantined": 1, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.018, "lines": 156}
+{"time": "2026-12-19T22:07:12.518+00:00", "event": "planned", "run": "liveplain", "batch_id": 95, "files": 1}
+{"time": "2026-12-19T22:07:12.577+00:00", "event": "batch", "run": "liveplain", "batch_id": 95, "seconds": 0.076, "parse_s": 0.044, "inserted": 40, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.015, "lines": 41}
+{"time": "2026-12-19T22:07:17.529+00:00", "event": "planned", "run": "liveplain", "batch_id": 96, "files": 2}
+{"time": "2026-12-19T22:07:17.610+00:00", "event": "batch", "run": "liveplain", "batch_id": 96, "seconds": 0.102, "parse_s": 0.07, "inserted": 151, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 155}
+{"time": "2026-12-19T22:07:22.522+00:00", "event": "planned", "run": "liveplain", "batch_id": 97, "files": 2}
+{"time": "2026-12-19T22:07:22.605+00:00", "event": "batch", "run": "liveplain", "batch_id": 97, "seconds": 0.092, "parse_s": 0.052, "inserted": 106, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.025, "lines": 109}
+{"time": "2026-12-19T22:07:27.531+00:00", "event": "planned", "run": "liveplain", "batch_id": 98, "files": 1}
+{"time": "2026-12-19T22:07:27.594+00:00", "event": "batch", "run": "liveplain", "batch_id": 98, "seconds": 0.075, "parse_s": 0.033, "inserted": 57, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.018, "lines": 60}
+{"time": "2026-12-19T22:07:32.538+00:00", "event": "planned", "run": "liveplain", "batch_id": 99, "files": 2}
+{"time": "2026-12-19T22:07:32.615+00:00", "event": "batch", "run": "liveplain", "batch_id": 99, "seconds": 0.089, "parse_s": 0.05, "inserted": 165, "duplicates": 7, "quarantined": 6, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.022, "lines": 180}
+{"time": "2026-12-19T22:07:37.549+00:00", "event": "planned", "run": "liveplain", "batch_id": 100, "files": 2}
+{"time": "2026-12-19T22:07:37.622+00:00", "event": "batch", "run": "liveplain", "batch_id": 100, "seconds": 0.091, "parse_s": 0.054, "inserted": 110, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.022, "lines": 113}
+{"time": "2026-12-19T22:07:42.555+00:00", "event": "planned", "run": "liveplain", "batch_id": 101, "files": 1}
+{"time": "2026-12-19T22:07:42.620+00:00", "event": "batch", "run": "liveplain", "batch_id": 101, "seconds": 0.083, "parse_s": 0.046, "inserted": 55, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.002, "database_s": 0.02, "lines": 57}
+{"time": "2026-12-19T22:07:47.554+00:00", "event": "planned", "run": "liveplain", "batch_id": 102, "files": 2}
+{"time": "2026-12-19T22:07:47.626+00:00", "event": "batch", "run": "liveplain", "batch_id": 102, "seconds": 0.084, "parse_s": 0.047, "inserted": 139, "duplicates": 3, "quarantined": 3, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.003, "database_s": 0.021, "lines": 147}
+{"time": "2026-12-19T22:07:52.648+00:00", "event": "planned", "run": "liveplain", "batch_id": 103, "files": 2}
+{"time": "2026-12-19T22:07:52.725+00:00", "event": "batch", "run": "liveplain", "batch_id": 103, "seconds": 0.176, "parse_s": 0.141, "inserted": 113, "duplicates": 4, "quarantined": 2, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.02, "lines": 121}
+{"time": "2026-12-19T22:07:57.574+00:00", "event": "planned", "run": "liveplain", "batch_id": 104, "files": 1}
+{"time": "2026-12-19T22:07:57.630+00:00", "event": "batch", "run": "liveplain", "batch_id": 104, "seconds": 0.075, "parse_s": 0.038, "inserted": 41, "duplicates": 2, "quarantined": 2, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.002, "database_s": 0.016, "lines": 46}
+{"time": "2026-12-19T22:08:02.590+00:00", "event": "planned", "run": "liveplain", "batch_id": 105, "files": 2}
+{"time": "2026-12-19T22:08:02.675+00:00", "event": "batch", "run": "liveplain", "batch_id": 105, "seconds": 0.113, "parse_s": 0.07, "inserted": 180, "duplicates": 6, "quarantined": 4, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.026, "lines": 192}
+{"time": "2026-12-19T22:08:07.592+00:00", "event": "planned", "run": "liveplain", "batch_id": 106, "files": 2}
+{"time": "2026-12-19T22:08:07.671+00:00", "event": "batch", "run": "liveplain", "batch_id": 106, "seconds": 0.103, "parse_s": 0.063, "inserted": 119, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.002, "database_s": 0.025, "lines": 122}
+{"time": "2026-12-19T22:08:12.612+00:00", "event": "planned", "run": "liveplain", "batch_id": 107, "files": 1}
+{"time": "2026-12-19T22:08:12.673+00:00", "event": "batch", "run": "liveplain", "batch_id": 107, "seconds": 0.099, "parse_s": 0.068, "inserted": 56, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.015, "lines": 59}
+{"time": "2026-12-19T22:08:17.624+00:00", "event": "planned", "run": "liveplain", "batch_id": 108, "files": 2}
+{"time": "2026-12-19T22:08:17.714+00:00", "event": "batch", "run": "liveplain", "batch_id": 108, "seconds": 0.133, "parse_s": 0.091, "inserted": 196, "duplicates": 0, "quarantined": 4, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.026, "lines": 202}
+{"time": "2026-12-19T22:08:22.618+00:00", "event": "planned", "run": "liveplain", "batch_id": 109, "files": 2}
+{"time": "2026-12-19T22:08:22.714+00:00", "event": "batch", "run": "liveplain", "batch_id": 109, "seconds": 0.126, "parse_s": 0.086, "inserted": 172, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.023, "lines": 176}
+{"time": "2026-12-19T22:08:27.610+00:00", "event": "planned", "run": "liveplain", "batch_id": 110, "files": 1}
+{"time": "2026-12-19T22:08:27.660+00:00", "event": "batch", "run": "liveplain", "batch_id": 110, "seconds": 0.066, "parse_s": 0.037, "inserted": 53, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.015, "lines": 55}
+{"time": "2026-12-19T22:08:32.610+00:00", "event": "planned", "run": "liveplain", "batch_id": 111, "files": 2}
+{"time": "2026-12-19T22:08:32.684+00:00", "event": "batch", "run": "liveplain", "batch_id": 111, "seconds": 0.085, "parse_s": 0.049, "inserted": 142, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 145}
+{"time": "2026-12-19T22:08:37.644+00:00", "event": "planned", "run": "liveplain", "batch_id": 112, "files": 1}
+{"time": "2026-12-19T22:08:37.725+00:00", "event": "batch", "run": "liveplain", "batch_id": 112, "seconds": 0.119, "parse_s": 0.078, "inserted": 48, "duplicates": 1, "quarantined": 2, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.021, "lines": 52}
+{"time": "2026-12-19T22:08:42.642+00:00", "event": "planned", "run": "liveplain", "batch_id": 113, "files": 2}
+{"time": "2026-12-19T22:08:42.740+00:00", "event": "batch", "run": "liveplain", "batch_id": 113, "seconds": 0.127, "parse_s": 0.076, "inserted": 169, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.031, "lines": 170}
+{"time": "2026-12-19T22:08:47.654+00:00", "event": "planned", "run": "liveplain", "batch_id": 114, "files": 2}
+{"time": "2026-12-19T22:08:47.748+00:00", "event": "batch", "run": "liveplain", "batch_id": 114, "seconds": 0.129, "parse_s": 0.088, "inserted": 152, "duplicates": 3, "quarantined": 3, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.025, "lines": 160}
+{"time": "2026-12-19T22:08:52.644+00:00", "event": "planned", "run": "liveplain", "batch_id": 115, "files": 1}
+{"time": "2026-12-19T22:08:52.711+00:00", "event": "batch", "run": "liveplain", "batch_id": 115, "seconds": 0.086, "parse_s": 0.044, "inserted": 96, "duplicates": 4, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.02, "lines": 102}
+{"time": "2026-12-19T22:08:57.645+00:00", "event": "planned", "run": "liveplain", "batch_id": 116, "files": 2}
+{"time": "2026-12-19T22:08:57.724+00:00", "event": "batch", "run": "liveplain", "batch_id": 116, "seconds": 0.093, "parse_s": 0.056, "inserted": 149, "duplicates": 4, "quarantined": 3, "quarantine_repeats": 0, "late": 4, "skipped": false, "copy_s": 0.003, "database_s": 0.021, "lines": 158}
+{"time": "2026-12-19T22:09:02.665+00:00", "event": "planned", "run": "liveplain", "batch_id": 117, "files": 2}
+{"time": "2026-12-19T22:09:02.765+00:00", "event": "batch", "run": "liveplain", "batch_id": 117, "seconds": 0.127, "parse_s": 0.082, "inserted": 203, "duplicates": 4, "quarantined": 8, "quarantine_repeats": 0, "late": 4, "skipped": false, "copy_s": 0.004, "database_s": 0.028, "lines": 217}
+{"time": "2026-12-19T22:09:07.662+00:00", "event": "planned", "run": "liveplain", "batch_id": 118, "files": 1}
+{"time": "2026-12-19T22:09:07.746+00:00", "event": "batch", "run": "liveplain", "batch_id": 118, "seconds": 0.101, "parse_s": 0.051, "inserted": 104, "duplicates": 3, "quarantined": 2, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.029, "lines": 110}
+{"time": "2026-12-19T22:09:12.674+00:00", "event": "planned", "run": "liveplain", "batch_id": 119, "files": 2}
+{"time": "2026-12-19T22:09:12.768+00:00", "event": "batch", "run": "liveplain", "batch_id": 119, "seconds": 0.116, "parse_s": 0.072, "inserted": 149, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.022, "lines": 152}
+{"time": "2026-12-19T22:09:17.695+00:00", "event": "planned", "run": "liveplain", "batch_id": 120, "files": 2}
+{"time": "2026-12-19T22:09:17.790+00:00", "event": "batch", "run": "liveplain", "batch_id": 120, "seconds": 0.132, "parse_s": 0.091, "inserted": 157, "duplicates": 0, "quarantined": 4, "quarantine_repeats": 0, "late": 4, "skipped": false, "copy_s": 0.004, "database_s": 0.022, "lines": 163}
+{"time": "2026-12-19T22:09:22.672+00:00", "event": "planned", "run": "liveplain", "batch_id": 121, "files": 1}
+{"time": "2026-12-19T22:09:22.728+00:00", "event": "batch", "run": "liveplain", "batch_id": 121, "seconds": 0.064, "parse_s": 0.029, "inserted": 109, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.002, "database_s": 0.02, "lines": 112}
+{"time": "2026-12-19T22:09:27.709+00:00", "event": "planned", "run": "liveplain", "batch_id": 122, "files": 2}
+{"time": "2026-12-19T22:09:27.793+00:00", "event": "batch", "run": "liveplain", "batch_id": 122, "seconds": 0.123, "parse_s": 0.084, "inserted": 171, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.021, "lines": 174}
+{"time": "2026-12-19T22:09:32.689+00:00", "event": "planned", "run": "liveplain", "batch_id": 123, "files": 2}
+{"time": "2026-12-19T22:09:32.766+00:00", "event": "batch", "run": "liveplain", "batch_id": 123, "seconds": 0.09, "parse_s": 0.05, "inserted": 148, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.024, "lines": 151}
+{"time": "2026-12-19T22:09:37.701+00:00", "event": "planned", "run": "liveplain", "batch_id": 124, "files": 1}
+{"time": "2026-12-19T22:09:37.763+00:00", "event": "batch", "run": "liveplain", "batch_id": 124, "seconds": 0.08, "parse_s": 0.042, "inserted": 96, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.021, "lines": 99}
+{"time": "2026-12-19T22:09:42.712+00:00", "event": "planned", "run": "liveplain", "batch_id": 125, "files": 2}
+{"time": "2026-12-19T22:09:42.807+00:00", "event": "batch", "run": "liveplain", "batch_id": 125, "seconds": 0.118, "parse_s": 0.069, "inserted": 176, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.005, "database_s": 0.032, "lines": 178}
+{"time": "2026-12-19T22:09:47.731+00:00", "event": "planned", "run": "liveplain", "batch_id": 126, "files": 2}
+{"time": "2026-12-19T22:09:47.819+00:00", "event": "batch", "run": "liveplain", "batch_id": 126, "seconds": 0.123, "parse_s": 0.08, "inserted": 145, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.002, "database_s": 0.028, "lines": 149}
+{"time": "2026-12-19T22:09:52.707+00:00", "event": "planned", "run": "liveplain", "batch_id": 127, "files": 1}
+{"time": "2026-12-19T22:09:52.769+00:00", "event": "batch", "run": "liveplain", "batch_id": 127, "seconds": 0.068, "parse_s": 0.023, "inserted": 59, "duplicates": 2, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.023, "lines": 62}
+{"time": "2026-12-19T22:09:57.739+00:00", "event": "planned", "run": "liveplain", "batch_id": 128, "files": 2}
+{"time": "2026-12-19T22:09:57.829+00:00", "event": "batch", "run": "liveplain", "batch_id": 128, "seconds": 0.122, "parse_s": 0.081, "inserted": 186, "duplicates": 0, "quarantined": 5, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.004, "database_s": 0.023, "lines": 193}
+{"time": "2026-12-19T22:10:02.723+00:00", "event": "planned", "run": "liveplain", "batch_id": 129, "files": 2}
+{"time": "2026-12-19T22:10:02.804+00:00", "event": "batch", "run": "liveplain", "batch_id": 129, "seconds": 0.092, "parse_s": 0.044, "inserted": 138, "duplicates": 4, "quarantined": 1, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.003, "database_s": 0.024, "lines": 145}
+{"time": "2026-12-19T22:10:07.755+00:00", "event": "planned", "run": "liveplain", "batch_id": 130, "files": 1}
+{"time": "2026-12-19T22:10:07.820+00:00", "event": "batch", "run": "liveplain", "batch_id": 130, "seconds": 0.1, "parse_s": 0.061, "inserted": 59, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 61}
+{"time": "2026-12-19T22:10:12.737+00:00", "event": "planned", "run": "liveplain", "batch_id": 131, "files": 2}
+{"time": "2026-12-19T22:10:12.827+00:00", "event": "batch", "run": "liveplain", "batch_id": 131, "seconds": 0.102, "parse_s": 0.058, "inserted": 102, "duplicates": 5, "quarantined": 2, "quarantine_repeats": 1, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.026, "lines": 112}
+{"time": "2026-12-19T22:10:17.746+00:00", "event": "planned", "run": "liveplain", "batch_id": 132, "files": 2}
+{"time": "2026-12-19T22:10:17.819+00:00", "event": "batch", "run": "liveplain", "batch_id": 132, "seconds": 0.088, "parse_s": 0.053, "inserted": 126, "duplicates": 3, "quarantined": 3, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.002, "database_s": 0.021, "lines": 134}
+{"time": "2026-12-19T22:10:22.742+00:00", "event": "planned", "run": "liveplain", "batch_id": 133, "files": 1}
+{"time": "2026-12-19T22:10:22.810+00:00", "event": "batch", "run": "liveplain", "batch_id": 133, "seconds": 0.074, "parse_s": 0.025, "inserted": 71, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.027, "lines": 73}
+{"time": "2026-12-19T22:10:27.765+00:00", "event": "planned", "run": "liveplain", "batch_id": 134, "files": 2}
+{"time": "2026-12-19T22:10:27.844+00:00", "event": "batch", "run": "liveplain", "batch_id": 134, "seconds": 0.101, "parse_s": 0.064, "inserted": 149, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.003, "database_s": 0.021, "lines": 154}
+{"time": "2026-12-19T22:10:32.758+00:00", "event": "planned", "run": "liveplain", "batch_id": 135, "files": 2}
+{"time": "2026-12-19T22:10:32.860+00:00", "event": "batch", "run": "liveplain", "batch_id": 135, "seconds": 0.112, "parse_s": 0.051, "inserted": 151, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.043, "lines": 155}
+{"time": "2026-12-19T22:10:37.792+00:00", "event": "planned", "run": "liveplain", "batch_id": 136, "files": 1}
+{"time": "2026-12-19T22:10:37.907+00:00", "event": "batch", "run": "liveplain", "batch_id": 136, "seconds": 0.152, "parse_s": 0.099, "inserted": 66, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.003, "database_s": 0.021, "lines": 69}
+{"time": "2026-12-19T22:10:42.773+00:00", "event": "planned", "run": "liveplain", "batch_id": 137, "files": 2}
+{"time": "2026-12-19T22:10:42.863+00:00", "event": "batch", "run": "liveplain", "batch_id": 137, "seconds": 0.103, "parse_s": 0.056, "inserted": 149, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.025, "lines": 151}
+{"time": "2026-12-19T22:10:47.805+00:00", "event": "planned", "run": "liveplain", "batch_id": 138, "files": 2}
+{"time": "2026-12-19T22:10:47.903+00:00", "event": "batch", "run": "liveplain", "batch_id": 138, "seconds": 0.136, "parse_s": 0.097, "inserted": 163, "duplicates": 1, "quarantined": 2, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.003, "database_s": 0.022, "lines": 168}
+{"time": "2026-12-19T22:10:52.779+00:00", "event": "planned", "run": "liveplain", "batch_id": 139, "files": 1}
+{"time": "2026-12-19T22:10:52.844+00:00", "event": "batch", "run": "liveplain", "batch_id": 139, "seconds": 0.072, "parse_s": 0.03, "inserted": 84, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.021, "lines": 85}
+{"time": "2026-12-19T22:10:57.786+00:00", "event": "planned", "run": "liveplain", "batch_id": 140, "files": 2}
+{"time": "2026-12-19T22:10:57.882+00:00", "event": "batch", "run": "liveplain", "batch_id": 140, "seconds": 0.107, "parse_s": 0.059, "inserted": 195, "duplicates": 3, "quarantined": 2, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.005, "database_s": 0.024, "lines": 202}
+{"time": "2026-12-19T22:11:02.787+00:00", "event": "planned", "run": "liveplain", "batch_id": 141, "files": 2}
+{"time": "2026-12-19T22:11:02.877+00:00", "event": "batch", "run": "liveplain", "batch_id": 141, "seconds": 0.098, "parse_s": 0.057, "inserted": 125, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.002, "database_s": 0.025, "lines": 129}
+{"time": "2026-12-19T22:11:07.815+00:00", "event": "planned", "run": "liveplain", "batch_id": 142, "files": 1}
+{"time": "2026-12-19T22:11:07.866+00:00", "event": "batch", "run": "liveplain", "batch_id": 142, "seconds": 0.081, "parse_s": 0.053, "inserted": 53, "duplicates": 4, "quarantined": 2, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.014, "lines": 60}
+{"time": "2026-12-19T22:11:12.801+00:00", "event": "planned", "run": "liveplain", "batch_id": 143, "files": 2}
+{"time": "2026-12-19T22:11:12.907+00:00", "event": "batch", "run": "liveplain", "batch_id": 143, "seconds": 0.117, "parse_s": 0.066, "inserted": 169, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.003, "database_s": 0.023, "lines": 174}
+{"time": "2026-12-19T22:11:17.803+00:00", "event": "planned", "run": "liveplain", "batch_id": 144, "files": 2}
+{"time": "2026-12-19T22:11:17.889+00:00", "event": "batch", "run": "liveplain", "batch_id": 144, "seconds": 0.096, "parse_s": 0.055, "inserted": 195, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.027, "lines": 198}
+{"time": "2026-12-19T22:11:22.803+00:00", "event": "planned", "run": "liveplain", "batch_id": 145, "files": 1}
+{"time": "2026-12-19T22:11:22.862+00:00", "event": "batch", "run": "liveplain", "batch_id": 145, "seconds": 0.067, "parse_s": 0.031, "inserted": 72, "duplicates": 1, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.02, "lines": 75}
+{"time": "2026-12-19T22:11:27.806+00:00", "event": "planned", "run": "liveplain", "batch_id": 146, "files": 2}
+{"time": "2026-12-19T22:11:27.888+00:00", "event": "batch", "run": "liveplain", "batch_id": 146, "seconds": 0.09, "parse_s": 0.05, "inserted": 186, "duplicates": 2, "quarantined": 3, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.021, "lines": 193}
+{"time": "2026-12-19T22:11:32.824+00:00", "event": "planned", "run": "liveplain", "batch_id": 147, "files": 2}
+{"time": "2026-12-19T22:11:32.948+00:00", "event": "batch", "run": "liveplain", "batch_id": 147, "seconds": 0.145, "parse_s": 0.094, "inserted": 169, "duplicates": 4, "quarantined": 1, "quarantine_repeats": 1, "late": 0, "skipped": false, "copy_s": 0.004, "database_s": 0.026, "lines": 177}
+{"time": "2026-12-19T22:11:37.816+00:00", "event": "planned", "run": "liveplain", "batch_id": 148, "files": 1}
+{"time": "2026-12-19T22:11:37.867+00:00", "event": "batch", "run": "liveplain", "batch_id": 148, "seconds": 0.058, "parse_s": 0.028, "inserted": 48, "duplicates": 2, "quarantined": 1, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 52}
+{"time": "2026-12-19T22:11:42.821+00:00", "event": "planned", "run": "liveplain", "batch_id": 149, "files": 2}
+{"time": "2026-12-19T22:11:42.920+00:00", "event": "batch", "run": "liveplain", "batch_id": 149, "seconds": 0.109, "parse_s": 0.073, "inserted": 92, "duplicates": 2, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.019, "lines": 97}
+{"time": "2026-12-19T22:11:47.835+00:00", "event": "planned", "run": "liveplain", "batch_id": 150, "files": 2}
+{"time": "2026-12-19T22:11:47.915+00:00", "event": "batch", "run": "liveplain", "batch_id": 150, "seconds": 0.098, "parse_s": 0.057, "inserted": 142, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.022, "lines": 144}
+{"time": "2026-12-19T22:11:52.831+00:00", "event": "planned", "run": "liveplain", "batch_id": 151, "files": 1}
+{"time": "2026-12-19T22:11:52.903+00:00", "event": "batch", "run": "liveplain", "batch_id": 151, "seconds": 0.081, "parse_s": 0.036, "inserted": 85, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.024, "lines": 88}
+{"time": "2026-12-19T22:11:57.859+00:00", "event": "planned", "run": "liveplain", "batch_id": 152, "files": 2}
+{"time": "2026-12-19T22:11:57.954+00:00", "event": "batch", "run": "liveplain", "batch_id": 152, "seconds": 0.125, "parse_s": 0.085, "inserted": 165, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 4, "skipped": false, "copy_s": 0.003, "database_s": 0.023, "lines": 170}
+{"time": "2026-12-19T22:12:02.841+00:00", "event": "planned", "run": "liveplain", "batch_id": 153, "files": 2}
+{"time": "2026-12-19T22:12:02.931+00:00", "event": "batch", "run": "liveplain", "batch_id": 153, "seconds": 0.098, "parse_s": 0.048, "inserted": 85, "duplicates": 3, "quarantined": 3, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.032, "lines": 93}
+{"time": "2026-12-19T22:12:07.873+00:00", "event": "planned", "run": "liveplain", "batch_id": 154, "files": 1}
+{"time": "2026-12-19T22:12:07.957+00:00", "event": "batch", "run": "liveplain", "batch_id": 154, "seconds": 0.116, "parse_s": 0.081, "inserted": 120, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.003, "database_s": 0.017, "lines": 123}
+{"time": "2026-12-19T22:12:12.857+00:00", "event": "planned", "run": "liveplain", "batch_id": 155, "files": 2}
+{"time": "2026-12-19T22:12:12.952+00:00", "event": "batch", "run": "liveplain", "batch_id": 155, "seconds": 0.106, "parse_s": 0.059, "inserted": 200, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.004, "database_s": 0.028, "lines": 203}
+{"time": "2026-12-19T22:12:17.860+00:00", "event": "planned", "run": "liveplain", "batch_id": 156, "files": 2}
+{"time": "2026-12-19T22:12:17.942+00:00", "event": "batch", "run": "liveplain", "batch_id": 156, "seconds": 0.091, "parse_s": 0.049, "inserted": 152, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 157}
+{"time": "2026-12-19T22:12:22.867+00:00", "event": "planned", "run": "liveplain", "batch_id": 157, "files": 1}
+{"time": "2026-12-19T22:12:22.940+00:00", "event": "batch", "run": "liveplain", "batch_id": 157, "seconds": 0.085, "parse_s": 0.039, "inserted": 73, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.022, "lines": 74}
+{"time": "2026-12-19T22:12:27.869+00:00", "event": "planned", "run": "liveplain", "batch_id": 158, "files": 2}
+{"time": "2026-12-19T22:12:27.954+00:00", "event": "batch", "run": "liveplain", "batch_id": 158, "seconds": 0.093, "parse_s": 0.053, "inserted": 167, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.025, "lines": 172}
+{"time": "2026-12-19T22:12:32.876+00:00", "event": "planned", "run": "liveplain", "batch_id": 159, "files": 2}
+{"time": "2026-12-19T22:12:32.975+00:00", "event": "batch", "run": "liveplain", "batch_id": 159, "seconds": 0.112, "parse_s": 0.069, "inserted": 216, "duplicates": 0, "quarantined": 2, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.003, "database_s": 0.026, "lines": 220}
+{"time": "2026-12-19T22:12:37.875+00:00", "event": "planned", "run": "liveplain", "batch_id": 160, "files": 1}
+{"time": "2026-12-19T22:12:37.934+00:00", "event": "batch", "run": "liveplain", "batch_id": 160, "seconds": 0.065, "parse_s": 0.026, "inserted": 89, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 93}
+{"time": "2026-12-19T22:12:42.885+00:00", "event": "planned", "run": "liveplain", "batch_id": 161, "files": 2}
+{"time": "2026-12-19T22:12:42.977+00:00", "event": "batch", "run": "liveplain", "batch_id": 161, "seconds": 0.104, "parse_s": 0.065, "inserted": 155, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.005, "database_s": 0.021, "lines": 160}
+{"time": "2026-12-19T22:12:47.889+00:00", "event": "planned", "run": "liveplain", "batch_id": 162, "files": 2}
+{"time": "2026-12-19T22:12:47.984+00:00", "event": "batch", "run": "liveplain", "batch_id": 162, "seconds": 0.106, "parse_s": 0.057, "inserted": 199, "duplicates": 2, "quarantined": 5, "quarantine_repeats": 0, "late": 6, "skipped": false, "copy_s": 0.004, "database_s": 0.025, "lines": 208}
+{"time": "2026-12-19T22:12:52.893+00:00", "event": "planned", "run": "liveplain", "batch_id": 163, "files": 1}
+{"time": "2026-12-19T22:12:52.968+00:00", "event": "batch", "run": "liveplain", "batch_id": 163, "seconds": 0.085, "parse_s": 0.048, "inserted": 117, "duplicates": 3, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 121}
+{"time": "2026-12-19T22:12:57.899+00:00", "event": "planned", "run": "liveplain", "batch_id": 164, "files": 2}
+{"time": "2026-12-19T22:12:57.975+00:00", "event": "batch", "run": "liveplain", "batch_id": 164, "seconds": 0.088, "parse_s": 0.052, "inserted": 126, "duplicates": 1, "quarantined": 4, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.02, "lines": 133}
+{"time": "2026-12-19T22:13:02.901+00:00", "event": "planned", "run": "liveplain", "batch_id": 165, "files": 2}
+{"time": "2026-12-19T22:13:02.998+00:00", "event": "batch", "run": "liveplain", "batch_id": 165, "seconds": 0.108, "parse_s": 0.071, "inserted": 153, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.022, "lines": 156}
+{"time": "2026-12-19T22:13:07.904+00:00", "event": "planned", "run": "liveplain", "batch_id": 166, "files": 1}
+{"time": "2026-12-19T22:13:07.958+00:00", "event": "batch", "run": "liveplain", "batch_id": 166, "seconds": 0.061, "parse_s": 0.024, "inserted": 53, "duplicates": 0, "quarantined": 5, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.017, "lines": 59}
+{"time": "2026-12-19T22:13:12.909+00:00", "event": "planned", "run": "liveplain", "batch_id": 167, "files": 2}
+{"time": "2026-12-19T22:13:13.000+00:00", "event": "batch", "run": "liveplain", "batch_id": 167, "seconds": 0.101, "parse_s": 0.06, "inserted": 147, "duplicates": 3, "quarantined": 3, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.003, "database_s": 0.021, "lines": 155}
+{"time": "2026-12-19T22:13:17.913+00:00", "event": "planned", "run": "liveplain", "batch_id": 168, "files": 2}
+{"time": "2026-12-19T22:13:17.998+00:00", "event": "batch", "run": "liveplain", "batch_id": 168, "seconds": 0.094, "parse_s": 0.053, "inserted": 109, "duplicates": 1, "quarantined": 2, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.003, "database_s": 0.018, "lines": 114}
+{"time": "2026-12-19T22:13:22.916+00:00", "event": "planned", "run": "liveplain", "batch_id": 169, "files": 1}
+{"time": "2026-12-19T22:13:22.996+00:00", "event": "batch", "run": "liveplain", "batch_id": 169, "seconds": 0.089, "parse_s": 0.039, "inserted": 105, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.003, "database_s": 0.03, "lines": 106}
+{"time": "2026-12-19T22:13:27.920+00:00", "event": "planned", "run": "liveplain", "batch_id": 170, "files": 2}
+{"time": "2026-12-19T22:13:28.000+00:00", "event": "batch", "run": "liveplain", "batch_id": 170, "seconds": 0.087, "parse_s": 0.048, "inserted": 201, "duplicates": 4, "quarantined": 2, "quarantine_repeats": 0, "late": 3, "skipped": false, "copy_s": 0.003, "database_s": 0.021, "lines": 209}
+{"time": "2026-12-19T22:13:32.926+00:00", "event": "planned", "run": "liveplain", "batch_id": 171, "files": 2}
+{"time": "2026-12-19T22:13:33.042+00:00", "event": "batch", "run": "liveplain", "batch_id": 171, "seconds": 0.127, "parse_s": 0.08, "inserted": 203, "duplicates": 4, "quarantined": 3, "quarantine_repeats": 0, "late": 4, "skipped": false, "copy_s": 0.003, "database_s": 0.025, "lines": 212}
+{"time": "2026-12-19T22:13:37.930+00:00", "event": "planned", "run": "liveplain", "batch_id": 172, "files": 1}
+{"time": "2026-12-19T22:13:37.982+00:00", "event": "batch", "run": "liveplain", "batch_id": 172, "seconds": 0.061, "parse_s": 0.03, "inserted": 101, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 0, "skipped": false, "copy_s": 0.002, "database_s": 0.016, "lines": 102}
+{"time": "2026-12-19T22:13:42.934+00:00", "event": "planned", "run": "liveplain", "batch_id": 173, "files": 2}
+{"time": "2026-12-19T22:13:43.031+00:00", "event": "batch", "run": "liveplain", "batch_id": 173, "seconds": 0.107, "parse_s": 0.05, "inserted": 149, "duplicates": 1, "quarantined": 3, "quarantine_repeats": 0, "late": 4, "skipped": false, "copy_s": 0.004, "database_s": 0.037, "lines": 155}
+{"time": "2026-12-19T22:13:47.973+00:00", "event": "planned", "run": "liveplain", "batch_id": 174, "files": 2}
+{"time": "2026-12-19T22:13:48.062+00:00", "event": "batch", "run": "liveplain", "batch_id": 174, "seconds": 0.131, "parse_s": 0.088, "inserted": 149, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 4, "skipped": false, "copy_s": 0.003, "database_s": 0.019, "lines": 152}
+{"time": "2026-12-19T22:13:52.944+00:00", "event": "planned", "run": "liveplain", "batch_id": 175, "files": 1}
+{"time": "2026-12-19T22:13:52.998+00:00", "event": "batch", "run": "liveplain", "batch_id": 175, "seconds": 0.062, "parse_s": 0.024, "inserted": 54, "duplicates": 0, "quarantined": 4, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.021, "lines": 59}
+{"time": "2026-12-19T22:13:57.977+00:00", "event": "planned", "run": "liveplain", "batch_id": 176, "files": 2}
+{"time": "2026-12-19T22:13:58.073+00:00", "event": "batch", "run": "liveplain", "batch_id": 176, "seconds": 0.13, "parse_s": 0.082, "inserted": 169, "duplicates": 1, "quarantined": 1, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.003, "database_s": 0.022, "lines": 173}
+{"time": "2026-12-19T22:14:02.956+00:00", "event": "planned", "run": "liveplain", "batch_id": 177, "files": 2}
+{"time": "2026-12-19T22:14:03.055+00:00", "event": "batch", "run": "liveplain", "batch_id": 177, "seconds": 0.107, "parse_s": 0.058, "inserted": 172, "duplicates": 4, "quarantined": 5, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.005, "database_s": 0.028, "lines": 183}
+{"time": "2026-12-19T22:14:07.962+00:00", "event": "planned", "run": "liveplain", "batch_id": 178, "files": 1}
+{"time": "2026-12-19T22:14:08.021+00:00", "event": "batch", "run": "liveplain", "batch_id": 178, "seconds": 0.067, "parse_s": 0.029, "inserted": 111, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 113}
+{"time": "2026-12-19T22:14:12.967+00:00", "event": "planned", "run": "liveplain", "batch_id": 179, "files": 2}
+{"time": "2026-12-19T22:14:13.096+00:00", "event": "batch", "run": "liveplain", "batch_id": 179, "seconds": 0.136, "parse_s": 0.057, "inserted": 150, "duplicates": 0, "quarantined": 3, "quarantine_repeats": 0, "late": 1, "skipped": false, "copy_s": 0.004, "database_s": 0.052, "lines": 155}
+{"time": "2026-12-19T22:14:17.978+00:00", "event": "planned", "run": "liveplain", "batch_id": 180, "files": 1}
+{"time": "2026-12-19T22:14:18.040+00:00", "event": "batch", "run": "liveplain", "batch_id": 180, "seconds": 0.074, "parse_s": 0.037, "inserted": 102, "duplicates": 0, "quarantined": 0, "quarantine_repeats": 0, "late": 2, "skipped": false, "copy_s": 0.002, "database_s": 0.019, "lines": 103}
+{"time": "2026-12-19T22:14:37.988+00:00", "event": "stopping", "reason": "stop file found"}
+{"time": "2026-12-19T22:14:37.994+00:00", "event": "stopped", "error": null}

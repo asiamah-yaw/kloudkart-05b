@@ -6,34 +6,33 @@
 
 ## What I found
 
-The shopper feed is messier than it looks, and three problems alone would have made the purchase figure wrong. A re-sent afternoon of files would have counted 56% of a day's purchases twice. Ten purchases priced in pesewas instead of cedis would have tripled the day's sales value. And one purchase in seven arrives under a different name ("checkout") and would have been missed. All three are now caught, along with 13 smaller problems. Every row that arrives is either counted once or set aside with a reason, so nothing disappears silently.
+The shopper feed is messier than it looks, and three problems alone would have made the purchase figure wrong. In the web team's re-upload test (229 files sent again), 504 of a 20-minute run's 893 purchases, 56%, would have been counted twice. Ten purchases priced in pesewas instead of cedis would have tripled the day's sales value. And one purchase in seven arrives under a different name ("checkout") and would have been missed. All three are now caught, along with 13 smaller problems. Every row that arrives is either counted once or set aside with a reason, so nothing disappears silently.
 
 ## What I built
 
 | What you asked for | Status | Evidence |
 |---|---|---|
-| Shopper events queryable within 30 seconds | **Met.** Typically 5 seconds, slowest 13 seconds, over a 20-minute run | `reports/latency_live_run1.txt` |
+| Shopper events queryable within 30 seconds | **Met.** With the recommended plain program: typically 8.7 seconds, slowest 11.1, over a 15-minute live run (with Spark: 12.5 and 23.5) | `reports/latency_liveplain_run1.txt`, `reports/latency_live2_run2.txt` |
 | Purchases that match exactly, nothing counted twice | **Met.** Every row of the test feed reconciled: 861 purchases, GHS 1,887,828.67 | `reports/reconcile_main_run1.txt` |
-| Survives a re-sent afternoon and late or out-of-order files | **Met.** Half the day's files sent again: 0 extra events, totals unchanged | `reports/reconcile_main_run2.txt` |
+| Survives a re-sent afternoon and late or out-of-order files | **Met.** My own re-upload test, separate from the web team's: 199 of the run's 399 files sent again, 0 extra events, totals unchanged | `reports/reconcile_main_run1.txt` (before), `reports/reconcile_main_run2.txt` (after) |
 | A live scoreboard per category, updating during a promotion | **Met.** Every minute and every 5 minutes, always equal to the events behind it | `reports/check_board_drill2_run1.txt` |
-| To hear from the system when numbers go stale | **Met.** An email 45 seconds after the system stopped, and an all-clear when it caught up | `reports/alert_live_run1.txt` |
-| Proof from a real run | **Met.** Every figure here is from a run on 19 December | the files listed |
+| To hear from the system when numbers go stale | **Met.** In a crash rehearsal during a live feed, an email 39 seconds after the crash and an all-clear 79 seconds after that, once restarted | `reports/alert_drillw_run1.txt` |
 | Extra: a flag when shoppers add to cart but stop buying | **Built.** Shows, per category and every 5 minutes, where a discount stops converting | `reports/cart_watch_main_run1.txt` |
 
-**Re-upload risk: no, a re-sent afternoon cannot inflate your numbers**, neither the purchase totals nor the scoreboard. Every event is stored once under a fingerprint of its contents, and the scoreboard only counts events the moment they are first stored. I tested this by sending half the day's files a second time; nothing changed. I also stopped the system in the middle of writing and restarted it: it redid the unfinished work and counted nothing twice.
+**Re-upload risk: no, a re-sent afternoon cannot inflate your numbers**, neither the totals nor the scoreboard. Every event is stored once under a fingerprint of its contents, and the scoreboard only counts an event when it is first stored. Every figure here comes from a test run on 19 December.
 
-**Is it the right size? Yes, with room to spare, and it costs no extra money.** Today's feed brings about 26 events a second. On a fixed share of an ordinary laptop (2 processor cores and 4 GB of memory), the system stayed under 30 seconds up to 200 a second, and first fell behind at 240. Tripling plus a flash sale is about 160 a second, and passed twice. So it is bigger than today needs; a simpler program could probably handle today's volume too. I kept it because it is built, proven, and grows without being rewritten.
+**Do you have big data, and is Spark worth it? No, and no.** Today's feed brings about 26 events a second; tripling plus a flash sale is about 160. I built the job twice, with Spark and as a plain program, and tested both on the same share of an ordinary laptop (2 processor cores, 4 GiB of memory). Both store exactly the same numbers and both survive a crash. Spark kept up to 240 events a second; the plain program kept up to 2,400, about 90 times today, and was faster at every step (`decisions/ADR-004-is-spark-justified.md`). I recommend the plain program; Spark stays in reserve for if Kloud Kart ever outgrows one machine.
 
 ## What I recommend
 
-1. Run it for the fashion sale as it is, with the cart flag on the analyst's screen.
-2. Name one person on call for the alert email; the one-page instructions tell them what to do.
-3. Plan more computing power once sustained traffic passes about 150 events a second, roughly six times today.
+1. Run the plain program for the fashion sale, with the cart flag on the analyst's screen.
+2. Name one person on call for the alert email; the on-call instructions (`runbook.md`) tell them what to do.
+3. Plan a bigger machine, or a move back to Spark, once sustained traffic passes about 1,800 events a second, roughly 70 times today.
 4. Keep the folder feed for now; moving to a message queue is not needed at this volume.
 
 ## What I could not stand behind
 
 - **Finance's own figures.** I matched purchases against the feed, not against Finance's books; the first real day should be checked side by side.
 - **Real production files and a full day.** All tests used the web team's simulator, in runs of up to 20 minutes, on a laptop rather than a server.
-- **Half-written files.** The feed may deliver a file before it is fully written. In every test run each file was read in full, but the problem itself never occurred, so the protection against it is untested.
-- **The simpler alternative.** Its capacity is an estimate; I did not build it.
+- **How often half-written files happen for real.** When I forced one, the first version silently lost half its rows. The system now waits until a file has stopped changing for 6 seconds, and the same test keeps every row (`reports/reconcile_halfws2_run1.txt`); how often it happens in the real feed is unknown.
+- **The ceilings on a server.** Measured on a busy laptop; treat the 2,400 as a guide.

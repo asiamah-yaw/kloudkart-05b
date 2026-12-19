@@ -21,10 +21,9 @@ import math
 import sys
 
 from kloudkart.db import connect, schema_for
-from kloudkart.pipeline_config import CHECKPOINT_ROOT, TRIGGER_SECONDS
+from kloudkart.pipeline_config import CHECKPOINT_ROOT, FRESHNESS_TARGET_SECONDS, TRIGGER_SECONDS
 from kloudkart.report import environment_lines
 
-TARGET_SECONDS = 30
 PERCENTILE = 95
 
 
@@ -54,7 +53,7 @@ def main() -> int:
         print(f"STOPPED: no files committed between {args.since} and {args.until}", file=sys.stderr)
         return 1
     seconds = sorted(r[2] for r in rows)
-    over = [r for r in rows if r[2] > TARGET_SECONDS]
+    over = [r for r in rows if r[2] > FRESHNESS_TARGET_SECONDS]
     batches = {r[1] for r in rows}
     timings = []
     log = CHECKPOINT_ROOT / args.run / "job.log"
@@ -66,12 +65,12 @@ def main() -> int:
 
     print("\n".join(environment_lines()))
     print(f"# run: {args.run}; window (UTC): {args.since.isoformat()} to {args.until.isoformat()}")
-    print(f"# trigger interval: {TRIGGER_SECONDS} s; target: {TARGET_SECONDS} s from landing to queryable")
+    print(f"# trigger interval: {TRIGGER_SECONDS} s; target: {FRESHNESS_TARGET_SECONDS} s from landing to queryable")
     print()
     print(f"files committed in the window: {len(rows)}; batches: {len(batches)}; data lines: {sum(r[3] for r in rows)}")
     print(f"landed-to-queryable seconds: median {nearest_rank(seconds, 50):.1f}, "
           f"p{PERCENTILE} {nearest_rank(seconds, PERCENTILE):.1f}, worst {seconds[-1]:.1f}, best {seconds[0]:.1f}")
-    print(f"files over {TARGET_SECONDS} s: {len(over)} of {len(rows)}")
+    print(f"files over {FRESHNESS_TARGET_SECONDS} s: {len(over)} of {len(rows)}")
     print(f"target met for every file: {'YES' if not over else 'NO'}")
     if timings:
         def mid(key: str) -> float:

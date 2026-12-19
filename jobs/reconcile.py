@@ -17,14 +17,15 @@ import argparse
 import sys
 
 from kloudkart.db import connect, schema_for
-from kloudkart.pipeline_config import HEADER_PREFIX, LANDING_ROOT
+from kloudkart.feed_contract import is_header_line
+from kloudkart.pipeline_config import LANDING_ROOT
 from kloudkart.report import environment_lines
 
 
 def file_data_lines(path) -> int:
     """Data lines in a feed file: every line except a header line, as the job reads them."""
     lines = path.read_bytes().decode("utf-8").splitlines()
-    return sum(1 for line in lines if not line.startswith(HEADER_PREFIX))
+    return sum(1 for line in lines if not is_header_line(line))
 
 
 def main() -> int:

@@ -1,0 +1,4 @@
+{"time": "2026-12-19T17:42:43.064+00:00", "event": "started", "run": "plaindrill", "schema": "kk_plaindrill", "stream_id": "494babb18a164a438d077e7db4cccc11", "inbox": "/opt/kloudkart/landing/plaindrill", "engine": "plain"}
+{"time": "2026-12-19T17:42:45.584+00:00", "event": "batch", "run": "plaindrill", "batch_id": 0, "seconds": 2.5, "parse_s": 1.962, "inserted": 9288, "duplicates": 65, "quarantined": 148, "quarantine_repeats": 0, "late": 97, "skipped": false, "copy_s": 0.047, "database_s": 0.434, "lines": 9616}
+{"time": "2026-12-19T17:42:58.119+00:00", "event": "stopping", "reason": "stop file found"}
+{"time": "2026-12-19T17:42:58.120+00:00", "event": "stopped", "error": null}

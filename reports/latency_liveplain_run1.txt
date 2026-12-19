@@ -1,0 +1,17 @@
+# report: latency_liveplain_run1
+# started (UTC): 2026-12-19T22:14:33+00:00
+# command: docker compose exec -T -e PYTHONIOENCODING=utf-8 spark python3 /opt/kloudkart/jobs/latency_report.py --run liveplain --since 2026-12-19T21:59:08+00:00 --until 2026-12-19T22:14:31+00:00
+# exit code: 0
+# host python: 3.15.2
+# container cpu limit: 2 CPUs
+# container memory limit: 4 GiB
+# container python: 3.10.12
+# run: liveplain; window (UTC): 2026-12-19T21:59:08+00:00 to 2026-12-19T22:14:31+00:00
+# trigger interval: 5 s; target: 30 s from landing to queryable
+
+files committed in the window: 300; batches: 181; data lines: 23766
+landed-to-queryable seconds: median 8.7, p95 10.9, worst 11.1, best 6.1
+files over 30 s: 0 of 300
+target met for every file: YES
+
+DONE

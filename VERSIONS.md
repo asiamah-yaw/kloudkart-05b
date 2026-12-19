@@ -1,7 +1,6 @@
 # Versions
 
-Author: Yaw Omari Asiamah
-Date: 2026-12-18
+Author: Yaw Omari Asiamah. Date: 2026-12-18.
 
 ## Course bundle
 

@@ -1,0 +1,5 @@
+{"time": "2026-12-19T13:44:09.978+00:00", "event": "started", "run": "drill", "schema": "kk_drill", "stream_id": "4f28a35f79c947e4af7579ae1638d566", "inbox": "/opt/kloudkart/landing/drill"}
+{"time": "2026-12-19T13:49:17.314+00:00", "event": "started", "run": "drill", "schema": "kk_drill", "stream_id": "4f28a35f79c947e4af7579ae1638d566", "inbox": "/opt/kloudkart/landing/drill"}
+{"time": "2026-12-19T13:49:32.543+00:00", "event": "batch", "run": "drill", "batch_id": 0, "seconds": 9.717, "inserted": 9288, "duplicates": 65, "quarantined": 148, "quarantine_repeats": 0, "late": 97, "skipped": false, "spark_s": 7.335, "copy_s": 0.072, "database_s": 0.987, "lines": 9616}
+{"time": "2026-12-19T17:15:37.408+00:00", "event": "stopping", "reason": "stop file found"}
+{"time": "2026-12-19T17:15:37.532+00:00", "event": "stopped", "error": null}

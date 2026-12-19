@@ -7,7 +7,7 @@ Run on the host (it must survive the Spark container dying), in its own window:
 Every CHECK_SECONDS it measures staleness = the larger of
   - the age of the oldest file in landing/<run>/ not yet in the database, and
   - the worst landed-to-queryable time of files committed since the last check.
-It sends FIRING after CONFIRM_CHECKS checks in a row above THRESHOLD_SECONDS, then
+It sends FIRING after CONFIRM_CHECKS checks in a row above FRESHNESS_TARGET_SECONDS, then
 stays quiet (one reminder every REMIND_MINUTES while still firing), and sends
 CLEARED after CONFIRM_CHECKS checks in a row back under the threshold. So a slow
 flash sale produces one alert and one all-clear, not an email every minute.
@@ -24,9 +24,8 @@ import sys
 import time
 from email.message import EmailMessage
 
-from stack import REPO, psql_rows
+from stack import FRESHNESS_TARGET_SECONDS, REPO, psql_rows
 
-THRESHOLD_SECONDS = 30       # the brief's freshness bar
 CHECK_SECONDS = 15           # half the bar: a breach is seen within 15 s
 CONFIRM_CHECKS = 2           # 2 checks in a row, so one slow batch does not page anyone
 REMIND_MINUTES = 15          # while still firing, one reminder per 15 minutes
@@ -60,7 +59,7 @@ def send(smtp_host: str, smtp_port: int, subject: str, body: str) -> None:
 
 
 def body(run: str, state: str, seconds: float, waiting: int) -> str:
-    return (f"Run: {run}\nState: {state}\nData age: {seconds:.0f} s (target {THRESHOLD_SECONDS} s)\n"
+    return (f"Run: {run}\nState: {state}\nData age: {seconds:.0f} s (target {FRESHNESS_TARGET_SECONDS} s)\n"
             f"Files waiting: {waiting}\nTime (UTC): {utc_now().isoformat(timespec='seconds')}\n\n"
             "Who acts: the on-call teammate.\n"
             f"First action: python tools/run_all.py status --run {run}, then runbook.md section 4.\n")
@@ -76,14 +75,14 @@ def main() -> int:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     firing, above, below, last_sent = False, 0, 0, 0.0
     since = utc_now()
-    print(f"watching run {args.run}: threshold {THRESHOLD_SECONDS} s, check every {CHECK_SECONDS} s; Ctrl+C to stop")
+    print(f"watching run {args.run}: threshold {FRESHNESS_TARGET_SECONDS} s, check every {CHECK_SECONDS} s; Ctrl+C to stop")
     try:
         while True:
             checked = utc_now()
             oldest, worst, waiting = staleness(args.run, since)
             since = checked
             age = max(oldest, worst)
-            above, below = (above + 1, 0) if age > THRESHOLD_SECONDS else (0, below + 1)
+            above, below = (above + 1, 0) if age > FRESHNESS_TARGET_SECONDS else (0, below + 1)
             event = None
             if not firing and above >= CONFIRM_CHECKS:
                 firing, event = True, "FIRING"

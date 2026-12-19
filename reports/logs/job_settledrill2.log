@@ -1,0 +1,7 @@
+{"time": "2026-12-19T19:50:17.450+00:00", "event": "started", "run": "settledrill2", "schema": "kk_settledrill2", "stream_id": "6e4e50864fbe457ebc41d6a0bf46f011", "inbox": "/opt/kloudkart/landing/settledrill2", "reads": "/opt/kloudkart/checkpoints/settledrill2/ready", "settle_rule": true}
+{"time": "2026-12-19T19:50:39.286+00:00", "event": "batch", "run": "settledrill2", "batch_id": 0, "seconds": 13.999, "inserted": 9288, "duplicates": 65, "quarantined": 148, "quarantine_repeats": 0, "late": 97, "skipped": false, "copy_s": 0.12, "database_s": 0.632, "lines": 9616, "spark_s": 11.443}
+{"time": "2026-12-19T19:51:21.578+00:00", "event": "stopping", "reason": "stop file found"}
+{"time": "2026-12-19T19:51:21.596+00:00", "event": "stopped", "error": null}
+{"time": "2026-12-19T19:55:58.178+00:00", "event": "started", "run": "settledrill2", "schema": "kk_settledrill2", "stream_id": "6e4e50864fbe457ebc41d6a0bf46f011", "inbox": "/opt/kloudkart/landing/settledrill2", "reads": "/opt/kloudkart/checkpoints/settledrill2/ready", "settle_rule": true}
+{"time": "2026-12-19T19:56:48.287+00:00", "event": "stopping", "reason": "stop file found"}
+{"time": "2026-12-19T19:56:48.316+00:00", "event": "stopped", "error": null}

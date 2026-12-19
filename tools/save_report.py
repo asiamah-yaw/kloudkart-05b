@@ -12,9 +12,11 @@ What it does, in order:
 3. Keeps the two output streams apart: what the job prints (stdout) is the
    report; Spark and Python messages (stderr) go to
    reports/logs/<name>_run<N>.stderr.log.
-4. On a non-zero exit, empty output or output that is not valid UTF-8, it saves
-   no report, keeps the stderr log and prints STOPPED with the reason.
-5. Otherwise it writes the report as UTF-8 without a byte-order mark and with
+4. On empty output or output that is not valid UTF-8, it saves no report, keeps
+   the stderr log and prints STOPPED with the reason.
+5. Otherwise it writes the report, also when the job exits non-zero (a check
+   that FAILs is evidence and is kept, never hidden), then prints STOPPED with
+   the exit code. It writes the report as UTF-8 without a byte-order mark and with
    LF line endings, under a header giving the command, start time, exit code
    and the host's Python version. The job adds its own facts, such as the CPU
    and memory limits it reads inside the container.
@@ -86,9 +88,6 @@ def main() -> int:
     with open(stderr_path, "xb") as handle:
         handle.write(done.stderr.replace(b"\r\n", b"\n"))
 
-    if done.returncode != 0:
-        return stopped(f"job exit code {done.returncode}; no report saved; "
-                       f"see {stderr_path.relative_to(REPO).as_posix()}")
     try:
         body = done.stdout.decode("utf-8").replace("\r\n", "\n")
     except UnicodeDecodeError as error:
@@ -110,6 +109,9 @@ def main() -> int:
     with open(report_path, "xb") as handle:
         handle.write(text.encode("utf-8"))
     print(f"wrote {report_path.relative_to(REPO).as_posix()}")
+    if done.returncode != 0:
+        return stopped(f"job exit code {done.returncode}: the report records a failure; "
+                       f"see it and {stderr_path.relative_to(REPO).as_posix()}")
     print("DONE")
     return 0
 

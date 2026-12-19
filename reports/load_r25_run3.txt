@@ -1,0 +1,20 @@
+# report: load_r25_run3
+# started (UTC): 2026-12-19T18:12:39+00:00
+# command: python tools/load_test.py --rate 25 --minutes 3.0 --run-number 3 --engine spark
+# engine: spark; started cold (new folder, schema and job for this step)
+# container limits (read inside spark): 2 CPUs, 4 GiB
+# run: load_r25_3; generator finished 2026-12-19T18:15:40+00:00, all files processed by 2026-12-19T18:15:46+00:00
+
+rate asked: 25 events/s
+rate achieved (generator's own figure): 25 events/s
+written by the generator: 57 files, 4525 rows
+files processed: 57 of 57; batches: 37; largest batch: 216 lines
+landed-to-queryable seconds: median 4.4, p95 7.1, worst 9.3
+files over 30 s: 0 of 57
+freshness held for every file: YES
+
+generator output (last lines):
+  achieved 25 events/s against a target of 25, over 181.0s. Well short of the target means the generator itself is the bottleneck.
+  
+  57 file(s), 4525 row(s) written.
+  Row counts are per file as written. What reaches your tables is your problem to account for.

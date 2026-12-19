@@ -1,0 +1,4 @@
+{"time": "2026-12-19T17:29:36.044+00:00", "event": "started", "run": "hdrtest", "schema": "kk_hdrtest", "stream_id": "183df585a95f4d5a954f66ab0ae97e9f", "inbox": "/opt/kloudkart/landing/hdrtest"}
+{"time": "2026-12-19T17:29:56.928+00:00", "event": "batch", "run": "hdrtest", "batch_id": 0, "seconds": 15.102, "inserted": 9288, "duplicates": 65, "quarantined": 254, "quarantine_repeats": 0, "late": 97, "skipped": false, "spark_s": 12.689, "copy_s": 0.128, "database_s": 0.982, "lines": 9723, "header_mismatch": {"events_000900_20261219T235959.csv": "column 2: expected event_time, found session_id"}}
+{"time": "2026-12-19T17:30:36.166+00:00", "event": "stopping", "reason": "stop file found"}
+{"time": "2026-12-19T17:30:36.191+00:00", "event": "stopped", "error": null}

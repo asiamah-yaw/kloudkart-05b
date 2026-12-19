@@ -8,9 +8,14 @@ from __future__ import annotations
 
 import datetime as dt
 import subprocess
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "jobs"))
+# The feed's file pattern and the freshness bar, defined once in the job's config (standard library only) and
+# shared by the job, its reports and every host tool.
+from kloudkart.pipeline_config import FILE_PATTERN, FRESHNESS_TARGET_SECONDS  # noqa: E402,F401
 PSQL = 'psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 
 
@@ -54,9 +59,11 @@ def clock_skew_seconds(service: str) -> float:
     return theirs - (before + after) / 2
 
 
-# Runs inside the spark container: counts the JVM processes (spark-submit) whose
-# arguments are "<...>/stream_events.py --run <run>". The Python child that
-# spark-submit starts is not counted, so one running job counts as 1.
+# Runs inside the spark container: counts the jobs for one run, of either engine.
+# Spark: the JVM process (spark-submit) whose arguments are
+# "<...>/stream_events.py --run <run>"; the Python child that spark-submit starts
+# is not counted, so one running job counts as 1. Plain: the python process whose
+# arguments are "<...>/poll_events.py --run <run>".
 JOB_PROBE = """
 import pathlib, sys
 run = sys.argv[1].encode()
@@ -68,7 +75,10 @@ for path in pathlib.Path('/proc').glob('[0-9]*/cmdline'):
         continue
     is_jvm = args[0].endswith(b'java')
     for i, arg in enumerate(args[:-2]):
-        if is_jvm and arg.rsplit(b'/', 1)[-1] == b'stream_events.py' and args[i + 1] == b'--run' and args[i + 2] == run:
+        script = arg.rsplit(b'/', 1)[-1]
+        if args[i + 1] != b'--run' or args[i + 2] != run:
+            continue
+        if (is_jvm and script == b'stream_events.py') or (not is_jvm and script == b'poll_events.py'):
             count += 1
 print(count)
 """

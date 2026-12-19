@@ -1,0 +1,5 @@
+{"time": "2026-12-19T19:43:08.038+00:00", "event": "started", "run": "halfwp", "schema": "kk_halfwp", "stream_id": "689b3a699d484b508a5b3c650196505e", "inbox": "/opt/kloudkart/landing/halfwp", "engine": "plain"}
+{"time": "2026-12-19T19:43:23.095+00:00", "event": "planned", "run": "halfwp", "batch_id": 0, "files": 1}
+{"time": "2026-12-19T19:43:23.168+00:00", "event": "batch", "run": "halfwp", "batch_id": 0, "seconds": 0.079, "parse_s": 0.036, "inserted": 105, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 105, "skipped": false, "copy_s": 0.004, "database_s": 0.024, "lines": 107}
+{"time": "2026-12-19T19:43:48.126+00:00", "event": "stopping", "reason": "stop file found"}
+{"time": "2026-12-19T19:43:48.132+00:00", "event": "stopped", "error": null}

@@ -1,0 +1,18 @@
+# report: latency_live2_run1
+# started (UTC): 2026-12-19T21:58:57+00:00
+# command: docker compose exec -T -e PYTHONIOENCODING=utf-8 spark python3 /opt/kloudkart/jobs/latency_report.py --run live2 --since 2026-12-19T21:42:37+00:00 --until 2026-12-19T21:57:50+00:00
+# exit code: 0
+# host python: 3.15.2
+# container cpu limit: 2 CPUs
+# container memory limit: 4 GiB
+# container python: 3.10.12
+# run: live2; window (UTC): 2026-12-19T21:42:37+00:00 to 2026-12-19T21:57:50+00:00
+# trigger interval: 5 s; target: 30 s from landing to queryable
+
+files committed in the window: 298; batches: 167; data lines: 23561
+landed-to-queryable seconds: median 12.5, p95 19.0, worst 23.5, best 8.1
+files over 30 s: 0 of 298
+target met for every file: YES
+batch timing from job.log, median seconds: total 1.06, spark 0.57, copy 0.003, database 0.023 (167 batches)
+
+DONE

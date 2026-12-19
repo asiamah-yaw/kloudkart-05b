@@ -1,0 +1,26 @@
+# report: reconcile_halfw_run1
+# started (UTC): 2026-12-19T17:43:14+00:00
+# command: docker compose exec -T -e PYTHONIOENCODING=utf-8 spark python3 /opt/kloudkart/jobs/reconcile.py --run halfw
+# exit code: 0
+# host python: 3.15.2
+# container cpu limit: 2 CPUs
+# container memory limit: 4 GiB
+# container python: 3.10.12
+# run: halfw; schema: kk_halfw; landing: /opt/kloudkart/landing/halfw
+# batches: 0; last committed: None
+
+PASS  every file processed  (0 files, 0 not processed)
+PASS  data lines per file: database = file  (0 files differ)
+PASS  data lines in the feed = data lines processed  (0 in files, 0 processed)
+PASS  processed = inserted + duplicates + set aside + set aside again  (0 = 0 + 0 + 0 + 0)
+PASS  scoreboard = raw events, per minute and category  (0 cells differ)
+PASS  no event stored twice  (0 rows, 0 keys, 0 (event_id, content) pairs)
+
+TOTALS
+  feed files: 0; data lines: 0
+  events stored by kind: {}
+  purchase value, GHS: 0
+  scoreboard: views None, cart adds None, purchases None, purchase value GHS None
+  set aside by reason: {}
+
+ALL PASSED

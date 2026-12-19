@@ -12,6 +12,7 @@ create table if not exists reason_codes (
     meaning     text not null
 );
 insert into reason_codes (reason, set_by, meaning) values
+    ('header_mismatch',           'job',      'the file''s header does not list the 12 documented columns in order; every row of the file is set aside'),
     ('malformed_row',             'job',      'fewer than the 12 documented columns'),
     ('bad_event_time',            'job',      'event_time in none of the four valid forms'),
     ('unknown_event_type',        'job',      'event_type blank or a spelling of no known kind'),

@@ -2,6 +2,12 @@
 
 Author: Yaw Omari Asiamah. Date: 2026-12-19.
 
+## Assumptions
+
+1. A category's conversion over the previous hour is its normal level; a window is compared with that, not with a fixed figure.
+2. Today's overall conversion, 861 purchases for 4,017 cart adds (`reports/reconcile_main_run1.txt`), is typical enough to size the rule's minimum counts.
+3. A drop in conversion is the signal Nana means by "the discount is not working". A stock-out or a payment fault drops it too; the flag says where to look, not why.
+
 ## The problem it solves
 
 Last month's phone-accessories flash sale is the example Nana keeps raising: shoppers were adding to cart without checking out, a clear sign the discount was not enough, and nobody saw it until the next morning's report. The live scoreboard now shows cart adds and purchases per category, but a person watching it during a sale still has to do the arithmetic in their head, window after window, for every category, and notice when the ratio drops. The scoreboard shows the numbers; it does not say which ones need attention.
@@ -17,14 +23,14 @@ Last month's phone-accessories flash sale is the example Nana keeps raising: sho
 
 **The rule.** A window is flagged `CARTS NOT CHECKING OUT` when its conversion is under half of the category's conversion over the previous hour. It is judged only when the window has at least 100 cart adds and the previous hour at least 300.
 
-**Why those numbers.** Conversion jumps around by chance when there are few cart adds. At today's conversion, 861 purchases for 4,017 cart adds, about 21% (`reports/reconcile_main_run1.txt`), the chance that a perfectly normal window falls under half of that by luck alone is about 17 in 100 at 20 cart adds, 3 in 100 at 50, and 2 in 1,000 at 100 (binomial probabilities, worked out from those two counts). At 100, a flag almost always means something changed. Half the previous hour is a deliberately large drop: it catches a discount that has stopped working, not ordinary drift.
+**Why those numbers.** Conversion jumps around by chance when there are few cart adds. At today's conversion, 861 purchases for 4,017 cart adds, about 21% (`reports/reconcile_main_run1.txt`), the chance that a perfectly normal window falls under half of that by luck alone is about 17 in 100 at 20 cart adds, 3 in 100 at 50, and 2 in 1,000 at 100 (binomial probabilities, worked out from those two counts: with p = 861 / 4,017 = 0.2143, half of it is 0.1072; a window of n cart adds is under half when it has at most k purchases, k = 2 at n = 20, 5 at n = 50 and 10 at n = 100; P(X ≤ k) = Σ C(n, i) pⁱ (1 − p)ⁿ⁻ⁱ for i = 0 to k gives 0.165, 0.029 and 0.0021). At 100, a flag almost always means something changed. Half the previous hour is a deliberately large drop: it catches a discount that has stopped working, not ordinary drift.
 
 **How it is proven** (`reports/cart_watch_main_run1.txt`, from `tools/cart_watch_evidence.py`):
 
 - **A planted test, PASS.** In a throwaway schema, one category converts steadily at 21% for an hour, then a window falls to 5.5%, then a window has only 60 cart adds. All 14 windows got exactly the label the rule says: the first two `no baseline yet`, the next ten `normal`, the drop `CARTS NOT CHECKING OUT`, the small one `too few cart adds to judge`. The feed itself never stops converting, so a planted case is the only way to see the flag fire.
 - **The real run `main`, no false alarm.** 9 windows had enough traffic to be judged; all 9 were `normal`, and none was flagged. The other 136 had too little history behind them to judge (`no baseline yet`).
 
-**It cannot count anything twice.** The view stores nothing and computes everything from the 5-minute scoreboard, which is proven equal to the raw events row by row (`reports/check_board_drill2_run1.txt`). If the scoreboard is right, the watch is right.
+**It cannot count anything twice.** The view stores nothing and computes everything from the 5-minute scoreboard, which is proven equal to the raw events row by row, on run `main` itself (145 rows, 0 differences, `reports/check_board_main_run1.txt`) and on the drill 2 rehearsal (`reports/check_board_drill2_run1.txt`). If the scoreboard is right, the watch is right.
 
 ## What it is worth to Nana
 

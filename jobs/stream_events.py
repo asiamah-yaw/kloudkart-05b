@@ -3,7 +3,9 @@
 Started by tools/run_all.py (which also creates the tables), or directly:
     spark-submit /opt/kloudkart/jobs/stream_events.py --run main
 
-It runs until asked to stop: tools/run_all.py stop writes a STOP file in the
+Spark reads checkpoints/<run>/ready/, not the landing folder: a Settler thread
+copies each file there once it has settled (kloudkart/settle.py, F-12), so Spark
+never reads a half-written file. It runs until asked to stop: tools/run_all.py stop writes a STOP file in the
 run's checkpoint folder and the job stops after its current batch. Every batch
 is one transaction (jobs/kloudkart/writer.py), so stopping or killing it at any
 moment loses nothing and counts nothing twice.
@@ -13,56 +15,39 @@ Each batch prints one line: the batch, its counts and how long it took.
 from __future__ import annotations
 
 import argparse
-import datetime as dt
-import json
 import sys
 import time
-import uuid
-from pathlib import Path
 
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
-from kloudkart.db import connect, schema_for
+from kloudkart.db import check_database, processed_files, schema_for
+from kloudkart.joblog import log, stream_id_for
 from kloudkart.parse import to_staging
+from kloudkart.settle import Settler
 from kloudkart.pipeline_config import (
-    CHECKPOINT_ROOT, LANDING_ROOT, MAX_FILES_PER_TRIGGER, REASONS, STOP_FILE_NAME, TRIGGER_SECONDS,
+    CHECKPOINT_ROOT, FILE_PATTERN, LANDING_ROOT, MAX_FILES_PER_TRIGGER, STOP_FILE_NAME, TRIGGER_SECONDS,
 )
 from kloudkart.writer import write_batch
 
-FILE_PATTERN = "events_*.csv"
 STOP_POLL_SECONDS = 2
 STOP_WAIT_SECONDS = 60           # longest wait for a running batch to finish before stopping
 
 
-def log(event: str, **fields) -> None:
-    """One JSON line on stdout, with a UTC time."""
-    fields = {"time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds"), "event": event, **fields}
-    print(json.dumps(fields, default=str), flush=True)
-
-
-def stream_id_for(checkpoint: Path) -> str:
-    """The id of this checkpoint, created on first start and kept with it."""
-    marker = checkpoint / "stream_id"
-    if not marker.exists():
-        checkpoint.mkdir(parents=True, exist_ok=True)
-        marker.write_text(uuid.uuid4().hex)
-    return marker.read_text().strip()
-
-
-def check_database(schema: str) -> str | None:
-    """None when the run's tables are ready; otherwise the reason to refuse."""
-    with connect(schema) as conn:
-        found = conn.execute("select count(*) from information_schema.schemata where schema_name = %s",
-                             (schema,)).fetchone()[0]
-        if not found:
-            return f"schema {schema} does not exist; run tools/run_all.py start"
-        codes = {r[0] for r in conn.execute("select reason from reason_codes")}
-        if codes != set(REASONS):
-            return f"reason codes differ: database only {sorted(codes - set(REASONS))}, job only {sorted(set(REASONS) - codes)}"
-        if not conn.execute("select count(*) from product_reference").fetchone()[0]:
-            return "product_reference is empty; apply sql/002_product_reference.sql"
-    return None
+def source_folder(checkpoint, inbox):
+    """The folder Spark reads: ready/ (settled copies, F-12), except for a run whose Spark
+    checkpoint already holds files read straight from the landing folder. Spark refuses to
+    resume a checkpoint on a different folder, so such a run, started before the settle
+    rule, keeps reading its landing folder. Decided from the checkpoint's own record of
+    every file it read (spark/sources/0/), not from anything this job wrote."""
+    sources = checkpoint / "spark" / "sources" / "0"
+    landing_prefix = f'"path":"file://{inbox.as_posix()}/'
+    for entry in (sources.iterdir() if sources.is_dir() else []):
+        if entry.is_file() and landing_prefix in entry.read_text(encoding="utf-8", errors="replace"):
+            return inbox
+    ready = checkpoint / "ready"
+    ready.mkdir(parents=True, exist_ok=True)
+    return ready
 
 
 def main() -> int:
@@ -81,27 +66,36 @@ def main() -> int:
         return 1
     stream_id = stream_id_for(checkpoint)
     stop_file = checkpoint / STOP_FILE_NAME
+    source = source_folder(checkpoint, inbox)
+    settler = None
+    if source != inbox:
+        settler = Settler(inbox, source, processed_files(schema), args.run)
+        settler.start()
 
     spark = SparkSession.builder.appName(f"stream_events_{args.run}").getOrCreate()
     spark.conf.set("spark.sql.session.timeZone", "UTC")
     lines = (spark.readStream.format("text")
              .option("pathGlobFilter", FILE_PATTERN)
              .option("maxFilesPerTrigger", MAX_FILES_PER_TRIGGER)
-             .load(str(inbox))
+             .load(str(source))
              .select("value", F.col("_metadata.file_name").alias("file_name"),
                      F.col("_metadata.file_modification_time").alias("file_landed_at")))
 
     def handle(batch: DataFrame, batch_id: int) -> None:
         began = time.monotonic()
-        counts = write_batch(to_staging(batch, stream_id, batch_id), schema, stream_id, batch_id)
+        counts = write_batch(to_staging(batch, stream_id, batch_id), schema, stream_id, batch_id, inbox)
         log("batch", run=args.run, batch_id=batch_id, seconds=round(time.monotonic() - began, 3), **counts)
 
     query = (lines.writeStream.foreachBatch(handle)
              .option("checkpointLocation", str(checkpoint / "spark"))
              .trigger(processingTime=f"{TRIGGER_SECONDS} seconds")
              .start())
-    log("started", run=args.run, schema=schema, stream_id=stream_id, inbox=str(inbox))
+    log("started", run=args.run, schema=schema, stream_id=stream_id, inbox=str(inbox), reads=str(source),
+        settle_rule=settler is not None)
     while query.isActive:
+        if settler is not None and not settler.is_alive():   # no new files would reach Spark: stop, so status says STOPPED
+            query.stop()
+            break
         if stop_file.exists():
             log("stopping", reason="stop file found")
             deadline = time.monotonic() + STOP_WAIT_SECONDS
@@ -112,6 +106,9 @@ def main() -> int:
             break
         time.sleep(STOP_POLL_SECONDS)
     error = query.exception()
+    if settler is not None:
+        error = error or settler.error or (None if settler.is_alive() else "settler thread ended")
+        settler.halt.set()
     log("stopped", error=str(error) if error else None)
     spark.stop()
     return 1 if error else 0

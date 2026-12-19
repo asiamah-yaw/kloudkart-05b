@@ -1,0 +1,4 @@
+{"time": "2026-12-19T19:48:27.294+00:00", "event": "started", "run": "halfws2", "schema": "kk_halfws2", "stream_id": "5af2d22d4f7941619c306340d08e4de0", "inbox": "/opt/kloudkart/landing/halfws2", "reads": "/opt/kloudkart/checkpoints/halfws2/ready", "settle_rule": true}
+{"time": "2026-12-19T19:48:52.415+00:00", "event": "batch", "run": "halfws2", "batch_id": 0, "seconds": 5.618, "inserted": 105, "duplicates": 0, "quarantined": 1, "quarantine_repeats": 0, "late": 105, "skipped": false, "copy_s": 0.004, "database_s": 0.024, "lines": 107, "spark_s": 4.418}
+{"time": "2026-12-19T19:49:07.360+00:00", "event": "stopping", "reason": "stop file found"}
+{"time": "2026-12-19T19:49:07.378+00:00", "event": "stopped", "error": null}

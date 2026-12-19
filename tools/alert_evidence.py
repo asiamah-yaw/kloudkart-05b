@@ -16,9 +16,8 @@ import json
 import sys
 import urllib.request
 
-from stack import REPO
+from stack import FRESHNESS_TARGET_SECONDS, REPO
 
-THRESHOLD_SECONDS = 30
 
 
 def main() -> int:
@@ -42,7 +41,7 @@ def main() -> int:
     except OSError as error:
         print(f"STOPPED: Mailpit not reachable at {args.mailpit}: {error}")
         return 1
-    over = [c for c in checks if max(c["oldest_waiting_s"], c["worst_committed_s"]) > THRESHOLD_SECONDS]
+    over = [c for c in checks if max(c["oldest_waiting_s"], c["worst_committed_s"]) > FRESHNESS_TARGET_SECONDS]
     lines = [
         f"# report: alert_{args.run}_run{args.run_number}",
         f"# written (UTC): {dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')}",
@@ -50,7 +49,7 @@ def main() -> int:
         f"# source: checkpoints/{args.run}/freshness.log and Mailpit's inbox",
         "",
         f"checks: {len(checks)}, first {checks[0]['time'] if checks else '-'}, last {checks[-1]['time'] if checks else '-'}",
-        f"checks above {THRESHOLD_SECONDS} s: {len(over)}; emails sent by the watcher: "
+        f"checks above {FRESHNESS_TARGET_SECONDS} s: {len(over)}; emails sent by the watcher: "
         f"{sum(1 for c in checks if c['sent'])}",
         "",
         "checks that sent an email:",

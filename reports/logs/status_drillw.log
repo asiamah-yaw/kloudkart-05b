@@ -1,0 +1,4 @@
+{"time": "2026-12-19T21:30:48+00:00", "state": "STOPPED", "reason": "docker compose exec failed: service \"spark\" is not running"}
+{"time": "2026-12-19T21:30:52+00:00", "state": "STOPPED", "waiting": 19, "oldest_waiting_s": 57.3, "watcher": true}
+{"time": "2026-12-19T21:32:15+00:00", "state": "HEALTHY", "waiting": 4, "oldest_waiting_s": 11.2, "watcher": true}
+{"time": "2026-12-19T21:39:52+00:00", "state": "HEALTHY", "waiting": 0, "oldest_waiting_s": 0.0, "watcher": true}
