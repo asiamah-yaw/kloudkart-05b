@@ -71,7 +71,7 @@ Kloud Kart does not have big data. At 26.3 events per second, and at 158 with tr
 
 - **How it would work:** the web team publishes each event to a topic, and the job reads the topic instead of the folder.
 - **Why it is attractive:** a queue holds events in order, and it is the usual path for much larger volumes.
-- **Why rejected:** not needed at this volume. The folder meets every target, and a queue adds a broker to run and watch. If the web team moves to a queue, that is a separate decision, and it is the one place where the Spark job, which already reads Kafka, would save work. Not tested here: testing it would need the generator's Kafka output (`event_generator.py --sink kafka`, with the course's optional Redpanda service) and the same load steps read from the topic.
+- **Why rejected:** not needed at this volume. The folder meets every target, and a queue adds a broker to run and watch. If the web team moves to a queue, that is a separate decision, and it is the one place where the Spark job, which already reads Kafka, would save work. Tested later at normal pace, not under load: the Spark job reads the topic with one new option and the same guarantees (`decisions/ADR-007-queue-swap.md`).
 
 ## Consequences
 
@@ -85,5 +85,5 @@ Kloud Kart does not have big data. At 26.3 events per second, and at 158 with tr
 - **Tripling:** yes. 80 events per second, worst file 11.0 s (`reports/plain_r80_run1.txt`).
 - **Tripling plus a flash sale:** yes, with wide margin. 160 events per second, worst file 12.6 s (`reports/plain_r160_run1.txt`).
 - **A kill in the middle of a batch:** yes, nothing lost or counted twice (`reports/reconcile_plainkill_run1.txt`).
-- **A swap to a queue:** not without new code: a Kafka consumer for the plain engine, or the existing Spark job.
+- **A swap to a queue:** not without new code for the plain engine (a Kafka consumer); the Spark job already reads the topic (`decisions/ADR-007-queue-swap.md`).
 - **What it does not survive:** a sustained 3,200 events per second or more on 2 CPUs and 4 GiB (`reports/plain_r3200_run1.txt`). The fix there is a bigger machine or Spark across several.

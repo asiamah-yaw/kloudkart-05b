@@ -23,9 +23,11 @@ A Spark Structured Streaming job, and a plain-Python engine that shares its pars
 | 6. Post-mortem | [`postmortem.md`](postmortem.md) |
 | 7. Memo to Nana | [`client_memo.md`](client_memo.md) |
 | 8. Improvement beyond the brief | [`improvement.md`](improvement.md), built as [`sql/005_cart_watch.sql`](sql/005_cart_watch.sql) |
+| Daily purchases, to check against Finance | [`sql/006_daily_purchases.sql`](sql/006_daily_purchases.sql) (a view), tool [`tools/daily_purchases.py`](tools/daily_purchases.py), `runbook.md` section 10 |
+| Stretch: ADR on swapping the folder for a queue | [`decisions/ADR-007-queue-swap.md`](decisions/ADR-007-queue-swap.md); the same Spark job with `--source kafka`, tool [`tools/topic_copy.py`](tools/topic_copy.py) |
 | Versions and course-bundle checksums | [`VERSIONS.md`](VERSIONS.md) |
 
-The stretch work (swapping the folder for a queue) was not done: the brief makes it optional ("Not required to pass"). Whether Kloud Kart needs a queue at all is answered in [`client_memo.md`](client_memo.md) (recommendation 4) and in [`decisions/ADR-004-is-spark-justified.md`](decisions/ADR-004-is-spark-justified.md) ("What would make me revisit this").
+The stretch work (swapping the folder for a queue) is done: the same Spark job reads the Kafka topic with one new option, lands the same tables with the same guarantees, and a re-upload onto the topic is proven duplicate-safe (run `kafka` below). Whether and when Kloud Kart should swap is answered in [`decisions/ADR-007-queue-swap.md`](decisions/ADR-007-queue-swap.md): not now; plan it as traffic heads for 1,800 events per second, the flip point in [`decisions/ADR-004-is-spark-justified.md`](decisions/ADR-004-is-spark-justified.md).
 
 ## How the pieces fit
 
@@ -34,10 +36,11 @@ The stretch work (swapping the folder for a queue) was not done: the brief makes
 3. The writer copies the batch into a staging table and calls `process_batch` (`sql/003_process_batch.sql`) in one transaction: it skips a batch already done, sets aside unusable rows with a reason, inserts each event once under its key, and adds only the newly inserted rows to the scoreboards.
 4. A file is read only once it has been unchanged for 6 seconds ([`jobs/kloudkart/settle.py`](jobs/kloudkart/settle.py)): the plain engine skips unsettled files; the Spark job copies settled files into `checkpoints/<run>/ready/` and reads only that. Which files are done is recorded in `batch_files`, in the same transaction as the rows; Spark's checkpoint (`checkpoints/<run>/spark/`) also records which files belong to each batch. Either way a restart redoes exactly an unfinished batch.
 5. Each run has its own database schema `kk_<run>`, landing folder and checkpoint, so tests never touch each other.
+6. With `--source kafka` (ADR-007), the Spark job reads the topic `shopper-events` instead of a folder: one message is one line, its `batch_file` header is the file name and its timestamp the landing time. Steps 2 and 3 are the same, without the settle rule.
 
 ## Setup
 
-Needs Docker and Python 3 on the host, standard library only (the packages the jobs use are pinned in [`requirements.txt`](requirements.txt) and installed by the course's `spark/Dockerfile`); every report here was made with host Python 3.15.2 (each report's header says so). The Spark container brings its own Python 3.10.12, Java 17 and Spark 4.1.3.
+Needs Docker and Python 3 on the host, standard library only, except `kafka-python==3.0.11` for the queue swap alone (the packages the jobs use are pinned in [`requirements.txt`](requirements.txt) and installed by the course's `spark/Dockerfile`); every report here was made with host Python 3.15.2 (each report's header says so). The Spark container brings its own Python 3.10.12, Java 17 and Spark 4.1.3.
 
 1. Copy `.env.example` to `.env` and fill in your own values. `.env` is listed in `.gitignore` and is never committed; no password appears anywhere else.
 2. Start the stack: `docker compose up -d --build`. For the freshness alert, also `docker compose --profile alerts up -d` (inbox at http://localhost:8025).
@@ -72,7 +75,26 @@ Every command runs from the repository root on the host. Commands that run a job
 | Cart watch evidence | `python tools/cart_watch_evidence.py --run main --run-number <N>` | `reports/cart_watch_main_run<N>.txt` |
 | Stop the job | `python tools/run_all.py stop --run main` | stops after the current batch |
 
-**3. Tests and drills**, each on its own run (its own folder and schema), in any order after a normal run works:
+**3. The queue swap (stretch, ADR-007)**, on its own run `kafka`, in this order:
+
+| Step | Command | Output |
+|---|---|---|
+| Install the Kafka client on the host | `pip install kafka-python==3.0.11` | |
+| Start the broker | `docker compose --profile kafka up -d` | |
+| Create the topic, 3 partitions | `docker compose exec -T redpanda rpk topic create shopper-events -p 3` | |
+| Record its settings and retention | `docker compose exec -T redpanda rpk topic describe shopper-events -a` | `reports/logs/topic_describe_kafka_run1.txt` |
+| Start the job on the topic | `python tools/run_all.py start --run kafka --source kafka` | `checkpoints/kafka/job.log` |
+| Feed it, saving the generator's log | `python -X utf8 event_generator.py --cohort cohort_1 --sink kafka --bootstrap localhost:19092 --topic shopper-events --minutes 10`, output to `checkpoints/kafka/generator_run1.log` | messages on the topic |
+| Reconcile | `python tools/save_report.py --name reconcile_kafka --run <N> reconcile.py --run kafka --source kafka` | `reports/reconcile_kafka_run<N>.txt` |
+| Latency, before the replay | `python tools/save_report.py --name latency_kafka --run <N> latency_report.py --run kafka --since <UTC> --until <UTC>` | `reports/latency_kafka_run<N>.txt` |
+| Copy the topic into files, the replay source | `python tools/topic_copy.py --out landing/kafka_topic_copy` | `landing/kafka_topic_copy/` |
+| Replay the re-upload onto the topic | `python -X utf8 event_generator.py --replay landing/kafka_topic_copy --sink kafka --bootstrap localhost:19092 --topic shopper-events`, output to `checkpoints/kafka/generator_replay_run1.log` | the same messages again |
+| Prove they were true duplicates | `python tools/topic_copy.py --check-against landing/kafka_topic_copy --replay-log checkpoints/kafka/generator_replay_run1.log --run-number <N>` | `reports/topic_duplicates_kafka_run<N>.txt` |
+| Reconcile again | as above, next `--run` number | `reports/reconcile_kafka_run<N>.txt` |
+| Record the job's position and the broker's groups | the newest file in `checkpoints/kafka/spark/offsets/`; `docker compose exec -T redpanda rpk group list` | `reports/logs/checkpoint_offsets_kafka_run1.txt`, `reports/logs/kafka_groups_run1.txt` |
+| Stop, then copy the logs to `reports/logs/` | `python tools/run_all.py stop --run kafka` | `reports/logs/generator_kafka_run1.log`, `generator_kafka_replay_run1.log`, `job_kafka.log` |
+
+**4. Tests and drills**, each on its own run (its own folder and schema), in any order after a normal run works:
 
 | Step | Command | Output |
 |---|---|---|
@@ -88,7 +110,7 @@ The runs behind the documents. Every figure was measured in the Spark container,
 
 | Run | Engine and code | What it shows | Reports |
 |---|---|---|---|
-| `main` | Spark, before the settle rule | 20-minute feed, then a re-upload; restarted on the final code without reading anything again | **`reconcile_main_run1`**, **`_run2`**, `_run3`, `_run4` (note 1), **`_run5`**, **`check_board_main_run1`**, **`cart_watch_main_run1`** |
+| `main` | Spark, before the settle rule | 20-minute feed, then a re-upload; restarted on the final code without reading anything again | **`reconcile_main_run1`**, **`_run2`**, `_run3`, `_run4` (note 1), **`_run5`**, **`check_board_main_run1`**, **`cart_watch_main_run1`**, **`daily_purchases_main_run1`** |
 | `drill` | Spark, before the settle rule | Drill 1 rehearsal without the alert | **`reconcile_drill_run1`** |
 | `drillw` | Spark, final code | Drill 1 with the alert running, during a live feed (`postmortem.md`) | **`reconcile_drillw_run1`**, **`alert_drillw_run1`** |
 | `live` | Spark, before the settle rule | Latency and alert, first measurement | **`latency_live_run1`**, **`alert_live_run1`**, **`reconcile_live_run1`** |
@@ -102,6 +124,7 @@ The runs behind the documents. Every figure was measured in the Spark container,
 | `plainkill` | plain, final code | Killed mid-batch, restarted, nothing lost | **`reconcile_plainkill_run1`**, **`compare_drill_plainkill_run1`** |
 | `load_r<rate>_<n>` | Spark | One run per load-test step | **`load_r<rate>_run4`** (final code); earlier runs in note 5, `load_r25_run5` in note 6 |
 | `plain_r<rate>_1` | plain, final code | One run per load-test step | **`plain_r<rate>_run1`** |
+| `kafka` | Spark on the Kafka topic, final code | The queue swap: a 10-minute feed, then a re-upload onto the topic (ADR-007) | **`reconcile_kafka_run1`**, **`_run2`**, **`latency_kafka_run1`**, **`topic_duplicates_kafka_run1`** |
 
 Reports in **bold** are the current evidence: the ones the documents cite. The others are kept because reports are never deleted.
 
