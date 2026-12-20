@@ -110,7 +110,7 @@ Reports in **bold** are the current evidence: the ones the documents cite. The o
 3. `settledrill` failed the comparison because the copy lost sub-second file times; fixed before `settledrill2`.
 4. `reconcile_halfw_run1` covers 0 files: the job was started but the test was not run.
 5. Spark load test, earlier runs: run1 and `load_r160_run2` shared the container with an idle job; run2, run3 and `load_r400_run1` to `load_r640_run1` are before the settle rule. `decisions/ADR-004-is-spark-justified.md` explains why only run4 is used.
-6. `load_r25_run5` repeats the 25 events/s step on the final code, to show the report's current format (drain status, whether the generator kept up). Its figures are within the run-to-run spread; the ADR keeps run4.
+6. `load_r25_run5` repeats the 25 events/s step on the final code, to show the report's current format (drain status, whether the generator kept up). Its figures are within the run-to-run spread; the ADR keeps run4. Earlier load reports end with the generator's own closing sentence, "Well short of the target means the generator itself is the bottleneck." The generator prints it after every run, whatever the rate; it is advice, not a result. In every one of those reports the rate achieved equals the rate asked.
 
 Job logs for these runs are in `reports/logs/job_<run>.log`. The feed profiles behind `data_findings.md` are `reports/feed_profile_dev_run1.txt` (the 3-minute development run alone) and `reports/feed_profile_run1.txt` to `_run6.txt`; each names its cohorts in its header.
 
