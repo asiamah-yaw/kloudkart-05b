@@ -26,10 +26,6 @@ EXPECTED_COLUMNS: tuple[str, ...] = (
     "city",
 )
 
-# The documentation says "a batch may carry extra columns": a wider row or
-# header is allowed by the contract, a narrower one is not.
-EXTRA_COLUMNS_ALLOWED = True
-
 # events_<seq:06d>_<wallclock:%Y%m%dT%H%M%S>.csv
 FILE_NAME_PATTERN = re.compile(r"^events_(?P<seq>\d{6})_(?P<wallclock>\d{8}T\d{6})\.csv$")
 FILE_WALLCLOCK_FORMAT = "%Y%m%dT%H%M%S"
@@ -53,8 +49,9 @@ def is_header_line(line: str) -> bool:
 
 
 def header_difference(line: str) -> str | None:
-    """None when a header starts with the documented columns in order (extra columns
-    after them are allowed); otherwise the first difference, naming the column."""
+    """None when a header starts with the documented columns in order; otherwise the
+    first difference, naming the column. Extra columns after them are allowed: the
+    documentation says "a batch may carry extra columns". A narrower header is not."""
     found = header_fields(line)
     for position, expected in enumerate(EXPECTED_COLUMNS, start=1):
         got = found[position - 1] if position <= len(found) else "(missing)"
