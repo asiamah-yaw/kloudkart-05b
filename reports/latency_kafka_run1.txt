@@ -1,0 +1,19 @@
+# report: latency_kafka_run1
+# started (UTC): 2026-12-20T08:04:16+00:00
+# command: docker compose exec -T -e PYTHONIOENCODING=utf-8 spark python3 /opt/kloudkart/jobs/latency_report.py --run kafka --since 2026-12-20T00:00:00Z --until 2026-12-21T00:00:00Z
+# exit code: 0
+# host python: 3.15.2
+# container cpu limit: 2 CPUs
+# container memory limit: 4 GiB
+# container python: 3.10.12
+# run: kafka; window (UTC): 2026-12-20T00:00:00+00:00 to 2026-12-21T00:00:00+00:00
+# trigger interval: 5 s; target: 30 s from landing to queryable
+# landed: the earliest timestamp of the batch_file's messages in its batch (Kafka topic)
+
+files committed in the window: 198; batches: 121; data lines: 15481
+landed-to-queryable seconds: median 4.6, p95 6.7, worst 9.9, best 2.0
+files over 30 s: 0 of 198
+target met for every file: YES
+batch timing from job.log, median seconds: total 1.83, spark 1.47, copy 0.003, database 0.022 (121 batches)
+
+DONE

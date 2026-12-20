@@ -1,0 +1,28 @@
+# report: reconcile_kafka_run1
+# started (UTC): 2026-12-20T08:02:23+00:00
+# command: docker compose exec -T -e PYTHONIOENCODING=utf-8 spark python3 /opt/kloudkart/jobs/reconcile.py --run kafka --source kafka
+# exit code: 0
+# host python: 3.15.2
+# container cpu limit: 2 CPUs
+# container memory limit: 4 GiB
+# container python: 3.10.12
+# run: kafka; schema: kk_kafka; source: Kafka topic
+# expected counts from checkpoints/kafka/generator_run1.log, committed as reports/logs/generator_kafka_run1.log
+# batches: 122; last committed: 2026-12-20 08:00:35.928433+00:00
+
+PASS  every batch_file in the generator logs processed  (198 batch_files, 0 not processed)
+PASS  messages per batch_file: database = generator logs  (0 batch_files differ)
+PASS  no header lines on the topic  (0 header lines)
+PASS  messages published = data lines processed  (15481 published, 15481 processed)
+PASS  processed = inserted + duplicates + set aside + set aside again  (15481 = 15099 + 131 + 251 + 0)
+PASS  scoreboard = raw events, per minute and category  (0 cells differ)
+PASS  no event stored twice  (15099 rows, 15099 keys, 15099 (event_id, content) pairs)
+
+TOTALS
+  batch_files: 198; messages: 15481
+  events stored by kind: {'cart': 1952, 'purchase': 430, 'view': 12717}
+  purchase value, GHS: 970120.29
+  scoreboard: views 12717, cart adds 1952, purchases 430, purchase value GHS 970120.29
+  set aside by reason: {'unknown_product': 108, 'relabelled_copy': 48, 'bad_event_time': 47, 'malformed_row': 40, 'purchase_price_unusable': 4, 'purchase_quantity_invalid': 2, 'event_id_conflict': 2}
+
+ALL PASSED

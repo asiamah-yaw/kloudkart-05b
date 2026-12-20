@@ -1,0 +1,15 @@
+# report: daily_purchases_main_run1
+# written (UTC): 2026-12-20T07:33:44+00:00
+# command: python tools/daily_purchases.py --run main --against reports/reconcile_main_run5.txt --run-number 1
+# source: view daily_purchases (sql/006_daily_purchases.sql) in schema kk_main; compared with reports/reconcile_main_run5.txt; no timings in this report
+
+daily_purchases:
+  day          purchases   value (GHS)
+  2026-12-18          1      2,458.68
+  2026-12-19        860  1,885,369.99
+  all days          861  1,887,828.67
+
+PASS  purchases: all days = reconciliation  (861 = 861)
+PASS  purchase value, GHS: all days = reconciliation  (1887828.67 = 1887828.67)
+
+ALL PASSED
