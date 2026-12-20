@@ -32,7 +32,7 @@ The shopper feed is messier than it looks, and three problems alone would have m
 
 ## What I could not stand behind
 
-- **Finance's own figures.** I matched purchases against the feed, not against Finance's books; the first real day should be checked side by side.
+- **Finance's own figures.** Purchases match the feed, not yet Finance's books. A daily side-by-side list is ready and waits only on Finance's figures.
 - **Real production files and a full day.** All tests used the web team's simulator, in runs of up to 20 minutes, on a laptop rather than a server.
 - **How often half-written files happen for real.** When I forced one, the first version silently lost half its rows. The system now waits until a file has stopped changing for 6 seconds, and the same test keeps every row (`reports/reconcile_halfws2_run1.txt`); how often it happens in the real feed is unknown.
 - **The ceilings on a server.** Measured on a busy laptop; treat the 2,400 as a guide.
