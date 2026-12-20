@@ -3,12 +3,14 @@
 Run on the host from the repository root, with the stack up:
     python tools/run_all.py start  --run main   # checks, creates tables, starts the job, waits for it
     python tools/run_all.py start  --run x --engine plain   # the plain-Python engine (ADR-004)
+    python tools/run_all.py start  --run kafka --source kafka   # the Spark job on the Kafka topic (ADR-007)
     python tools/run_all.py status --run main   # healthy, stuck or stopped, with the evidence
     python tools/run_all.py stop   --run main   # asks the job to stop after its current batch
 
 A run reads landing/<run>/ (where the generator for that run writes, with
---out landing/<run>), keeps its checkpoint in checkpoints/<run>/ and writes the
-database schema kk_<run>. The job's log is checkpoints/<run>/job.log.
+--out landing/<run>), or with --source kafka the topic, keeps its checkpoint in
+checkpoints/<run>/ and writes the database schema kk_<run>. status counts waiting
+files in landing/<run>/ only, so for a Kafka run it shows batches but not a backlog. The job's log is checkpoints/<run>/job.log.
 Every command ends with DONE, or STOPPED and the reason. Standard library only.
 """
 from __future__ import annotations
@@ -75,15 +77,17 @@ def schema_for(run: str) -> str:
     return f"kk_{run}"
 
 
-def preconditions(run: str) -> str | None:
+def preconditions(run: str, source: str) -> str | None:
     """None when the stack and folders are ready; otherwise the reason to refuse."""
     missing = {"db", "spark"} - running_services()
     if missing:
         return f"services not running: {sorted(missing)}; run docker compose up -d"
+    if source == "kafka" and "redpanda" not in running_services():
+        return "the redpanda broker is not running; run docker compose --profile kafka up -d"
     for name in REQUIRED_SQL:
         if not (REPO / "sql" / name).is_file():
             return f"sql/{name} not found"
-    if not (REPO / "landing" / run).is_dir():
+    if source == "folder" and not (REPO / "landing" / run).is_dir():
         return f"landing/{run} does not exist; start the generator with --out landing/{run} first"
     return None
 
@@ -117,8 +121,10 @@ ENGINE_COMMANDS = {
 }
 
 
-def start(run: str, engine: str) -> int:
-    refusal = preconditions(run)
+def start(run: str, engine: str, source: str) -> int:
+    if source == "kafka" and engine != "spark":
+        return stopped("--source kafka runs the Spark job only; leave out --engine plain")
+    refusal = preconditions(run, source)
     if refusal:
         return stopped(refusal)
     if job_processes(run):
@@ -136,7 +142,8 @@ def start(run: str, engine: str) -> int:
         print(f"applied sql/{path.name} to schema {schema}")
     folder = f"{CONTAINER_CHECKPOINTS}/{run}"
     log_start = log_size(run)
-    command = (f"mkdir -p {folder} && exec {ENGINE_COMMANDS[engine]} --run {run} "
+    source_option = " --source kafka" if source == "kafka" else ""
+    command = (f"mkdir -p {folder} && exec {ENGINE_COMMANDS[engine]} --run {run}{source_option} "
                f">> {folder}/job.log 2>> {folder}/job.err")
     compose("exec", "-d", "spark", "sh", "-c", command)
     deadline = time.monotonic() + START_WAIT_SECONDS
@@ -220,12 +227,14 @@ def main() -> int:
     ap.add_argument("--run", required=True, help="run name: lower-case letters, digits or _")
     ap.add_argument("--engine", choices=tuple(ENGINE_COMMANDS), default="spark",
                     help="for start: the Spark job (default) or the plain-Python engine")
+    ap.add_argument("--source", choices=("folder", "kafka"), default="folder",
+                    help="for start: landing/<run>/ (default) or the Kafka topic (Spark job only)")
     args = ap.parse_args()
     if not args.run.replace("_", "").isalnum() or not args.run.islower():
         return stopped(f"run name must be lower-case letters, digits or _: {args.run!r}")
     try:
         if args.command == "start":
-            return start(args.run, args.engine)
+            return start(args.run, args.engine, args.source)
         return {"status": status, "stop": stop}[args.command](args.run)
     except RuntimeError as error:
         if args.command == "status":

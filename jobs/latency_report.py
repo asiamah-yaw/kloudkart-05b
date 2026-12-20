@@ -5,7 +5,9 @@ Runs in the Spark container through the report saver, for a time window:
         --run live --since 2026-12-19T14:00:00Z --until 2026-12-19T14:13:00Z
 
 Landed = the file's modification time on disk, as the job read it (the generator
-writes under a hidden name and renames, so this is when the file appeared).
+writes under a hidden name and renames, so this is when the file appeared). For a run
+on the Kafka topic (ADR-007): the earliest timestamp of the batch_file's messages in
+that batch, which is when the generator sent them; the report says which applies.
 Queryable = the time process_batch committed the file's batch (recorded just
 before the commit; the commit itself follows within the same call).
 Reports, for files committed in the window: count, median, 95th percentile,
@@ -25,6 +27,8 @@ from kloudkart.pipeline_config import CHECKPOINT_ROOT, FRESHNESS_TARGET_SECONDS,
 from kloudkart.report import environment_lines
 
 PERCENTILE = 95
+LANDED_FOLDER = "the file's modification time in the landing folder"
+LANDED_KAFKA = "the earliest timestamp of the batch_file's messages in its batch (Kafka topic)"
 
 
 def nearest_rank(values: list[float], percentile: int) -> float:
@@ -56,16 +60,22 @@ def main() -> int:
     over = [r for r in rows if r[2] > FRESHNESS_TARGET_SECONDS]
     batches = {r[1] for r in rows}
     timings = []
+    sources = set()
     log = CHECKPOINT_ROOT / args.run / "job.log"
     if log.is_file():
         for line in log.read_text(encoding="utf-8").splitlines():
             event = json.loads(line) if line.startswith("{") else {}
             if event.get("event") == "batch" and event.get("batch_id") in batches and "spark_s" in event:
                 timings.append(event)
+            if event.get("event") == "started":
+                sources.add(event.get("source", "folder"))
+    landed = (LANDED_KAFKA if sources == {"kafka"} else LANDED_FOLDER if sources <= {"folder"}
+              else "mixed sources in job.log; see each started line")
 
     print("\n".join(environment_lines()))
     print(f"# run: {args.run}; window (UTC): {args.since.isoformat()} to {args.until.isoformat()}")
     print(f"# trigger interval: {TRIGGER_SECONDS} s; target: {FRESHNESS_TARGET_SECONDS} s from landing to queryable")
+    print(f"# landed: {landed}")
     print()
     print(f"files committed in the window: {len(rows)}; batches: {len(batches)}; data lines: {sum(r[3] for r in rows)}")
     print(f"landed-to-queryable seconds: median {nearest_rank(seconds, 50):.1f}, "

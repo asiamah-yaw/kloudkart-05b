@@ -32,17 +32,19 @@ def with_landing_time(row: tuple, landed: dict[str, str]) -> tuple:
     return tuple(values)
 
 
-def write_batch(staged: DataFrame, schema: str, stream_id: str, batch_id: int, inbox: Path) -> dict:
+def write_batch(staged: DataFrame, schema: str, stream_id: str, batch_id: int, inbox: Path | None) -> dict:
     """Collect, stage and process one batch; returns the counts and the time of each step.
 
-    Spark reads the settled copies in ready/ (kloudkart/settle.py); each row's landing
-    time is replaced by the original file's, read from inbox, the landing folder."""
+    Folder source: Spark reads the settled copies in ready/ (kloudkart/settle.py); each row's
+    landing time is replaced by the original file's, read from inbox, the landing folder.
+    Kafka source (inbox None): each row keeps its message's timestamp as its landing time."""
     started = dt.datetime.now(dt.timezone.utc)
     clock = time.monotonic()
     columns = [F.date_format(c, ISO_WITH_OFFSET).alias(c) if c in TIMESTAMP_COLUMNS else F.col(c)
                for c in STAGING_COLUMNS]
     rows = [tuple(row) for row in staged.select(*columns).collect()]
-    landed = {name: staging_text(landed_at(inbox / name)) for name in {row[FILE_INDEX] for row in rows}}
-    rows = [with_landing_time(row, landed) for row in rows]
+    if inbox is not None:
+        landed = {name: staging_text(landed_at(inbox / name)) for name in {row[FILE_INDEX] for row in rows}}
+        rows = [with_landing_time(row, landed) for row in rows]
     spark_s = round(time.monotonic() - clock, 3)
     return {**write_rows(rows, schema, stream_id, batch_id, started), "spark_s": spark_s}

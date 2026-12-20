@@ -20,6 +20,13 @@ TRIGGER_SECONDS = 5              # a micro-batch every 5 s: well inside the 30 s
 SETTLE_SECONDS = 6               # a file is read once unchanged this long, longer than one trigger (F-12, kloudkart/settle.py)
 MAX_FILES_PER_TRIGGER = 200      # caps a batch after a backlog (a re-upload sends 229 files)
 
+# The Kafka source (the queue swap, decisions/ADR-007-queue-swap.md). The broker's address
+# inside the compose network is set by docker-compose.yml (KAFKA_BOOTSTRAP).
+KAFKA_BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP", "redpanda:9092")
+KAFKA_TOPIC = "shopper-events"
+BATCH_FILE_HEADER = "batch_file"           # message header: the file the batch would have had
+NO_BATCH_FILE = "(no batch_file header)"   # file_name for a message without one, so it is still counted
+
 # Late data (data_findings.md F-11): p99 lateness is 960 s without the whole-hour
 # rows; 1,200 s leaves a margin. Later rows are still stored and counted in
 # their own minute, and flagged late (decided in the late-data ADR).
